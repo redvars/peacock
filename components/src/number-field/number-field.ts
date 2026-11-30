@@ -141,6 +141,15 @@ export class NumberField extends BaseField {
     return Number.isNaN(number) ? undefined : number;
   }
 
+  /** An agent's text becomes the number it reads as; empty or non-numeric text clears it. */
+  protected override coerceAgentValue(value: unknown): unknown {
+    if (typeof value === 'number') return value;
+    const text = String(value ?? '').trim();
+    if (text === '') return undefined;
+    const number = Number(text);
+    return Number.isFinite(number) ? number : undefined;
+  }
+
   private __handleInput(event: Event) {
     // Replace the native event, which escapes the shadow root, with the field's own.
     event.stopPropagation();

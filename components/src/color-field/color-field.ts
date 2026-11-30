@@ -280,6 +280,7 @@ export class ColorField extends BaseField {
             ${spread(aria)}
           />`,
           {
+            agent: false,
             populated: !!this.draft,
             focused: this.focused || this.pickerOpen,
             controlError,

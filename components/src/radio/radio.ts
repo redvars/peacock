@@ -126,14 +126,12 @@ export class Radio extends ToggleBase {
     this.selectRadio(event);
   };
 
-  /** An agent's `select`, made as a click would be. Clearing a radio is refused: it has no such action. */
+  /** An agent's `select`, offered as a suggestion. Clearing a radio is refused: it has no such action. */
   private _handleAgentChange(event: AgentToggleChangeEvent) {
     event.stopPropagation();
-    if (!event.detail.value) {
+    if (!event.detail.value || !this.applyAgentChange(true)) {
       event.preventDefault();
-      return;
     }
-    this.selectRadio();
   }
 
   private selectRadio(event?: Event) {
@@ -227,7 +225,7 @@ export class Radio extends ToggleBase {
       <label class=${classMap(cssClasses)}>
         <peacock-agent-radio
           .checked=${!!this.checked}
-          .disabled=${this.disabled}
+          .disabled=${this.disabled || !this.agentAvailable}
           .readOnly=${this.readonly}
           .required=${this.required}
           @checkedchange=${this._handleAgentChange}

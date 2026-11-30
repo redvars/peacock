@@ -172,6 +172,7 @@ export class Input extends BaseField {
           ${spread(this.fieldAria())}
       /></ui-input>`,
       {
+        agent: false,
         populated: !!this.value,
         textCount: this.characterCount(this.maxLength),
       },

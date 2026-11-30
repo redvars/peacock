@@ -1,7 +1,8 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
 import { createAgent } from '../src/agent.js';
+import { setPeacockAi } from '../src/__internal/ai/config.js';
 import { Button } from '../src/button/button/button.js';
 import { Input } from '../src/input/index.js';
 import { Field } from '../src/field/index.js';
@@ -11,12 +12,20 @@ import { Select, SelectOptionElement } from '../src/select/index.js';
 import { Checkbox } from '../src/checkbox/checkbox.js';
 import { Switch } from '../src/switch/switch.js';
 import { Radio } from '../src/radio/radio.js';
+import { Textarea } from '../src/textarea/index.js';
+import { PasswordField } from '../src/password-field/index.js';
+import { NumberField } from '../src/number-field/index.js';
+import { AccordionItem } from '../src/accordion/index.js';
 
 for (const [tag, element] of [
   ['wc-input', Input],
   ['wc-checkbox', Checkbox],
   ['wc-switch', Switch],
   ['wc-radio', Radio],
+  ['wc-textarea', Textarea],
+  ['wc-password-field', PasswordField],
+  ['wc-number-field', NumberField],
+  ['wc-accordion-item', AccordionItem],
   ['wc-button', Button],
   ['wc-field', Field],
   ['wc-item', Item],
@@ -31,12 +40,19 @@ for (const [tag, element] of [
 // The agent bridge must exist before components render, so it hears them as they're made.
 const agent = createAgent();
 
+/** The bridge acts only while AI is on for the page: turn it on for a suite, and off after it. */
+const withAi = () => {
+  beforeEach(() => setPeacockAi({ enabled: true }));
+  afterEach(() => setPeacockAi({}));
+};
+
 type Entry = {
   ref: string;
   component: string;
   label?: string;
   value?: unknown;
   checked?: unknown;
+  open?: unknown;
   actions?: string[];
   items?: { value: string; label: string }[];
 };
@@ -225,6 +241,8 @@ describe('ui-sdk agent bridge (spike)', function () {
   });
 
   describe('wc-checkbox', () => {
+    withAi();
+
     it('is listed with its label and checked state, with setChecked', async () => {
       await fixture<Checkbox>(
         html`<wc-checkbox label="Accept terms" checked></wc-checkbox>`,
@@ -235,18 +253,28 @@ describe('ui-sdk agent bridge (spike)', function () {
       expect(entry?.actions).to.deep.equal(['setChecked']);
     });
 
-    it('takes setChecked and fires change like a click', async () => {
+    it('offers setChecked as a suggestion, without firing change', async () => {
       const el = await fixture<Checkbox>(
         html`<wc-checkbox label="Notify me"></wc-checkbox>`,
       );
-      const change = oneEvent(el, 'change');
+      let changed = false;
+      el.addEventListener('change', () => {
+        changed = true;
+      });
       const result = (await agent.act({
         steps: [{ ref: 'Notify me', action: 'setChecked', args: [true] }],
       })) as { ok: boolean };
       expect(result.ok).to.equal(true);
-      const { detail } = await change;
-      expect(detail.checked, JSON.stringify(detail)).to.equal(true);
       expect(el.checked).to.equal(true);
+      expect(el.suggestion?.value).to.equal(true);
+      expect(changed).to.equal(false);
+    });
+
+    it('offers nothing while AI is off', async () => {
+      setPeacockAi({ enabled: false });
+      await fixture(html`<wc-checkbox label="Plain"></wc-checkbox>`);
+      const entry = (await entries()).find(e => e.label === 'Plain');
+      expect(entry?.actions).to.deep.equal([]);
     });
 
     it('offers nothing while disabled', async () => {
@@ -257,6 +285,8 @@ describe('ui-sdk agent bridge (spike)', function () {
   });
 
   describe('wc-switch', () => {
+    withAi();
+
     it('is listed with its label and state, with setChecked', async () => {
       await fixture<Switch>(
         html`<wc-switch label="Wi-Fi" checked></wc-switch>`,
@@ -266,18 +296,21 @@ describe('ui-sdk agent bridge (spike)', function () {
       expect(entry?.actions).to.deep.equal(['setChecked']);
     });
 
-    it('takes setChecked and fires change like a click', async () => {
+    it('offers setChecked as a suggestion, without firing change', async () => {
       const el = await fixture<Switch>(
         html`<wc-switch label="Sync"></wc-switch>`,
       );
-      const change = oneEvent(el, 'change');
+      let changed = false;
+      el.addEventListener('change', () => {
+        changed = true;
+      });
       const result = (await agent.act({
         steps: [{ ref: 'Sync', action: 'setChecked', args: [true] }],
       })) as { ok: boolean };
       expect(result.ok).to.equal(true);
-      const { detail } = await change;
-      expect(detail.checked, JSON.stringify(detail)).to.equal(true);
       expect(el.checked).to.equal(true);
+      expect(el.suggestion?.value).to.equal(true);
+      expect(changed).to.equal(false);
     });
 
     it('offers nothing while disabled', async () => {
@@ -288,6 +321,8 @@ describe('ui-sdk agent bridge (spike)', function () {
   });
 
   describe('wc-radio', () => {
+    withAi();
+
     const plans = html`
       <wc-radio name="plan" value="basic" label="Basic"></wc-radio>
       <wc-radio name="plan" value="pro" label="Pro" checked></wc-radio>
@@ -300,18 +335,134 @@ describe('ui-sdk agent bridge (spike)', function () {
       expect(entry?.actions).to.deep.equal(['select']);
     });
 
-    it('selects by label and unchecks its group', async () => {
+    it('suggests a selection that unchecks its group only when shown', async () => {
       const group = await fixture<HTMLDivElement>(html`<div>${plans}</div>`);
       const basic = group.querySelector<Radio>('wc-radio[value="basic"]')!;
       const pro = group.querySelector<Radio>('wc-radio[value="pro"]')!;
-      const change = oneEvent(basic, 'change');
       const result = (await agent.act({
         steps: [{ ref: 'Basic', action: 'select' }],
       })) as { ok: boolean };
       expect(result.ok).to.equal(true);
-      await change;
+      expect(basic.suggestion?.value).to.equal(true);
+      await waitUntil(() => !pro.checked, 'the group unchecks the other radio');
       expect(basic.checked).to.equal(true);
-      expect(pro.checked).to.equal(false);
+    });
+
+    it('offers nothing while AI is off', async () => {
+      setPeacockAi({ enabled: false });
+      await fixture(
+        html`<wc-radio name="off" label="Off" value="x"></wc-radio>`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Off');
+      expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-textarea', () => {
+    withAi();
+
+    it('is listed with its label and value, with setValue', async () => {
+      await fixture<Textarea>(
+        html`<wc-textarea label="Summary" value="Draft"></wc-textarea>`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Summary');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.value).to.equal('Draft');
+      expect(entry?.actions).to.deep.equal(['setValue']);
+    });
+
+    it('offers setValue as a suggestion, without firing input or change', async () => {
+      const el = await fixture<Textarea>(
+        html`<wc-textarea label="Notes" value=""></wc-textarea>`,
+      );
+      let fired = false;
+      const note = () => {
+        fired = true;
+      };
+      el.addEventListener('input', note);
+      el.addEventListener('change', note);
+      const result = (await agent.act({
+        steps: [{ ref: 'Notes', action: 'setValue', args: ['Atlas kickoff'] }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      expect(el.value).to.equal('Atlas kickoff');
+      expect(el.suggestion?.value).to.equal('Atlas kickoff');
+      expect(fired).to.equal(false);
+    });
+
+    it('offers nothing while AI is off', async () => {
+      setPeacockAi({ enabled: false });
+      await fixture(html`<wc-textarea label="Plain" value=""></wc-textarea>`);
+      const entry = (await entries()).find(e => e.label === 'Plain');
+      expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-number-field', () => {
+    withAi();
+
+    it('offers setValue as a suggestion and reads it as a number', async () => {
+      const el = await fixture<NumberField>(
+        html`<wc-number-field label="Seats" value="1"></wc-number-field>`,
+      );
+      const result = (await agent.act({
+        steps: [{ ref: 'Seats', action: 'setValue', args: ['12'] }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      expect(el.suggestion?.value).to.equal(12);
+      expect(el.value).to.equal(12);
+    });
+  });
+
+  describe('wc-accordion-item', () => {
+    withAi();
+
+    it('is listed by its heading, with its open state and setOpen', async () => {
+      await fixture(
+        html`<wc-accordion-item
+          ><span slot="heading">Billing</span>Body</wc-accordion-item
+        >`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Billing');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.open).to.equal(false);
+      expect(entry?.actions).to.include('setOpen');
+    });
+
+    it('opens when an agent asks, and fires open with reason api', async () => {
+      const el = await fixture<AccordionItem>(
+        html`<wc-accordion-item
+          ><span slot="heading">Terms</span>Body</wc-accordion-item
+        >`,
+      );
+      const opened = oneEvent(el, 'open');
+      const result = (await agent.act({
+        steps: [{ ref: 'Terms', action: 'setOpen', args: [true] }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      const { detail } = await opened;
+      expect(detail.reason).to.equal('api');
+      expect(el.open).to.equal(true);
+    });
+
+    it('offers nothing while disabled', async () => {
+      await fixture(
+        html`<wc-accordion-item disabled
+          ><span slot="heading">Locked</span>Body</wc-accordion-item
+        >`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Locked');
+      expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-password-field', () => {
+    withAi();
+
+    it('offers nothing, even with AI on, because it is sensitive', async () => {
+      await fixture(html`<wc-password-field label="PIN"></wc-password-field>`);
+      const entry = (await entries()).find(e => e.label === 'PIN');
+      expect(entry?.actions).to.deep.equal([]);
     });
   });
 });

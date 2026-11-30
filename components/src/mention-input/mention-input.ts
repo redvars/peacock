@@ -697,6 +697,7 @@ export class MentionInput extends BaseField {
         >
       </div>`,
       {
+        agent: false,
         populated: !!this.value,
         textCount: this.characterCount(this.maxLength),
       },

@@ -121,7 +121,7 @@ export class Checkbox extends ToggleBase {
       <label class=${classMap(cssClasses)}>
         <peacock-agent-checkbox
           .checked=${!!this.checked}
-          .disabled=${this.disabled}
+          .disabled=${this.disabled || !this.agentAvailable}
           .readOnly=${this.readonly}
           .required=${this.required}
           @checkedchange=${this._handleAgentChange}

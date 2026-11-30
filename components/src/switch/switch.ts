@@ -111,7 +111,7 @@ export class Switch extends ToggleBase {
       <label class=${classMap(cssClasses)}>
         <peacock-agent-switch
           .checked=${!!this.checked}
-          .disabled=${this.disabled}
+          .disabled=${this.disabled || !this.agentAvailable}
           .readOnly=${this.readonly}
           .required=${this.required}
           @checkedchange=${this._handleAgentChange}

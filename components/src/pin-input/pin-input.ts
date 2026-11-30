@@ -421,7 +421,7 @@ export class PinInput extends BaseField {
           this.renderCell(index, count, cellAria),
         )}
       </div>`,
-      { populated: !!this.value, focused: this.focused },
+      { agent: false, populated: !!this.value, focused: this.focused },
     );
   }
 }

@@ -88,18 +88,57 @@ const radio = definePrimitive({
   agent: { actions: ['select'] },
 });
 
-/** Registers a surface tag that wraps the element with `role` in the component's shadow root. */
+/**
+ * A panel that expands and collapses: its header button is the control, and `open` is its state.
+ * An agent's change is applied directly, as a person's click is: opening a panel commits nothing.
+ */
+interface DisclosureOptions {
+  open?: boolean;
+  disabled?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+const disclosure = definePrimitive({
+  name: 'disclosure',
+  options: {
+    open: 'value',
+    disabled: 'boolean',
+    onOpenChange: 'callback',
+  },
+  controlled: ['open'],
+  state: (options: DisclosureOptions) => ({
+    open: !!options.open,
+    disabled: !!options.disabled,
+  }),
+  sync: (options: DisclosureOptions) => ({
+    open: !!options.open,
+    disabled: !!options.disabled,
+  }),
+  api: context => {
+    const change = createChange(context);
+    return {
+      setOpen: (open: boolean) =>
+        change('open', !!open, { reason: 'imperative' }),
+    };
+  },
+  slots: slot => ({
+    root: slot({ attrs: () => ({}) }),
+  }),
+  agent: { actions: ['setOpen'] },
+});
+
+/** Registers a surface tag that wraps the element matching `selector` in the component's shadow root. */
 function registerSurface(
-  primitive: ReturnType<typeof onOff> | typeof radio,
+  primitive: ReturnType<typeof onOff> | typeof radio | typeof disclosure,
   tag: string,
-  role: string,
+  selector: string,
 ) {
   if (typeof customElements === 'undefined' || customElements.get(tag)) return;
   createParts(primitive, {
     root: {
       tag,
       display: 'contents',
-      target: wrappedChild(`[role="${role}"]`),
+      target: wrappedChild(selector),
     },
   });
 }
@@ -111,6 +150,10 @@ export const AGENT_SWITCH_TAG = 'peacock-agent-switch';
 /** The tag a Peacock radio renders around its `role="radio"` control. */
 export const AGENT_RADIO_TAG = 'peacock-agent-radio';
 
-registerSurface(onOff('checkbox'), AGENT_CHECKBOX_TAG, 'checkbox');
-registerSurface(onOff('switch'), AGENT_SWITCH_TAG, 'switch');
-registerSurface(radio, AGENT_RADIO_TAG, 'radio');
+/** The tag an accordion item renders around its header button. */
+export const AGENT_DISCLOSURE_TAG = 'peacock-agent-disclosure';
+
+registerSurface(onOff('checkbox'), AGENT_CHECKBOX_TAG, '[role="checkbox"]');
+registerSurface(onOff('switch'), AGENT_SWITCH_TAG, '[role="switch"]');
+registerSurface(radio, AGENT_RADIO_TAG, '[role="radio"]');
+registerSurface(disclosure, AGENT_DISCLOSURE_TAG, '[aria-expanded]');

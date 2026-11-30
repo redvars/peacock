@@ -197,15 +197,15 @@ export default abstract class ToggleBase extends BaseInput {
   }
 
   /**
-   * Applies an agent's change as a click would (ADR-030004): a disabled or read-only control
-   * refuses it, and a change to the state already held does nothing.
+   * Offers an agent's change as a suggestion (ADR-030002, ADR-030004): the control fills and marks
+   * it, and the person commits it by editing or submitting the form. Refused while the control is
+   * disabled or read-only, when AI is off or the control is sensitive, or when it already holds
+   * that state.
    */
   protected applyAgentChange(checked: boolean) {
-    if (this.disabled || this.readonly) return false;
+    if (this.disabled || this.readonly || !this.agentAvailable) return false;
     if (checked === this.checked) return false;
-    this.checked = checked;
-    this.afterToggle();
-    this.dispatchChange();
+    this.suggestion = { value: checked };
     return true;
   }
 

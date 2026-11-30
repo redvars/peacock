@@ -1016,6 +1016,7 @@ export class Select extends BaseField {
     return html`
       <div class="select-field" @click=${this._handleFieldClick}>
         ${this.renderField(this._renderAgentSurface(), {
+          agent: false,
           populated: this._isPopulated,
           focused: this._focused,
           end: this._renderFieldEnd(),
