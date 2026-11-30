@@ -9,7 +9,6 @@ import {
   getFormState,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/individual-component.js';
 import type { Checkbox } from '@/checkbox/checkbox.js';
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './checkbox-group.scss';
@@ -74,7 +73,6 @@ type GroupFlag = 'disabled' | 'readonly';
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class CheckboxGroup extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

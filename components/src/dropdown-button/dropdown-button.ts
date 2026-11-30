@@ -1,7 +1,6 @@
 import { html, LitElement, nothing } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import type { ARIAMixinStrict } from '@/__internal/aria/aria.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import '@/__internal/agent/toggle-surface.js';
@@ -37,7 +36,6 @@ import type { Menu, MenuFocusTarget } from '../menu/menu/menu.js';
  * ```
  * @tags controls
  */
-@IndividualComponent
 export class DropdownButton extends mixinDelegatesAria(LitElement) {
   static override styles = [styles];
 

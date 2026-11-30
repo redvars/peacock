@@ -5,7 +5,6 @@ import { classMap } from 'lit/directives/class-map.js';
 import { observerSlotChangesWithCallback } from '@/__internal/utils/observe-slot-change.js';
 
 import styles from './field.scss';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Field
@@ -40,7 +39,6 @@ import IndividualComponent from '@/individual-component.js';
  * ```
  * @tags form
  */
-@IndividualComponent
 export class Field extends LitElement {
   static shadowRootOptions: ShadowRootInit = {
     ...LitElement.shadowRootOptions,

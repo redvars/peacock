@@ -1,7 +1,6 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { ChartPie } from '../chart-pie/chart-pie.js';
 
 export type {
@@ -74,7 +73,6 @@ export type {
  * @cssprop --color-chart-1 - Color of the first slice; slices cycle through `--color-chart-1` to `--color-chart-8`.
  * @cssprop --chart-dim-opacity - Opacity of slices that are not hovered. Defaults to `0.4`.
  */
-@IndividualComponent
 export class ChartDoughnut extends ChartPie {
   // ── Properties
 

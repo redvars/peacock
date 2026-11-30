@@ -3,7 +3,6 @@ import { property, queryAssignedElements } from 'lit/decorators.js';
 import styles from './sub-menu.scss';
 import { MenuItem } from '../menu-item/menu-item.js';
 import { Menu, type MenuCloseDetail } from '../menu/menu.js';
-import IndividualComponent from '@/individual-component.js';
 
 let subMenuIdCounter = 0;
 
@@ -27,7 +26,6 @@ let subMenuIdCounter = 0;
  * pages) closes it and returns focus to the item. Choosing an item in the nested menu closes the
  * parent menu too. <code>show()</code> and <code>close()</code> open and close it from code.</p>
  */
-@IndividualComponent
 export class SubMenu extends LitElement {
   static styles = [styles];
 

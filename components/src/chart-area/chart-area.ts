@@ -1,5 +1,4 @@
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import { ChartLine } from '../chart-line/chart-line.js';
 
 export type {
@@ -82,7 +81,6 @@ export type { ChartCurve } from '../chart-line/chart-line.js';
  * @cssprop --chart-axis-color - Axis label color. Defaults to `--color-on-surface-variant`.
  * @cssprop --chart-dim-opacity - Opacity of series that are not highlighted. Defaults to `0.4`.
  */
-@IndividualComponent
 export class ChartArea extends ChartLine {
   // ── Properties
 

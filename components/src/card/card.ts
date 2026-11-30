@@ -9,7 +9,6 @@ import {
 import { isLink } from '@/__internal/utils/is-link.js';
 import { observerSlotChangesWithCallback } from '@/__internal/utils/observe-slot-change.js';
 import { throttle } from '@/__internal/utils/throttle.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './card.scss';
 import colorStyles from './card-colors.scss';
 import NativeHyperlinkMixin from '@/__internal/mixins/native-hyperlink-mixin.js';
@@ -52,7 +51,6 @@ const DISABLED_REASON_ID = 'disabled-reason';
  * </wc-card>
  * ```
  */
-@IndividualComponent
 export class Card extends NativeHyperlinkMixin(LitElement) {
   // ── Static ────────────────────────────────────────────────────────────────
 

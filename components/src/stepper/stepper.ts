@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/individual-component.js';
 
 import { Step, type StepStatus } from './step.js';
 import styles from './stepper.scss';
@@ -66,7 +65,6 @@ export type StepperNavigation = 'none' | 'linear' | 'free';
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class Stepper extends LitElement {
   // ── Static
 

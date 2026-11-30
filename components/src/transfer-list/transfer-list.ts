@@ -10,7 +10,6 @@ import {
   type FormValue,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/individual-component.js';
 import type { Listbox } from '@/listbox/listbox.js';
 import type { ListboxOption } from '@/listbox/listbox-option.js';
 
@@ -120,7 +119,6 @@ let transferListCount = 0;
  * ```
  * @tags form
  */
-@IndividualComponent
 export class TransferList extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
   formatRelativeTime,
@@ -36,7 +35,6 @@ import styles from './discussion-activity.scss';
  * ```
  * @tags collaboration
  */
-@IndividualComponent
 export class DiscussionActivity extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

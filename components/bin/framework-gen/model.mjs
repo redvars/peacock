@@ -226,6 +226,11 @@ export function buildModel(manifest, { srcDir, resolveType = () => undefined } =
  * no framework wrapper: `registrationOnly: true`.
  */
 function unlistedElements(srcDir, known) {
+  const manifestTags = new Set(
+    JSON.parse(readFileSync(path.join(srcDir, 'components.manifest.json'), 'utf8')).components.map(
+      c => c.tag,
+    ),
+  );
   const result = [];
   const walk = dir => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -234,7 +239,7 @@ function unlistedElements(srcDir, known) {
       else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts')) {
         const code = readFileSync(file, 'utf8');
         const match = /@tag\s+(wc-[a-z0-9-]+)[\s\S]*?export\s+(default\s+)?class\s+(\w+)/.exec(code);
-        if (!match || known.has(match[1]) || !/@IndividualComponent/.test(code)) continue;
+        if (!match || known.has(match[1]) || !manifestTags.has(match[1])) continue;
         const modulePath = `src/${path.relative(srcDir, file).replace(/\\/g, '/')}`;
         result.push({
           tagName: match[1],

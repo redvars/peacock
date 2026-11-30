@@ -2,7 +2,6 @@ import { html, LitElement, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './segmented-button.scss';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Segmented Button
@@ -34,7 +33,6 @@ import IndividualComponent from '@/individual-component.js';
  *
  * @tags controls
  */
-@IndividualComponent
 export class SegmentedButton extends LitElement {
   static styles = [styles];
 

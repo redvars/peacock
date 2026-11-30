@@ -1,0 +1,1406 @@
+{
+  "components": [
+    {
+      "tag": "wc-icon",
+      "source": "icon/icon",
+      "load": "eager",
+      "export": "Icon",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-focus-ring",
+      "source": "focus-ring/focus-ring",
+      "load": "eager",
+      "export": "FocusRing",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-avatar",
+      "source": "avatar/avatar",
+      "load": "eager",
+      "export": "Avatar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-badge",
+      "source": "badge/badge",
+      "load": "eager",
+      "export": "Badge",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-button",
+      "source": "button/button/button",
+      "load": "eager",
+      "export": "Button",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-icon-button",
+      "source": "button/icon-button/icon-button",
+      "load": "eager",
+      "export": "IconButton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-link-button",
+      "source": "button/link-button/link-button",
+      "load": "eager",
+      "export": "LinkButton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-fab",
+      "source": "button/fab/fab",
+      "load": "eager",
+      "export": "Fab",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-button-group",
+      "source": "button/button-group/button-group",
+      "load": "eager",
+      "export": "default",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-segmented-button",
+      "source": "segmented-button/segmented-button",
+      "load": "eager",
+      "export": "SegmentedButton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-segmented-button-group",
+      "source": "segmented-button/segmented-button-group",
+      "load": "eager",
+      "export": "SegmentedButtonGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-split-button",
+      "source": "split-button/split-button",
+      "load": "eager",
+      "export": "SplitButton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-dropdown-button",
+      "source": "dropdown-button/dropdown-button",
+      "load": "eager",
+      "export": "DropdownButton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-divider",
+      "source": "divider/divider",
+      "load": "eager",
+      "export": "Divider",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-elevation",
+      "source": "elevation/elevation",
+      "load": "eager",
+      "export": "Elevation",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-clock",
+      "source": "clock/clock",
+      "load": "lazy",
+      "export": "Clock",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-ripple",
+      "source": "ripple/ripple",
+      "load": "eager",
+      "export": "Ripple",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-accordion",
+      "source": "accordion/accordion",
+      "load": "eager",
+      "export": "Accordion",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-accordion-item",
+      "source": "accordion/accordion-item",
+      "load": "eager",
+      "export": "AccordionItem",
+      "dependencies": [],
+      "exportFromIndex": false
+    },
+    {
+      "tag": "wc-tabs",
+      "source": "tabs/tabs",
+      "load": "eager",
+      "export": "Tabs",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tab-group",
+      "source": "tabs/tab-group",
+      "load": "eager",
+      "export": "TabGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tab",
+      "source": "tabs/tab",
+      "load": "eager",
+      "export": "Tab",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tab-panel",
+      "source": "tabs/tab-panel",
+      "load": "eager",
+      "export": "TabPanel",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-link",
+      "source": "link/link",
+      "load": "eager",
+      "export": "Link",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chip",
+      "source": "chip/chip/chip",
+      "load": "eager",
+      "export": "Chip",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chip-set",
+      "source": "chip/chip-set/chip-set",
+      "load": "eager",
+      "export": "ChipSet",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-card",
+      "source": "card/card",
+      "load": "eager",
+      "export": "Card",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-card-content",
+      "source": "card/card-content",
+      "load": "eager",
+      "export": "CardContent",
+      "dependencies": [],
+      "exportFromIndex": false
+    },
+    {
+      "tag": "wc-alert",
+      "source": "alert/alert",
+      "load": "eager",
+      "export": "Alert",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-notification-manager",
+      "source": "notification-manager/notification-manager",
+      "load": "eager",
+      "export": "NotificationManager",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tag",
+      "source": "chip/tag/tag",
+      "load": "eager",
+      "export": "Tag",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-linear-progress",
+      "source": "progress/linear-progress/linear-progress",
+      "load": "eager",
+      "export": "LinearProgress",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-circular-progress",
+      "source": "progress/circular-progress/circular-progress",
+      "load": "eager",
+      "export": "CircularProgress",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-skeleton",
+      "source": "skeleton/skeleton",
+      "load": "eager",
+      "export": "Skeleton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-field",
+      "source": "field/field",
+      "load": "eager",
+      "export": "Field",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-input",
+      "source": "input/input",
+      "load": "eager",
+      "export": "Input",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-password-field",
+      "source": "password-field/password-field",
+      "load": "eager",
+      "export": "PasswordField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-url-field",
+      "source": "url-field/url-field",
+      "load": "eager",
+      "export": "UrlField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-number-field",
+      "source": "number-field/number-field",
+      "load": "eager",
+      "export": "NumberField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-textarea",
+      "source": "textarea/textarea",
+      "load": "eager",
+      "export": "Textarea",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-date-picker",
+      "source": "date-picker/date-picker",
+      "load": "eager",
+      "export": "DatePicker",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-time-picker",
+      "source": "time-picker/time-picker",
+      "load": "eager",
+      "export": "TimePicker",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-date-field",
+      "source": "date-field/date-field",
+      "load": "eager",
+      "export": "DateField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-date-range-field",
+      "source": "date-range-field/date-range-field",
+      "load": "eager",
+      "export": "DateRangeField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-time-field",
+      "source": "time-field/time-field",
+      "load": "eager",
+      "export": "TimeField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-datetime-field",
+      "source": "datetime-field/datetime-field",
+      "load": "eager",
+      "export": "DatetimeField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tooltip",
+      "source": "tooltip/tooltip",
+      "load": "eager",
+      "export": "Tooltip",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-popover",
+      "source": "popover/popover",
+      "load": "eager",
+      "export": "Popover",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-popover-content",
+      "source": "popover/popover-content",
+      "load": "eager",
+      "export": "PopoverContent",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-number-counter",
+      "source": "number-counter/number-counter",
+      "load": "lazy",
+      "export": "NumberCounter",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-code-editor",
+      "source": "code-editor/code-editor",
+      "load": "lazy",
+      "export": "CodeEditor",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-html-editor",
+      "source": "html-editor/html-editor",
+      "load": "lazy",
+      "export": "HtmlEditor",
+      "dependencies": [
+        "wc-code-editor",
+        "wc-markdown"
+      ]
+    },
+    {
+      "tag": "wc-markdown-editor",
+      "source": "markdown-editor/markdown-editor",
+      "load": "lazy",
+      "export": "MarkdownEditor",
+      "dependencies": [
+        "wc-code-editor",
+        "wc-markdown"
+      ]
+    },
+    {
+      "tag": "wc-markdown",
+      "source": "markdown/markdown",
+      "load": "lazy",
+      "export": "Markdown",
+      "dependencies": [
+        "wc-code-highlighter",
+        "wc-citation"
+      ]
+    },
+    {
+      "tag": "wc-comment-composer",
+      "source": "comment-composer/comment-composer",
+      "load": "lazy",
+      "export": "CommentComposer",
+      "dependencies": [
+        "wc-markdown"
+      ]
+    },
+    {
+      "tag": "wc-document-editor",
+      "source": "document-editor/document-editor",
+      "load": "lazy",
+      "export": "DocumentEditor",
+      "dependencies": [
+        "wc-markdown"
+      ]
+    },
+    {
+      "tag": "wc-discussion",
+      "source": "discussion/discussion",
+      "load": "lazy",
+      "export": "Discussion",
+      "dependencies": [
+        "wc-comment-composer",
+        "wc-discussion-comment",
+        "wc-discussion-activity"
+      ]
+    },
+    {
+      "tag": "wc-discussion-comment",
+      "source": "discussion/discussion-comment",
+      "load": "lazy",
+      "export": "DiscussionComment",
+      "dependencies": [
+        "wc-markdown",
+        "wc-comment-composer"
+      ]
+    },
+    {
+      "tag": "wc-discussion-activity",
+      "source": "discussion/discussion-activity",
+      "load": "lazy",
+      "export": "DiscussionActivity",
+      "dependencies": [
+        "wc-markdown"
+      ]
+    },
+    {
+      "tag": "wc-code-highlighter",
+      "source": "code-highlighter/code-highlighter",
+      "load": "lazy",
+      "export": "CodeHighlighter",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-code-group",
+      "source": "code-highlighter/code-group",
+      "load": "lazy",
+      "export": "CodeGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-breadcrumb",
+      "source": "breadcrumb/breadcrumb/breadcrumb",
+      "load": "eager",
+      "export": "Breadcrumb",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-breadcrumb-item",
+      "source": "breadcrumb/breadcrumb-item/breadcrumb-item",
+      "load": "eager",
+      "export": "BreadcrumbItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-switch",
+      "source": "switch/switch",
+      "load": "eager",
+      "export": "Switch",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-checkbox",
+      "source": "checkbox/checkbox",
+      "load": "eager",
+      "export": "Checkbox",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-radio",
+      "source": "radio/radio",
+      "load": "eager",
+      "export": "Radio",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-radio-group",
+      "source": "radio/radio-group",
+      "load": "eager",
+      "export": "RadioGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-menu",
+      "source": "menu/menu/menu",
+      "load": "eager",
+      "export": "Menu",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-menu-item",
+      "source": "menu/menu-item/menu-item",
+      "load": "eager",
+      "export": "MenuItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-sub-menu",
+      "source": "menu/sub-menu/sub-menu",
+      "load": "eager",
+      "export": "SubMenu",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-list",
+      "source": "list/list",
+      "load": "eager",
+      "export": "List",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-list-item",
+      "source": "list/list-item",
+      "load": "eager",
+      "export": "ListItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-timeline",
+      "source": "timeline/timeline",
+      "load": "eager",
+      "export": "Timeline",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-timeline-item",
+      "source": "timeline/timeline-item",
+      "load": "eager",
+      "export": "TimelineItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-item",
+      "source": "item/item",
+      "load": "eager",
+      "export": "Item",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-container",
+      "source": "container/container",
+      "load": "eager",
+      "export": "Container",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-image",
+      "source": "image/image",
+      "load": "eager",
+      "export": "Image",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-svg",
+      "source": "svg/svg",
+      "load": "eager",
+      "export": "Svg",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-slider",
+      "source": "slider/slider",
+      "load": "eager",
+      "export": "Slider",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-color-picker",
+      "source": "color-picker/color-picker",
+      "load": "eager",
+      "export": "ColorPicker",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-color-field",
+      "source": "color-field/color-field",
+      "load": "eager",
+      "export": "ColorField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-table",
+      "source": "table/table",
+      "load": "eager",
+      "export": "Table",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-pagination",
+      "source": "pagination/pagination",
+      "load": "eager",
+      "export": "Pagination",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-snackbar",
+      "source": "snackbar/snackbar",
+      "load": "eager",
+      "export": "Snackbar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-bottom-sheet",
+      "source": "bottom-sheet/bottom-sheet",
+      "load": "eager",
+      "export": "BottomSheet",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-side-sheet",
+      "source": "side-sheet/side-sheet",
+      "load": "eager",
+      "export": "SideSheet",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-modal",
+      "source": "modal/modal",
+      "load": "eager",
+      "export": "Modal",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-select",
+      "source": "select/select",
+      "load": "eager",
+      "export": "Select",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-option",
+      "source": "select/option",
+      "load": "eager",
+      "export": "SelectOptionElement",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-listbox",
+      "source": "listbox/listbox",
+      "load": "eager",
+      "export": "Listbox",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-listbox-option",
+      "source": "listbox/listbox-option",
+      "load": "eager",
+      "export": "ListboxOption",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-search",
+      "source": "search/search",
+      "load": "eager",
+      "export": "Search",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-filter-bar",
+      "source": "filter-bar/filter-bar",
+      "load": "eager",
+      "export": "FilterBar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-pin-input",
+      "source": "pin-input/pin-input",
+      "load": "eager",
+      "export": "PinInput",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-file-upload",
+      "source": "file-upload/file-upload",
+      "load": "eager",
+      "export": "FileUpload",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-stepper",
+      "source": "stepper/stepper",
+      "load": "eager",
+      "export": "Stepper",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-step",
+      "source": "stepper/step",
+      "load": "eager",
+      "export": "Step",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-confirm-dialog",
+      "source": "confirm-dialog/confirm-dialog",
+      "load": "eager",
+      "export": "ConfirmDialog",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tree",
+      "source": "tree/tree",
+      "load": "eager",
+      "export": "Tree",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tree-item",
+      "source": "tree/tree-item",
+      "load": "eager",
+      "export": "TreeItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-checkbox-group",
+      "source": "checkbox-group/checkbox-group",
+      "load": "eager",
+      "export": "CheckboxGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-fieldset",
+      "source": "fieldset/fieldset",
+      "load": "eager",
+      "export": "Fieldset",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-form",
+      "source": "form/form",
+      "load": "eager",
+      "export": "Form",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-phone-field",
+      "source": "phone-field/phone-field",
+      "load": "eager",
+      "export": "PhoneField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-currency-field",
+      "source": "currency-field/currency-field",
+      "load": "eager",
+      "export": "CurrencyField",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-description-list",
+      "source": "description-list/description-list",
+      "load": "eager",
+      "export": "DescriptionList",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-description-item",
+      "source": "description-list/description-item",
+      "load": "eager",
+      "export": "DescriptionItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-stat",
+      "source": "stat/stat",
+      "load": "eager",
+      "export": "Stat",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-sparkline",
+      "source": "sparkline/sparkline",
+      "load": "eager",
+      "export": "Sparkline",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-transfer-list",
+      "source": "transfer-list/transfer-list",
+      "load": "eager",
+      "export": "TransferList",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-status-indicator",
+      "source": "status-indicator/status-indicator",
+      "load": "eager",
+      "export": "StatusIndicator",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-app-shell",
+      "source": "app-shell/app-shell",
+      "load": "eager",
+      "export": "AppShell",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-page-header",
+      "source": "page-header/page-header",
+      "load": "eager",
+      "export": "PageHeader",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-resizable-panels",
+      "source": "resizable-panels/resizable-panels",
+      "load": "eager",
+      "export": "ResizablePanels",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-panel",
+      "source": "resizable-panels/panel",
+      "load": "eager",
+      "export": "Panel",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-stack",
+      "source": "stack/stack",
+      "load": "eager",
+      "export": "Stack",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-grid",
+      "source": "grid/grid",
+      "load": "eager",
+      "export": "Grid",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-avatar-group",
+      "source": "avatar-group/avatar-group",
+      "load": "eager",
+      "export": "AvatarGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-copy-button",
+      "source": "copy-button/copy-button",
+      "load": "eager",
+      "export": "CopyButton",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-command-palette",
+      "source": "command-palette/command-palette",
+      "load": "eager",
+      "export": "CommandPalette",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-workspace-switcher",
+      "source": "workspace-switcher/workspace-switcher",
+      "load": "eager",
+      "export": "WorkspaceSwitcher",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-user-menu",
+      "source": "user-menu/user-menu",
+      "load": "eager",
+      "export": "UserMenu",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-banner",
+      "source": "banner/banner",
+      "load": "eager",
+      "export": "Banner",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-notification-center",
+      "source": "notification-center/notification-center",
+      "load": "eager",
+      "export": "NotificationCenter",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tour",
+      "source": "tour/tour",
+      "load": "eager",
+      "export": "Tour",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-inline-edit",
+      "source": "inline-edit/inline-edit",
+      "load": "eager",
+      "export": "InlineEdit",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-password-rules",
+      "source": "password-rules/password-rules",
+      "load": "eager",
+      "export": "PasswordRules",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-rating",
+      "source": "rating/rating",
+      "load": "eager",
+      "export": "Rating",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-signature-pad",
+      "source": "signature-pad/signature-pad",
+      "load": "eager",
+      "export": "SignaturePad",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-mention-input",
+      "source": "mention-input/mention-input",
+      "load": "eager",
+      "export": "MentionInput",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-kbd",
+      "source": "kbd/kbd",
+      "load": "eager",
+      "export": "Kbd",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-ai-badge",
+      "source": "ai-badge/ai-badge",
+      "load": "eager",
+      "export": "AiBadge",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-typing-indicator",
+      "source": "typing-indicator/typing-indicator",
+      "load": "eager",
+      "export": "TypingIndicator",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-citation",
+      "source": "citation/citation",
+      "load": "eager",
+      "export": "Citation",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chat-message",
+      "source": "chat-message/chat-message",
+      "load": "eager",
+      "export": "ChatMessage",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chat-thread",
+      "source": "chat-thread/chat-thread",
+      "load": "eager",
+      "export": "ChatThread",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chat-event",
+      "source": "chat-thread/chat-event",
+      "load": "eager",
+      "export": "ChatEvent",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-assistant-steps",
+      "source": "assistant-steps/assistant-steps",
+      "load": "eager",
+      "export": "AssistantSteps",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-assistant-step",
+      "source": "assistant-steps/assistant-step",
+      "load": "eager",
+      "export": "AssistantStep",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-draft-card",
+      "source": "draft-card/draft-card",
+      "load": "eager",
+      "export": "DraftCard",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-assistant-panel",
+      "source": "assistant-panel/assistant-panel",
+      "load": "eager",
+      "export": "AssistantPanel",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-ai-summary",
+      "source": "ai-summary/ai-summary",
+      "load": "eager",
+      "export": "AiSummary",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-generative-view",
+      "source": "generative-view/generative-view",
+      "load": "eager",
+      "export": "GenerativeView",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-prompt-input",
+      "source": "prompt-input/prompt-input",
+      "load": "lazy",
+      "export": "PromptInput",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-hover-card",
+      "source": "hover-card/hover-card",
+      "load": "eager",
+      "export": "HoverCard",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-kanban",
+      "source": "kanban/kanban",
+      "load": "eager",
+      "export": "Kanban",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-virtual-list",
+      "source": "virtual-list/virtual-list",
+      "load": "eager",
+      "export": "VirtualList",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-json-viewer",
+      "source": "json-viewer/json-viewer",
+      "load": "eager",
+      "export": "JsonViewer",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-diff-viewer",
+      "source": "diff-viewer/diff-viewer",
+      "load": "eager",
+      "export": "DiffViewer",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-anchor-nav",
+      "source": "anchor-nav/anchor-nav",
+      "load": "eager",
+      "export": "AnchorNav",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-scroll-area",
+      "source": "scroll-area/scroll-area",
+      "load": "eager",
+      "export": "ScrollArea",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-presence-indicator",
+      "source": "presence-indicator/presence-indicator",
+      "load": "eager",
+      "export": "PresenceIndicator",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-illustration",
+      "source": "illustration/illustration",
+      "load": "eager",
+      "export": "Illustration",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-redvars-loader",
+      "source": "redvars-loader/redvars-loader",
+      "load": "eager",
+      "export": "RedvarsLoader",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-relative-time",
+      "source": "relative-time/relative-time",
+      "load": "eager",
+      "export": "RelativeTime",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-toolbar",
+      "source": "toolbar/toolbar",
+      "load": "eager",
+      "export": "Toolbar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-app-bar",
+      "source": "app-bar/app-bar",
+      "load": "eager",
+      "export": "AppBar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-rail",
+      "source": "navigation-rail/navigation-rail",
+      "load": "eager",
+      "export": "NavigationRail",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-rail-item",
+      "source": "navigation-rail/navigation-rail-item",
+      "load": "eager",
+      "export": "NavigationRailItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-bar",
+      "source": "navigation-bar/navigation-bar",
+      "load": "eager",
+      "export": "NavigationBar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-bar-item",
+      "source": "navigation-bar/navigation-bar-item",
+      "load": "eager",
+      "export": "NavigationBarItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-drawer",
+      "source": "navigation-drawer/navigation-drawer",
+      "load": "eager",
+      "export": "NavigationDrawer",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-drawer-item",
+      "source": "navigation-drawer/navigation-drawer-item",
+      "load": "eager",
+      "export": "NavigationDrawerItem",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-navigation-drawer-group",
+      "source": "navigation-drawer/navigation-drawer-group",
+      "load": "eager",
+      "export": "NavigationDrawerGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-site-header",
+      "source": "site-header/site-header",
+      "load": "eager",
+      "export": "SiteHeader",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-site-nav-menu",
+      "source": "site-header/site-nav-menu",
+      "load": "eager",
+      "export": "SiteNavMenu",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-site-nav-group",
+      "source": "site-header/site-nav-group",
+      "load": "eager",
+      "export": "SiteNavGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-site-nav-link",
+      "source": "site-header/site-nav-link",
+      "load": "eager",
+      "export": "SiteNavLink",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-site-footer",
+      "source": "site-footer/site-footer",
+      "load": "eager",
+      "export": "SiteFooter",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-site-footer-group",
+      "source": "site-footer/site-footer-group",
+      "load": "eager",
+      "export": "SiteFooterGroup",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-carousel",
+      "source": "carousel/carousel",
+      "load": "eager",
+      "export": "Carousel",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-video",
+      "source": "video/video",
+      "load": "eager",
+      "export": "Video",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-highlight",
+      "source": "highlight/highlight",
+      "load": "eager",
+      "export": "Highlight",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-calendar",
+      "source": "calendar/calendar",
+      "load": "lazy",
+      "export": "Calendar",
+      "dependencies": [
+        "wc-calendar-column-view",
+        "wc-calendar-month-view",
+        "wc-linear-progress"
+      ]
+    },
+    {
+      "tag": "wc-calendar-column-view",
+      "source": "calendar/calendar-column-view",
+      "load": "lazy",
+      "export": "CalendarColumnView",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-calendar-timeline",
+      "source": "calendar-timeline/calendar-timeline",
+      "load": "lazy",
+      "export": "CalendarTimeline",
+      "dependencies": [
+        "wc-linear-progress"
+      ]
+    },
+    {
+      "tag": "wc-calendar-month-view",
+      "source": "calendar/calendar-month-view",
+      "load": "lazy",
+      "export": "CalendarMonthView",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-diagram",
+      "source": "diagram/diagram",
+      "load": "lazy",
+      "export": "Diagram",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-flow",
+      "source": "diagram/flow",
+      "load": "lazy",
+      "export": "Flow",
+      "alias": "wc-diagram",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-workflow",
+      "source": "workflow/workflow",
+      "load": "lazy",
+      "export": "Workflow",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-tree-chart",
+      "source": "tree-chart/tree-chart",
+      "load": "lazy",
+      "export": "TreeChart",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-dependency-map",
+      "source": "dependency-map/dependency-map",
+      "load": "lazy",
+      "export": "DependencyMap",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-erd",
+      "source": "erd/erd",
+      "load": "lazy",
+      "export": "Erd",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-workflow-timeline",
+      "source": "workflow-timeline/workflow-timeline",
+      "load": "lazy",
+      "export": "WorkflowTimeline",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-diagram-controls",
+      "source": "diagram-controls/diagram-controls",
+      "load": "lazy",
+      "export": "DiagramControls",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-diagram-minimap",
+      "source": "diagram-minimap/diagram-minimap",
+      "load": "lazy",
+      "export": "DiagramMinimap",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chart-doughnut",
+      "source": "chart-doughnut/chart-doughnut",
+      "load": "lazy",
+      "export": "ChartDoughnut",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chart-pie",
+      "source": "chart-pie/chart-pie",
+      "load": "lazy",
+      "export": "ChartPie",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chart-bar",
+      "source": "chart-bar/chart-bar",
+      "load": "lazy",
+      "export": "ChartBar",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chart-line",
+      "source": "chart-line/chart-line",
+      "load": "lazy",
+      "export": "ChartLine",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-chart-area",
+      "source": "chart-area/chart-area",
+      "load": "lazy",
+      "export": "ChartArea",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-condition-builder",
+      "source": "condition-builder/condition-builder",
+      "load": "lazy",
+      "export": "ConditionBuilder",
+      "dependencies": [
+        "wc-cb-group",
+        "wc-cb-rule",
+        "wc-cb-divider"
+      ]
+    },
+    {
+      "tag": "wc-cb-group",
+      "source": "condition-builder/cb-group",
+      "load": "lazy",
+      "export": "CbGroup",
+      "dependencies": [
+        "wc-cb-divider"
+      ]
+    },
+    {
+      "tag": "wc-cb-rule",
+      "source": "condition-builder/cb-rule",
+      "load": "lazy",
+      "export": "CbRule",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-cb-divider",
+      "source": "condition-builder/cb-divider",
+      "load": "lazy",
+      "export": "CbDivider",
+      "dependencies": []
+    }
+  ]
+}

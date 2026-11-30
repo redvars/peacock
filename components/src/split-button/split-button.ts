@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
@@ -50,7 +49,6 @@ import type { Menu, MenuFocusTarget } from '../menu/menu/menu.js';
  * ```
  * @tags controls
  */
-@IndividualComponent
 export class SplitButton extends LitElement {
   static override styles = [styles, colorStyles, sizeStyles];
 

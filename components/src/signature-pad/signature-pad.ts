@@ -10,7 +10,6 @@ import {
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
 import { observeThemeChange } from '@/__internal/utils/observe-theme-change.js';
-import IndividualComponent from '@/individual-component.js';
 
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './signature-pad.scss';
@@ -115,7 +114,6 @@ let signaturePadCount = 0;
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class SignaturePad extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
@@ -212,7 +211,6 @@ function sameValue(a: FilterBarValue, b: FilterBarValue): boolean {
  * ```
  * @tags form
  */
-@IndividualComponent
 export class FilterBar extends LitElement {
   // ── Static
 

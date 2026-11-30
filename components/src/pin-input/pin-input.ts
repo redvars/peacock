@@ -5,7 +5,6 @@ import { live } from 'lit/directives/live.js';
 import { ALWAYS_SENSITIVE } from '@/__internal/ai/ai-controller.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/individual-component.js';
 
 import FieldBase from '@/__internal/field-base.js';
 import type { ControlValidity } from '@/__internal/input-base.js';
@@ -58,7 +57,6 @@ export type PinInputType = 'numeric' | 'alphanumeric';
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class PinInput extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

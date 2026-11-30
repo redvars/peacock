@@ -2,7 +2,6 @@ import { html, nothing, svg, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/individual-component.js';
 import { DiagramCanvasBase } from '@/__internal/diagram/canvas-base.js';
 import {
   boundsOf,
@@ -261,7 +260,6 @@ let relationCounter = 0;
  * @cssprop --erd-background - Canvas background. Defaults to surface-container-lowest.
  * @tags data
  */
-@IndividualComponent
 export class Erd extends DiagramCanvasBase {
   // ── Static
 

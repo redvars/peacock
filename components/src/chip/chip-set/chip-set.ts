@@ -1,6 +1,5 @@
 import { html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import {
@@ -70,7 +69,6 @@ function chipValue(chip: Chip): string {
  * ```
  * @tags form
  */
-@IndividualComponent
 export class ChipSet extends InputBase {
   // ── Static
 

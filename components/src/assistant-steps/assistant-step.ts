@@ -6,7 +6,6 @@ import type {
   PeacockStringKey,
   PeacockStrings,
 } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './assistant-step.scss';
 
 /** Where a step stands. `blocked`: the person's access did not allow it. */
@@ -49,7 +48,6 @@ export const STEP_STATUS: Record<
  * <wc-assistant-step status="done" app="Asset management">found LT-0412 assigned to you</wc-assistant-step>
  * ```
  */
-@IndividualComponent
 export class AssistantStep extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

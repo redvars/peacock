@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import styles from './copy-button.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type {
   ButtonColor,
@@ -67,7 +66,6 @@ const STATUS_LOOK = {
  *
  * @tags controls
  */
-@IndividualComponent
 export class CopyButton extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -1,6 +1,5 @@
 import type { Editor } from '@tiptap/core';
 
-import IndividualComponent from '@/individual-component.js';
 import RichTextInputBase, {
   type RichTextContent,
 } from '@/__internal/rich-text/rich-text-input-base.js';
@@ -72,7 +71,6 @@ import styles from './markdown-editor.scss';
  * ```
  * @tags input editor
  */
-@IndividualComponent
 export class MarkdownEditor extends RichTextInputBase {
   // ── Static ────────────────────────────────────────────────────────────────
 

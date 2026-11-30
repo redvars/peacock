@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/individual-component.js';
 
 import styles from './stat.scss';
 
@@ -72,7 +71,6 @@ export type StatVariant = 'outlined' | 'filled' | 'plain';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Stat extends LitElement {
   // ── Static
 

@@ -1,7 +1,6 @@
 import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { MenuItem } from '../menu/menu-item/menu-item.js';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Select Option
@@ -21,7 +20,6 @@ import IndividualComponent from '@/individual-component.js';
  * </wc-select>
  * ```
  */
-@IndividualComponent
 export class SelectOptionElement extends MenuItem {
   /**
    * Optional Material Symbol icon name shown before the label.

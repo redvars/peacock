@@ -1,7 +1,6 @@
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 import PickerFieldBase, {
   type ValueProblem,
 } from '@/__internal/picker-field-base.js';
@@ -46,7 +45,6 @@ function compareTime(a: string, b: string): number {
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class TimeField extends PickerFieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

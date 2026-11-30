@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { Extension, type Editor, type Extensions } from '@tiptap/core';
 
-import IndividualComponent from '@/individual-component.js';
 import RichTextInputBase, {
   type RichTextContent,
 } from '@/__internal/rich-text/rich-text-input-base.js';
@@ -57,7 +56,6 @@ export interface PromptInputSubmitDetail {
  * ```
  * @tags input, ai
  */
-@IndividualComponent
 export class PromptInput extends RichTextInputBase {
   // ── Static ────────────────────────────────────────────────────────────────
 

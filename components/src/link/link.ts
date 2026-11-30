@@ -2,7 +2,6 @@ import { html, LitElement, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import NativeHyperlinkMixin from '@/__internal/mixins/native-hyperlink-mixin.js';
 import styles from './link.scss';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Link
@@ -24,7 +23,6 @@ import IndividualComponent from '@/individual-component.js';
  * <wc-link href="#">Link</wc-link>
  * ```
  */
-@IndividualComponent
 export class Link extends NativeHyperlinkMixin(LitElement) {
   static styles = [styles];
 

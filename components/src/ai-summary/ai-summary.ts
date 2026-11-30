@@ -6,7 +6,6 @@ import { sparkle } from '@/__internal/ai/sparkle.js';
 import type { AiCitation } from '@/__internal/ai/types.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './ai-summary.scss';
 
 /** What the person thought of a summary; `''` for nothing. */
@@ -60,7 +59,6 @@ let summaryCount = 0;
  * <wc-ai-summary headline="For you today" value="- Your leave on 13 November is still waiting[1](cite:lv_7)"></wc-ai-summary>
  * ```
  */
-@IndividualComponent
 export class AiSummary extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

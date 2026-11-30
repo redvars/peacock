@@ -3,7 +3,6 @@ import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import IndividualComponent from '@/individual-component.js';
 import {
   dispatchActivationClick,
   isActivationClick,
@@ -51,7 +50,6 @@ import { ARIAMixinStrict } from '@/__internal/aria/aria.js';
  * ```
  * @tags controls
  */
-@IndividualComponent
 export class Fab extends mixinBaseButton(
   mixinHyperlink(
     mixinDelegatesAria(

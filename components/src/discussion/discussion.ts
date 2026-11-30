@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { MentionSuggestion } from '../mention-input/mention-model.js';
 import { CommentComposer } from '../comment-composer/comment-composer.js';
@@ -70,7 +69,6 @@ type Entry = DiscussionComment | DiscussionActivity;
  * ```
  * @tags collaboration
  */
-@IndividualComponent
 export class Discussion extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

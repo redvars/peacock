@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property, queryAll } from 'lit/decorators.js';
 import styles from './item.scss';
-import IndividualComponent from '@/individual-component.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import { mixinElementInternals } from '@/__internal/mixins/element-internals.js';
 
@@ -42,7 +41,6 @@ import { hasMeaningfulContent } from '@/__internal/utils/observe-slot-change.js'
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Item extends mixinDelegatesAria(
   mixinElementInternals(LitElement),
 ) {

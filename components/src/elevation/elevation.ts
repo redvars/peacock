@@ -1,6 +1,5 @@
 import { html, LitElement } from 'lit';
 import styles from './elevation.scss';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Elevation
@@ -35,7 +34,6 @@ import IndividualComponent from '@/individual-component.js';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Elevation extends LitElement {
   static styles = [styles];
 

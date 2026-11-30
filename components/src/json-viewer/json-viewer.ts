@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
@@ -104,7 +103,6 @@ function parseDepth(value: string | null): number {
  *
  * @tags display
  */
-@IndividualComponent
 export class JsonViewer extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

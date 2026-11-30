@@ -1,6 +1,5 @@
 import { LitElement, html } from 'lit';
 import styles from './timeline.scss';
-import IndividualComponent from '@/individual-component.js';
 import { TimelineItem } from './timeline-item.js';
 
 /**
@@ -28,7 +27,6 @@ import { TimelineItem } from './timeline-item.js';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Timeline extends LitElement {
   static styles = [styles];
 

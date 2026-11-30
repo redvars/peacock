@@ -10,7 +10,6 @@ import {
   formatClockTime,
   parseDatetime,
 } from '@/__internal/utils/relative-time.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './chat-message.scss';
 
 /**
@@ -93,7 +92,6 @@ export interface ChatMessageSuggestionDetail {
  *   datetime="2026-11-08T09:41:00" value="VPN keeps dropping every ten minutes."></wc-chat-message>
  * ```
  */
-@IndividualComponent
 export class ChatMessage extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

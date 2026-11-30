@@ -9,7 +9,7 @@ import styles from '../navigation-rail/navigation-rail-item.scss';
  * Shared layout of `wc-navigation-rail-item` and `wc-navigation-bar-item`: the icon inside the
  * active-indicator pill with the label below it, the `active-icon` slot and a badge on the icon.
  *
- * Not a component on its own: it is not registered and carries no `@IndividualComponent` marker.
+ * Not a component on its own: it is not listed in components.manifest.json.
  */
 export abstract class IndicatorNavigationItem extends NavigationItemBase {
   // ── Static ───────────────────────────────────────────────────────────────

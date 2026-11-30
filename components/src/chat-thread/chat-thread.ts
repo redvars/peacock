@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/individual-component.js';
 import type { ChatMessage } from '../chat-message/chat-message.js';
 import styles from './chat-thread.scss';
 
@@ -61,7 +60,6 @@ function plainText(markdown: string): string {
  * </wc-chat-thread>
  * ```
  */
-@IndividualComponent
 export class ChatThread extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

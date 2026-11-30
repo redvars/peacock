@@ -6,7 +6,6 @@ import { sanitizeSvg } from '@/__internal/utils/sanitize-svg.js';
 import { fetchSVG } from '../icon/datasource.js';
 
 import styles from './svg.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 /**
@@ -36,7 +35,6 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
  * <wc-svg src="/icons/my-icon.svg" alt="My icon"></wc-svg>
  * ```
  */
-@IndividualComponent
 export class Svg extends LitElement {
   static styles = [styles];
 

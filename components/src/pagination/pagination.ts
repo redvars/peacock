@@ -3,7 +3,6 @@ import type { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './pagination.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { getPageItems } from './page-items.js';
@@ -49,7 +48,6 @@ export function resetPaginationWarnings(): void {
  * ```
  * @tags navigation, data
  */
-@IndividualComponent
 export class Pagination extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

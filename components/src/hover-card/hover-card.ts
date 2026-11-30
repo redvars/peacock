@@ -10,7 +10,6 @@ import {
   type OverlayPlacement,
   toPhysicalPlacement,
 } from '@/__internal/utils/placement.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './hover-card.scss';
 
 /** `detail` of `close`. */
@@ -81,7 +80,6 @@ function within(node: Node | null | undefined, container: Node | null) {
  * </wc-hover-card>
  * ```
  */
-@IndividualComponent
 export class HoverCard extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

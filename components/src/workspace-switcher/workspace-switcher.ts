@@ -1,7 +1,6 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '../individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { MenuTriggerController } from '@/__internal/menu-trigger-controller.js';
@@ -64,7 +63,6 @@ export interface Workspace {
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class WorkspaceSwitcher extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

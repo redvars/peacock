@@ -1,108 +1,108 @@
 import { LoaderConfig, LoaderUtils } from './loader-utils.js';
 import { loadCSS } from './css-loader.js';
-
-// Eager loaded
-import { Elevation } from '@/elevation/elevation.js';
-import { FocusRing } from '@/focus-ring/focus-ring.js';
-import { Ripple } from '@/ripple/ripple.js';
+// @generated:imports begin
 import { Icon } from '@/icon/icon.js';
+import { FocusRing } from '@/focus-ring/focus-ring.js';
 import { Avatar } from '@/avatar/avatar.js';
 import { Badge } from '@/badge/badge.js';
-import { Divider } from '@/divider/divider.js';
 import { Button } from '@/button/button/button.js';
-import ButtonGroup from '@/button/button-group/button-group.js';
 import { IconButton } from '@/button/icon-button/icon-button.js';
 import { LinkButton } from '@/button/link-button/link-button.js';
 import { Fab } from '@/button/fab/fab.js';
+import ButtonGroup from '@/button/button-group/button-group.js';
 import { SegmentedButton } from '@/segmented-button/segmented-button.js';
 import { SegmentedButtonGroup } from '@/segmented-button/segmented-button-group.js';
 import { SplitButton } from '@/split-button/split-button.js';
 import { DropdownButton } from '@/dropdown-button/dropdown-button.js';
+import { Divider } from '@/divider/divider.js';
+import { Elevation } from '@/elevation/elevation.js';
+import { Ripple } from '@/ripple/ripple.js';
+import { Accordion } from '@/accordion/accordion.js';
+import { AccordionItem } from '@/accordion/accordion-item.js';
+import { Tabs } from '@/tabs/tabs.js';
+import { TabGroup } from '@/tabs/tab-group.js';
+import { Tab } from '@/tabs/tab.js';
+import { TabPanel } from '@/tabs/tab-panel.js';
+import { Link } from '@/link/link.js';
+import { Chip } from '@/chip/chip/chip.js';
+import { ChipSet } from '@/chip/chip-set/chip-set.js';
+import { Card } from '@/card/card.js';
+import { CardContent } from '@/card/card-content.js';
+import { Alert } from '@/alert/alert.js';
+import { NotificationManager } from '@/notification-manager/notification-manager.js';
+import { Tag } from '@/chip/tag/tag.js';
+import { LinearProgress } from '@/progress/linear-progress/linear-progress.js';
+import { CircularProgress } from '@/progress/circular-progress/circular-progress.js';
+import { Skeleton } from '@/skeleton/skeleton.js';
+import { Field } from '@/field/field.js';
 import { Input } from '@/input/input.js';
 import { PasswordField } from '@/password-field/password-field.js';
 import { UrlField } from '@/url-field/url-field.js';
-import { Field } from '@/field/field.js';
 import { NumberField } from '@/number-field/number-field.js';
+import { Textarea } from '@/textarea/textarea.js';
 import { DatePicker } from '@/date-picker/date-picker.js';
 import { TimePicker } from '@/time-picker/time-picker.js';
 import { DateField } from '@/date-field/date-field.js';
 import { DateRangeField } from '@/date-range-field/date-range-field.js';
 import { TimeField } from '@/time-field/time-field.js';
 import { DatetimeField } from '@/datetime-field/datetime-field.js';
-import { Textarea } from '@/textarea/textarea.js';
+import { Tooltip } from '@/tooltip/tooltip.js';
+import { Popover } from '@/popover/popover.js';
+import { PopoverContent } from '@/popover/popover-content.js';
+import { Breadcrumb } from '@/breadcrumb/breadcrumb/breadcrumb.js';
+import { BreadcrumbItem } from '@/breadcrumb/breadcrumb-item/breadcrumb-item.js';
 import { Switch } from '@/switch/switch.js';
 import { Checkbox } from '@/checkbox/checkbox.js';
 import { Radio } from '@/radio/radio.js';
 import { RadioGroup } from '@/radio/radio-group.js';
-
 import { Menu } from '@/menu/menu/menu.js';
 import { MenuItem } from '@/menu/menu-item/menu-item.js';
 import { SubMenu } from '@/menu/sub-menu/sub-menu.js';
-import { Item } from '@/item/item.js';
 import { List } from '@/list/list.js';
 import { ListItem } from '@/list/list-item.js';
 import { Timeline } from '@/timeline/timeline.js';
 import { TimelineItem } from '@/timeline/timeline-item.js';
-
-import { Accordion } from '@/accordion/accordion.js';
-import { Link } from '@/link/link.js';
-import { Tag } from '@/chip/tag/tag.js';
-import { Chip } from '@/chip/chip/chip.js';
-import { ChipSet } from '@/chip/chip-set/chip-set.js';
-import { LinearProgress } from '@/progress/linear-progress/linear-progress.js';
-import { CircularProgress } from '@/progress/circular-progress/circular-progress.js';
-
-import { Tooltip } from '@/tooltip/tooltip.js';
-import { Popover } from '@/popover/popover.js';
-import { PopoverContent } from '@/popover/popover-content.js';
-import { Breadcrumb, BreadcrumbItem } from '@/breadcrumb/index.js';
-
-import { Skeleton } from '@/skeleton/skeleton.js';
-
+import { Item } from '@/item/item.js';
 import { Container } from '@/container/container.js';
 import { Image } from '@/image/image.js';
 import { Svg } from '@/svg/svg.js';
-
-import { TabGroup } from '@/tabs/tab-group.js';
-import { Tabs } from '@/tabs/tabs.js';
-import { Tab } from '@/tabs/tab.js';
-import { TabPanel } from '@/tabs/tab-panel.js';
 import { Slider } from '@/slider/slider.js';
 import { ColorPicker } from '@/color-picker/color-picker.js';
 import { ColorField } from '@/color-field/color-field.js';
 import { Table } from '@/table/table.js';
 import { Pagination } from '@/pagination/pagination.js';
-import { Card } from '@/card/card.js';
-import { CardContent } from '@/card/card-content.js';
-import { Alert } from '@/alert/alert.js';
-import { NotificationManager } from '@/notification-manager/notification-manager.js';
 import { Snackbar } from '@/snackbar/snackbar.js';
 import { BottomSheet } from '@/bottom-sheet/bottom-sheet.js';
 import { SideSheet } from '@/side-sheet/side-sheet.js';
 import { Modal } from '@/modal/modal.js';
 import { Select } from '@/select/select.js';
-import { Listbox, ListboxOption } from '@/listbox/index.js';
 import { SelectOptionElement } from '@/select/option.js';
+import { Listbox } from '@/listbox/listbox.js';
+import { ListboxOption } from '@/listbox/listbox-option.js';
 import { Search } from '@/search/search.js';
 import { FilterBar } from '@/filter-bar/filter-bar.js';
 import { PinInput } from '@/pin-input/pin-input.js';
 import { FileUpload } from '@/file-upload/file-upload.js';
-import { Stepper, Step } from '@/stepper/index.js';
+import { Stepper } from '@/stepper/stepper.js';
+import { Step } from '@/stepper/step.js';
 import { ConfirmDialog } from '@/confirm-dialog/confirm-dialog.js';
-import { Tree, TreeItem } from '@/tree/index.js';
+import { Tree } from '@/tree/tree.js';
+import { TreeItem } from '@/tree/tree-item.js';
 import { CheckboxGroup } from '@/checkbox-group/checkbox-group.js';
 import { Fieldset } from '@/fieldset/fieldset.js';
 import { Form } from '@/form/form.js';
 import { PhoneField } from '@/phone-field/phone-field.js';
 import { CurrencyField } from '@/currency-field/currency-field.js';
-import { DescriptionList, DescriptionItem } from '@/description-list/index.js';
+import { DescriptionList } from '@/description-list/description-list.js';
+import { DescriptionItem } from '@/description-list/description-item.js';
 import { Stat } from '@/stat/stat.js';
 import { Sparkline } from '@/sparkline/sparkline.js';
 import { TransferList } from '@/transfer-list/transfer-list.js';
 import { StatusIndicator } from '@/status-indicator/status-indicator.js';
 import { AppShell } from '@/app-shell/app-shell.js';
 import { PageHeader } from '@/page-header/page-header.js';
-import { ResizablePanels, Panel } from '@/resizable-panels/index.js';
+import { ResizablePanels } from '@/resizable-panels/resizable-panels.js';
+import { Panel } from '@/resizable-panels/panel.js';
 import { Stack } from '@/stack/stack.js';
 import { Grid } from '@/grid/grid.js';
 import { AvatarGroup } from '@/avatar-group/avatar-group.js';
@@ -139,9 +139,9 @@ import { DiffViewer } from '@/diff-viewer/diff-viewer.js';
 import { AnchorNav } from '@/anchor-nav/anchor-nav.js';
 import { ScrollArea } from '@/scroll-area/scroll-area.js';
 import { PresenceIndicator } from '@/presence-indicator/presence-indicator.js';
-import { RelativeTime } from '@/relative-time/relative-time.js';
-import { RedvarsLoader } from '@/redvars-loader/redvars-loader.js';
 import { Illustration } from '@/illustration/illustration.js';
+import { RedvarsLoader } from '@/redvars-loader/redvars-loader.js';
+import { RelativeTime } from '@/relative-time/relative-time.js';
 import { Toolbar } from '@/toolbar/toolbar.js';
 import { AppBar } from '@/app-bar/app-bar.js';
 import { NavigationRail } from '@/navigation-rail/navigation-rail.js';
@@ -160,6 +160,7 @@ import { SiteFooterGroup } from '@/site-footer/site-footer-group.js';
 import { Carousel } from '@/carousel/carousel.js';
 import { Video } from '@/video/video.js';
 import { Highlight } from '@/highlight/highlight.js';
+// @generated:imports end
 
 // Resolve the folder this script was served from. `new URL('.', …)` drops the file name and any
 // query string, so `loader.js?styles` still yields `…/dist` (no trailing slash).
@@ -179,7 +180,6 @@ const loaderConfig: LoaderConfig = {
   components: {
     'wc-icon': {
       CustomElementClass: Icon,
-      // importPath: './component/icon.js', - for lazy load give path instead of CustomElementClass
     },
     'wc-focus-ring': {
       CustomElementClass: FocusRing,
@@ -233,7 +233,7 @@ const loaderConfig: LoaderConfig = {
       CustomElementClass: Accordion,
     },
     'wc-accordion-item': {
-      CustomElementClass: Accordion.Item,
+      CustomElementClass: AccordionItem,
     },
     'wc-tabs': {
       CustomElementClass: Tabs,
@@ -280,7 +280,6 @@ const loaderConfig: LoaderConfig = {
     'wc-skeleton': {
       CustomElementClass: Skeleton,
     },
-
     'wc-field': {
       CustomElementClass: Field,
     },
@@ -731,7 +730,6 @@ const loaderConfig: LoaderConfig = {
     'wc-diagram': {
       importPath: `${distDirectory}/diagram.js`,
     },
-    // Deprecated alias of wc-diagram, until 5.0.
     'wc-flow': {
       importPath: `${distDirectory}/flow.js`,
     },

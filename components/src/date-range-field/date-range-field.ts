@@ -1,7 +1,6 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 import PickerFieldBase, {
   type ValueProblem,
 } from '@/__internal/picker-field-base.js';
@@ -61,7 +60,6 @@ export interface DateRangePreset {
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class DateRangeField extends PickerFieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -1,6 +1,5 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './button-group.scss';
 import { Button, ButtonColor } from '../button/button.js';
 import { IconButton } from '../icon-button/icon-button.js';
@@ -39,7 +38,6 @@ import { IconButton } from '../icon-button/icon-button.js';
  *
  * @tags controls
  */
-@IndividualComponent
 class ButtonGroup extends LitElement {
   // Lit prefers CSS-in-JS for better performance and scoping.
   // If you prefer keeping the SCSS file, you'll need a build tool (like Vite or Webpack)

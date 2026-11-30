@@ -2,7 +2,6 @@ import { html, LitElement } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 import styles from './accordion.scss';
 import { AccordionItem } from './accordion-item.js';
-import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 
 /**
@@ -33,7 +32,6 @@ import { RovingFocusController } from '@/__internal/controllers/roving-focus-con
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Accordion extends LitElement {
   // ── Static
 

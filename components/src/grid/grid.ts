@@ -1,7 +1,6 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import styles from './grid.scss';
-import IndividualComponent from '@/individual-component.js';
 import type { SpacingStep } from '../stack/spacing.js';
 
 export type GridAlign = 'start' | 'center' | 'end' | 'stretch';
@@ -43,7 +42,6 @@ export type GridAlign = 'start' | 'center' | 'end' | 'stretch';
  *
  * @tags layout
  */
-@IndividualComponent
 export class Grid extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -1,7 +1,6 @@
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 import PickerFieldBase, {
   type ValueProblem,
 } from '@/__internal/picker-field-base.js';
@@ -41,7 +40,6 @@ import styles from './datetime-field.scss';
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class DatetimeField extends PickerFieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

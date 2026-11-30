@@ -1,6 +1,5 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
 import { findMatches, type HighlightRange, mergeRanges } from './matches.js';
 import styles from './highlight.scss';
@@ -37,7 +36,6 @@ export type { HighlightRange } from './matches.js';
  * ```
  * @tags display search
  */
-@IndividualComponent
 export class Highlight extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

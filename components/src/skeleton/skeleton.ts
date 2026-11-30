@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import styles from './skeleton.scss';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Skeleton
@@ -24,7 +23,6 @@ import IndividualComponent from '@/individual-component.js';
  * <wc-skeleton visible></wc-skeleton>
  * ```
  */
-@IndividualComponent
 export class Skeleton extends LitElement {
   static styles = [styles];
 

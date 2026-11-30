@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import IndividualComponent from '@/individual-component.js';
 import type { CloseReason } from '@/__internal/controllers/overlay-controller.js';
 import type { SnackbarIntent } from '@/snackbar/snackbar.js';
 import styles from './notification-manager.scss';
@@ -116,7 +115,6 @@ function resolveIntent(options: ToastOptions): SnackbarIntent {
  * ```
  * @tags display, feedback
  */
-@IndividualComponent
 export class NotificationManager extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

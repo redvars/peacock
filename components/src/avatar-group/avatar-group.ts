@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import styles from './avatar-group.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 export type AvatarGroupSize = 'sm' | 'md' | 'lg';
@@ -49,7 +48,6 @@ interface HiddenAvatar {
  *
  * @tags display
  */
-@IndividualComponent
 export class AvatarGroup extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

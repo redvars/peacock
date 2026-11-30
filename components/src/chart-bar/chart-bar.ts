@@ -7,7 +7,6 @@ import {
   stack,
   stackOffsetDiverging,
 } from 'd3';
-import IndividualComponent from '@/individual-component.js';
 import {
   CartesianChart,
   ChartOrientation,
@@ -132,7 +131,6 @@ type ValueLabelModel = {
  * @cssprop --chart-axis-color - Axis label color. Defaults to `--color-on-surface-variant`.
  * @cssprop --chart-dim-opacity - Opacity of marks that are not hovered. Defaults to `0.4`.
  */
-@IndividualComponent
 export class ChartBar extends CartesianChart {
   // ── Static
 

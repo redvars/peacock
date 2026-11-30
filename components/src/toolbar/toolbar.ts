@@ -1,7 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import styles from './toolbar.scss';
 import colorStyles from './toolbar-colors.scss';
@@ -70,7 +69,6 @@ const SEPARATOR_SELECTOR = 'wc-divider, hr, [role="separator"]';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Toolbar extends LitElement {
   // ── Static
   static styles = [styles, colorStyles];

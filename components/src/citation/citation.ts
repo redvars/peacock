@@ -4,7 +4,6 @@ import { property, state } from 'lit/decorators.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { safeUrl } from '@/__internal/rich-text/url.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './citation.scss';
 
 /** `detail` of `select`. */
@@ -53,7 +52,6 @@ export interface CitationSelectDetail {
  *   supporting-text="Access rule · Human resources" href="/rules/88"></wc-citation>.</p>
  * ```
  */
-@IndividualComponent
 export class Citation extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

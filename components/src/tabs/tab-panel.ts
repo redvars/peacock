@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import styles from './tab-panel.scss';
-import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Tab Panel
@@ -21,7 +20,6 @@ import IndividualComponent from '@/individual-component.js';
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class TabPanel extends LitElement {
   // ── Static
 

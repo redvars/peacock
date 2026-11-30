@@ -6,7 +6,6 @@ import { AiController } from '@/__internal/ai/ai-controller.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { safeUrl } from '@/__internal/rich-text/url.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './draft-card.scss';
 
 /** Where a draft stands. */
@@ -69,7 +68,6 @@ let draftCount = 0;
  * <wc-draft-card headline="New incident" supporting-text="IT service desk" confirm-label="Raise incident"></wc-draft-card>
  * ```
  */
-@IndividualComponent
 export class DraftCard extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

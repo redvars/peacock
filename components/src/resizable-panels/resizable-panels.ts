@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, queryAll, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isRtl } from '@/__internal/i18n/locale.js';
 import { Panel } from './panel.js';
@@ -93,7 +92,6 @@ function round(value: number) {
  * ```
  * @tags layout
  */
-@IndividualComponent
 export class ResizablePanels extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

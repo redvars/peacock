@@ -1,7 +1,6 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import {
   adoptCollapsed,
   COLLAPSED_ATTRIBUTE,
@@ -69,7 +68,6 @@ const HOVER_CLOSE_DELAY = 250;
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class SiteNavMenu extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

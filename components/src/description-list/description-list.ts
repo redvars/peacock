@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 
 import { DescriptionItem } from './description-item.js';
 import styles from './description-list.scss';
@@ -50,7 +49,6 @@ export type DescriptionListLayout = 'stacked' | 'inline';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class DescriptionList extends LitElement {
   // ── Static
 

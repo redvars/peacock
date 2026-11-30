@@ -7,7 +7,6 @@ import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
 
-import IndividualComponent from '@/individual-component.js';
 import FieldBase from '@/__internal/field-base.js';
 import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
 import styles from './number-field.scss';
@@ -35,7 +34,6 @@ import styles from './number-field.scss';
  * <wc-number-field label="Age" placeholder="Enter your age"></wc-number-field>
  * ```
  */
-@IndividualComponent
 export class NumberField extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -2,7 +2,6 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isRtl } from '@/__internal/i18n/locale.js';
 import styles from './carousel.scss';
@@ -71,7 +70,6 @@ const OWN_LABEL = 'data-carousel-label';
  * ```
  * @tags media layout
  */
-@IndividualComponent
 export class Carousel extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

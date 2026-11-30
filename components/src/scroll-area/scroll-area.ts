@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
 import { isRtl } from '@/__internal/i18n/locale.js';
-import IndividualComponent from '@/individual-component.js';
 
 import styles from './scroll-area.scss';
 
@@ -76,7 +75,6 @@ const NO_OVERFLOW: Overflow = {
  * ```
  * @tags layout
  */
-@IndividualComponent
 export class ScrollArea extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

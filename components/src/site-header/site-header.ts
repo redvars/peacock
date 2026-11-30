@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
   type CloseReason,
@@ -88,7 +87,6 @@ export interface SiteHeaderCloseDetail {
  * ```
  * @tags navigation layout
  */
-@IndividualComponent
 export class SiteHeader extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

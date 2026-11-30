@@ -7,7 +7,6 @@ import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.j
 import { spread } from '@/__internal/directive/spread.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import ToggleBase from '@/__internal/toggle-base.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './checkbox.scss';
 
 /**
@@ -34,7 +33,6 @@ import styles from './checkbox.scss';
  * <wc-checkbox label="Accept terms" checked></wc-checkbox>
  * ```
  */
-@IndividualComponent
 export class Checkbox extends ToggleBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

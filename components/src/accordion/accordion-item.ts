@@ -4,7 +4,6 @@ import { classMap } from 'lit/directives/class-map.js';
 import styles from './accordion-item.scss';
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
-import IndividualComponent from '@/individual-component.js';
 
 /** What changed an accordion item's `open` state. */
 export type AccordionItemReason = 'action' | 'api';
@@ -52,7 +51,6 @@ export type AccordionItemReason = 'action' | 'api';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class AccordionItem extends LitElement {
   // ── Static
 

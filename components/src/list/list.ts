@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './list.scss';
 import { ListItem, type ListItemPosition } from './list-item.js';
-import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 
 /**
@@ -38,7 +37,6 @@ import { RovingFocusController } from '@/__internal/controllers/roving-focus-con
  * ```
  * @tags display
  */
-@IndividualComponent
 export class List extends LitElement {
   // ── Static
 

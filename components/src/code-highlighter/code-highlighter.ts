@@ -8,7 +8,6 @@ import type {
   ThemedToken,
   ThemeRegistration,
 } from 'shiki';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { TOKEN_DEFAULTS } from './token-colors.js';
@@ -200,7 +199,6 @@ const hasFontFlag = (fontStyle: number, flag: number) =>
  *
  * @tags display
  */
-@IndividualComponent
 export class CodeHighlighter extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 
