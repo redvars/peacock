@@ -5,14 +5,14 @@ import {
   type FormValue,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
   type PeacockStrings,
   peacockString,
 } from '@/__internal/i18n/strings.js';
-import BaseField from '@/__internal/BaseField.js';
+import FieldBase from '@/__internal/field-base.js';
 import styles from './select.scss';
 import type { Field } from '../field/field.js';
 import type { Menu, MenuFocusTarget } from '../menu/menu/menu.js';
@@ -87,7 +87,7 @@ const OVERFLOW_CHIP_RESERVE_PX = 56;
  * @tags form
  */
 @IndividualComponent
-export class Select extends BaseField {
+export class Select extends FieldBase {
   static styles = [styles];
 
   private readonly _menuId = `wc-select-menu-${Math.random().toString(36).slice(2, 9)}`;

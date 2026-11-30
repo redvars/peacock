@@ -1,7 +1,7 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 import { DescriptionItem } from './description-item.js';
 import styles from './description-list.scss';

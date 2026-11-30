@@ -4,10 +4,10 @@ import { property, query, state } from 'lit/decorators.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
-import BaseField from '@/__internal/BaseField.js';
-import type { ControlValidity } from '@/__internal/BaseInput.js';
+import FieldBase from '@/__internal/field-base.js';
+import type { ControlValidity } from '@/__internal/input-base.js';
 import {
   ALL_COUNTRIES,
   callingCode,
@@ -90,7 +90,7 @@ interface ParsedText {
  * @tags input, form
  */
 @IndividualComponent
-export class PhoneField extends BaseField {
+export class PhoneField extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

@@ -29,7 +29,7 @@ import type {
   CalendarEventChangeDetail,
   EventType,
 } from './types.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
 import type { WeekDay } from '@/__internal/utils/date.js';
 import styles from './calendar-month-view.scss';

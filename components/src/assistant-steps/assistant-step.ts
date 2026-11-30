@@ -6,7 +6,7 @@ import type {
   PeacockStringKey,
   PeacockStrings,
 } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './assistant-step.scss';
 
 /** Where a step stands. `blocked`: the person's access did not allow it. */

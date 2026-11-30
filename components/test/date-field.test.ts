@@ -372,7 +372,7 @@ for (const tag of [
   });
 }
 
-describe('PickerField range validity', () => {
+describe('PickerFieldBase range validity', () => {
   it('reports rangeUnderflow and rangeOverflow for typed dates', async () => {
     const el = await fixture<DateField>(
       html`<wc-date-field

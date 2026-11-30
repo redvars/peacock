@@ -4,7 +4,7 @@ import { property, state } from 'lit/decorators.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import {
   STEP_STATUS,
   type AssistantStep,

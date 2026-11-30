@@ -4,7 +4,7 @@ import { property } from 'lit/decorators.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStringKey } from '@/__internal/i18n/strings.js';
 import { isApplePlatform } from '@/__internal/utils/platform.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './kbd.scss';
 
 /** Which platform's key names and symbols to show. */

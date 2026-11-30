@@ -3,7 +3,7 @@ import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import {
   dispatchActivationClick,
   isActivationClick,
@@ -12,7 +12,7 @@ import { isLink } from '@/__internal/utils/is-link.js';
 import styles from './fab.scss';
 import colorStyles from './fab-colors.scss';
 import sizeStyles from './fab-sizes.scss';
-import { DISABLED_REASON_ID } from '@/button/ButtonConstants.js';
+import { DISABLED_REASON_ID } from '@/button/button-constants.js';
 import {
   iconButtonLabel,
   mixinBaseButton,

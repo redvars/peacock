@@ -14,7 +14,7 @@ import {
   stack,
   stackOffsetNone,
 } from 'd3';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { CartesianChart } from '../__internal/chart/cartesian-chart.js';
 import baseStyles from '../__internal/chart/chart-base.scss';
 import styles from './chart-line.scss';

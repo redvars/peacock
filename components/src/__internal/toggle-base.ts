@@ -7,7 +7,7 @@ import {
   getFormState,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
+import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 
 let toggleCount = 0;
 
@@ -22,7 +22,7 @@ let toggleCount = 0;
  * Subclasses render the control with `controlAttributes()`, the label with `renderLabel()`, and
  * call `toggleChecked(event)` (or their own selection logic) on activation.
  */
-export default abstract class ToggleBase extends BaseInput {
+export default abstract class ToggleBase extends InputBase {
   // ── Properties ───────────────────────────────────────────────────────────
 
   /** Visible label; slotted content is used when it is empty. */

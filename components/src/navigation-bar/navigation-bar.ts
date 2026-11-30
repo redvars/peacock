@@ -1,5 +1,5 @@
 import { html, LitElement } from 'lit';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { selectNavigationItem } from '@/__internal/navigation-item-base.js';
 import { NavigationBarItem } from './navigation-bar-item.js';

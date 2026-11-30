@@ -1,6 +1,6 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import type { MixinConstructor } from './MixinConstructor.js';
+import type { MixinConstructor } from './mixin-constructor.js';
 
 /**
  * 1. Define an interface for the members the mixin adds.

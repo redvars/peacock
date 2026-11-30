@@ -4,9 +4,9 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
 import type { Size } from '@/__internal/utils/size.js';
-import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
+import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import sliderStyles from './slider.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 let sliderCount = 0;
@@ -43,13 +43,13 @@ export type SliderValueLabel = 'thumb' | 'end' | 'none';
  * @tags input, form
  */
 @IndividualComponent
-export class Slider extends BaseInput {
+export class Slider extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [sliderStyles];
 
   // ── Properties ───────────────────────────────────────────────────────────
-  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from BaseInput.
+  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from InputBase.
 
   /**
    * The minimum value of the slider.

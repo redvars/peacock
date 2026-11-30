@@ -1,7 +1,7 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '../IndividualComponent.js';
+import IndividualComponent from '../individual-component.js';
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';

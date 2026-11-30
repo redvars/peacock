@@ -4,10 +4,10 @@ import '@ui-sdk/web/input';
 
 import { spread } from '@/__internal/directive/spread.js';
 import { setupImplicitSubmission } from '@/__internal/implicit-submission.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
-import BaseField from '@/__internal/BaseField.js';
-import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
+import FieldBase from '@/__internal/field-base.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
 import styles from './input.scss';
 
 /**
@@ -40,7 +40,7 @@ import styles from './input.scss';
  * @tags input, form
  */
 @IndividualComponent
-export class Input extends BaseField {
+export class Input extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

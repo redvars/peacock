@@ -1,11 +1,11 @@
 import { html, LitElement, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { claimDropTarget, getActiveRule, setActiveRule } from './cb-drag.js';
-import { CbGroupBase } from './cb-group-base.js';
+import { ConditionGroupBase } from './condition-group-base.js';
 import type { CbRuleRemoveDetail, CbRuleValue } from './cb-types.js';
 import styles from './cb-rule.scss';
 
@@ -200,7 +200,7 @@ export class CbRule extends LitElement {
 
   private _onHandleKeyDown(event: KeyboardEvent) {
     const group = this.parentElement;
-    if (this.locked || !(group instanceof CbGroupBase)) return;
+    if (this.locked || !(group instanceof ConditionGroupBase)) return;
 
     const rtl = getComputedStyle(this).direction === 'rtl';
     const inward = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -224,7 +224,7 @@ export class CbRule extends LitElement {
     } else if (event.key === outward) {
       event.preventDefault();
       const parent = group.parentElement;
-      if (parent instanceof CbGroupBase && !parent.locked) {
+      if (parent instanceof ConditionGroupBase && !parent.locked) {
         moved = parent.moveRule(this, parent.items.indexOf(group) + 1);
         message = 'conditionMovedOutOfGroup';
       }
@@ -232,27 +232,28 @@ export class CbRule extends LitElement {
 
     if (!moved) return;
     this._handleEl?.focus();
-    const target = this.parentElement as CbGroupBase;
+    const target = this.parentElement as ConditionGroupBase;
     this._announce(
       this.i18n.t(message)(target.items.indexOf(this) + 1, target.items.length),
     );
   }
 
   /** The group beside this rule that ArrowRight moves it into: the one above, else below. */
-  private _adjacentGroup(): CbGroupBase | null {
+  private _adjacentGroup(): ConditionGroupBase | null {
     const previous = this.previousElementSibling;
-    if (previous instanceof CbGroupBase && !previous.slot) return previous;
+    if (previous instanceof ConditionGroupBase && !previous.slot)
+      return previous;
     const next = this.nextElementSibling;
-    if (next instanceof CbGroupBase && !next.slot) return next;
+    if (next instanceof ConditionGroupBase && !next.slot) return next;
     return null;
   }
 
   /** Announces through the outermost group, whose live region stays put while rules move. */
   private _announce(message: string) {
-    let root: CbGroupBase | null = null;
+    let root: ConditionGroupBase | null = null;
     for (
       let el: Element | null = this.parentElement;
-      el instanceof CbGroupBase;
+      el instanceof ConditionGroupBase;
       el = el.parentElement
     ) {
       root = el;

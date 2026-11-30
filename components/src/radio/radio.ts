@@ -7,10 +7,10 @@ import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.j
 import { spread } from '@/__internal/directive/spread.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import ToggleBase from '@/__internal/toggle-base.js';
-import type { ControlValidity } from '@/__internal/BaseInput.js';
+import type { ControlValidity } from '@/__internal/input-base.js';
 
 import styles from './radio.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 type RadioDirection = 1 | -1;
 

@@ -2,7 +2,7 @@ import { html, LitElement } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 import styles from './accordion.scss';
 import { AccordionItem } from './accordion-item.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 
 /**

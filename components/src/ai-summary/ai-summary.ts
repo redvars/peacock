@@ -6,7 +6,7 @@ import { sparkle } from '@/__internal/ai/sparkle.js';
 import type { AiCitation } from '@/__internal/ai/types.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './ai-summary.scss';
 
 /** What the person thought of a summary; `''` for nothing. */

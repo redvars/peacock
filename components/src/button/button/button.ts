@@ -4,16 +4,16 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './button.scss';
 
-import type { ButtonSize, ButtonShape } from '@/button/ButtonTypes.js';
+import type { ButtonSize, ButtonShape } from '@/button/button-types.js';
 import { observerSlotChangesWithCallback } from '@/__internal/utils/observe-slot-change.js';
 import {
   dispatchActivationClick,
   isActivationClick,
 } from '@/__internal/utils/dispatch-event-utils.js';
-import { DISABLED_REASON_ID } from '@/button/ButtonConstants.js';
+import { DISABLED_REASON_ID } from '@/button/button-constants.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import { ARIAMixinStrict } from '@/__internal/aria/aria.js';
 import { mixinFormSubmitter } from '@/__internal/mixins/form-submitter.js';
@@ -31,7 +31,7 @@ export type {
   ButtonShape,
   ButtonVariant,
   ButtonColor,
-} from '@/button/ButtonTypes.js';
+} from '@/button/button-types.js';
 
 /**
  * @label Button

@@ -3,7 +3,7 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { autoUpdate } from '@floating-ui/dom';
 
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import {
   type CloseReason,

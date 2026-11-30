@@ -80,7 +80,7 @@ let focusClaimed = false;
  * @fires {CustomEvent<SuggestionAcceptDetail>} accept - Fired when a suggested value is accepted: the person edited it (`cause: 'edit'`), the form was submitted (`'submit'`) or `acceptSuggestion()` was called (`'action'`).
  * @fires {CustomEvent<SuggestionDismissDetail>} dismiss - Fired when the person clears a suggestion, before `input` and `change` with the restored value.
  */
-export default abstract class BaseInput extends mixinFormAssociated(
+export default abstract class InputBase extends mixinFormAssociated(
   mixinElementInternals(LitElement),
 ) {
   // ── Properties ───────────────────────────────────────────────────────────

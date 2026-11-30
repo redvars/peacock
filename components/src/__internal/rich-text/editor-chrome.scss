@@ -3,7 +3,7 @@
 @use './mention-list';
 @use './tiptap-base';
 
-// The frame of the rich-text fields built on RichTextInput: toolbar, editing area, source view,
+// The frame of the rich-text fields built on RichTextInputBase: toolbar, editing area, source view,
 // slash menu, selection bubble, link editor and block handle. A field's stylesheet includes it with
 // `@use '../__internal/rich-text/editor-chrome';` and `@include editor-chrome.styles;`.
 //

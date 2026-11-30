@@ -10,9 +10,9 @@ import {
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
 import { observeThemeChange } from '@/__internal/utils/observe-theme-change.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
-import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
+import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './signature-pad.scss';
 
 /** `detail` of `input` and `change`: the signature as a PNG data URL, '' when empty. */
@@ -116,13 +116,13 @@ let signaturePadCount = 0;
  * @tags input, form
  */
 @IndividualComponent
-export class SignaturePad extends BaseInput {
+export class SignaturePad extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
 
   // ── Properties ───────────────────────────────────────────────────────────
-  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from BaseInput.
+  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from InputBase.
 
   /**
    * The signature as a PNG data URL, '' while empty. Setting it loads that image onto the pad, as

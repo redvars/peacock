@@ -8,9 +8,9 @@ import {
   type FormValue,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
-import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
+import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './file-upload.scss';
 
 /** Why a file was not added. */
@@ -149,13 +149,13 @@ let fileUploadCount = 0;
  * @tags input, form
  */
 @IndividualComponent
-export class FileUpload extends BaseInput {
+export class FileUpload extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
 
   // ── Properties ───────────────────────────────────────────────────────────
-  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from BaseInput.
+  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from InputBase.
 
   /** The accepted files, in the order they were added. Set it to replace or clear the list. */
   @property({ attribute: false })

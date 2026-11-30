@@ -10,7 +10,7 @@ import {
 import type { AiSuggestion } from '@/__internal/ai/types.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isSubmitButton } from '@/__internal/utils/form-submission.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './form.scss';
 
 /** A form's data as a plain object; a name submitted more than once becomes an array. */

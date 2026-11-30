@@ -8,7 +8,7 @@ import {
 import { property } from 'lit/decorators.js';
 import type { Token, Tokens } from 'marked';
 
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import type { AiCitation } from '@/__internal/ai/types.js';
 import type { MentionToken } from '@/__internal/rich-text/markdown-lexer.js';
 import { safeUrl } from '@/__internal/rich-text/url.js';

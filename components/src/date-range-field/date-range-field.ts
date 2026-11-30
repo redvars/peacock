@@ -1,8 +1,10 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/IndividualComponent.js';
-import PickerField, { type ValueProblem } from '@/__internal/picker-field.js';
+import IndividualComponent from '@/individual-component.js';
+import PickerFieldBase, {
+  type ValueProblem,
+} from '@/__internal/picker-field-base.js';
 import {
   type WeekDay,
   parseRange,
@@ -60,7 +62,7 @@ export interface DateRangePreset {
  * @tags input, form
  */
 @IndividualComponent
-export class DateRangeField extends PickerField {
+export class DateRangeField extends PickerFieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

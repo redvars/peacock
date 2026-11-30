@@ -10,7 +10,7 @@ import {
   type OverlayPlacement,
   toPhysicalPlacement,
 } from '@/__internal/utils/placement.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './hover-card.scss';
 
 /** `detail` of `close`. */

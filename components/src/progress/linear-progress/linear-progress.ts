@@ -1,9 +1,9 @@
 import { html, nothing } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './linear-progress.scss';
-import { BaseProgress } from '../base-progress.js';
+import { ProgressBase } from '../progress-base.js';
 
 /**
  * @label Linear Progress
@@ -24,7 +24,7 @@ import { BaseProgress } from '../base-progress.js';
  * ```
  */
 @IndividualComponent
-export class LinearProgress extends BaseProgress {
+export class LinearProgress extends ProgressBase {
   // Lit components use static styles for better performance
   static styles = [styles];
 

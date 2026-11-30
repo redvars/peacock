@@ -1,6 +1,6 @@
 import { LitElement, html } from 'lit';
 import styles from './timeline.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { TimelineItem } from './timeline-item.js';
 
 /**

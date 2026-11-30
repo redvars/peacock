@@ -2,7 +2,7 @@
 /* eslint-disable max-classes-per-file */
 import { html, LitElement } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
-import { LoaderConfig, LoaderUtils } from '../src/LoaderUtils.js';
+import { LoaderConfig, LoaderUtils } from '../src/loader-utils.js';
 
 /** A module, as a blob URL, whose default export is a new element class, as a lazy component's. */
 function lazyModule(): string {

@@ -8,7 +8,7 @@ import type {
   ButtonColor,
   ButtonLevel,
   ButtonVariant,
-} from '@/button/ButtonTypes.js';
+} from '@/button/button-types.js';
 
 /**
  * 1. Define an interface for the members the mixin adds.

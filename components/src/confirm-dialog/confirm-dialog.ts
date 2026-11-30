@@ -1,13 +1,13 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '../IndividualComponent.js';
+import IndividualComponent from '../individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
   type CloseReason,
   OverlayController,
 } from '@/__internal/controllers/overlay-controller.js';
-import type { ButtonColor } from '../button/ButtonTypes.js';
+import type { ButtonColor } from '../button/button-types.js';
 import modalStyles from '../modal/modal.scss';
 import styles from './confirm-dialog.scss';
 

@@ -9,8 +9,8 @@ import {
   dispatchActivationClick,
   isActivationClick,
 } from '@/__internal/utils/dispatch-event-utils.js';
-import { DISABLED_REASON_ID } from '@/button/ButtonConstants.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import { DISABLED_REASON_ID } from '@/button/button-constants.js';
+import IndividualComponent from '@/individual-component.js';
 import {
   iconButtonLabel,
   mixinBaseButton,
@@ -24,7 +24,7 @@ import { mixinFormSubmitter } from '@/__internal/mixins/form-submitter.js';
 import { mixinFormAssociated } from '@/__internal/mixins/form-associated.js';
 import { mixinElementInternals } from '@/__internal/mixins/element-internals.js';
 import { ARIAMixinStrict } from '@/__internal/aria/aria.js';
-import type { ButtonShape, ButtonSize } from '@/button/ButtonTypes.js';
+import type { ButtonShape, ButtonSize } from '@/button/button-types.js';
 
 /**
  * @label Icon Button

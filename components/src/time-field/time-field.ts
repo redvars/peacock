@@ -1,8 +1,10 @@
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/IndividualComponent.js';
-import PickerField, { type ValueProblem } from '@/__internal/picker-field.js';
+import IndividualComponent from '@/individual-component.js';
+import PickerFieldBase, {
+  type ValueProblem,
+} from '@/__internal/picker-field-base.js';
 import {
   type HourCycle,
   formatTime,
@@ -45,7 +47,7 @@ function compareTime(a: string, b: string): number {
  * @tags input, form
  */
 @IndividualComponent
-export class TimeField extends PickerField {
+export class TimeField extends PickerFieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

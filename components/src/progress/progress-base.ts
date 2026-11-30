@@ -8,7 +8,7 @@ import type { ARIAMixinStrict } from '@/__internal/aria/aria.js';
  * `aria-label` on the host names the progress bar without a visible label (it moves to the inner
  * `role="progressbar"` element, as on buttons).
  */
-export class BaseProgress extends mixinDelegatesAria(LitElement) {
+export class ProgressBase extends mixinDelegatesAria(LitElement) {
   /** The current value, clamped into `0`–`max`. */
   @property({ type: Number }) value?: number;
 

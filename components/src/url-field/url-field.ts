@@ -3,10 +3,10 @@ import { property, query, state } from 'lit/decorators.js';
 
 import { spread } from '@/__internal/directive/spread.js';
 
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import BaseField from '@/__internal/BaseField.js';
-import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
+import FieldBase from '@/__internal/field-base.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
 import styles from './url-field.scss';
 
 /**
@@ -33,7 +33,7 @@ import styles from './url-field.scss';
  * @tags form
  */
 @IndividualComponent
-export class UrlField extends BaseField {
+export class UrlField extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

@@ -2,16 +2,16 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './link-button.scss';
 
-import type { ButtonShape, ButtonSize } from '@/button/ButtonTypes.js';
+import type { ButtonShape, ButtonSize } from '@/button/button-types.js';
 import { observerSlotChangesWithCallback } from '@/__internal/utils/observe-slot-change.js';
 import {
   dispatchActivationClick,
   isActivationClick,
 } from '@/__internal/utils/dispatch-event-utils.js';
-import { DISABLED_REASON_ID } from '@/button/ButtonConstants.js';
+import { DISABLED_REASON_ID } from '@/button/button-constants.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import { ARIAMixinStrict } from '@/__internal/aria/aria.js';
 import { mixinElementInternals } from '@/__internal/mixins/element-internals.js';

@@ -1,6 +1,6 @@
 import { html, LitElement } from 'lit';
 import styles from './elevation.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 /**
  * @label Elevation
