@@ -187,14 +187,14 @@ function registerSurface(
 }
 
 /** The tag a Peacock checkbox renders around its `role="checkbox"` control. */
-export const AGENT_CHECKBOX_TAG = 'peacock-agent-checkbox';
+export const AGENT_CHECKBOX_TAG = 'agent-checkbox';
 /** The tag a Peacock switch renders around its `role="switch"` control. */
-export const AGENT_SWITCH_TAG = 'peacock-agent-switch';
+export const AGENT_SWITCH_TAG = 'agent-switch';
 /** The tag a Peacock radio renders around its `role="radio"` control. */
-export const AGENT_RADIO_TAG = 'peacock-agent-radio';
+export const AGENT_RADIO_TAG = 'agent-radio';
 
 /** The tag an accordion item renders around its header button. */
-export const AGENT_DISCLOSURE_TAG = 'peacock-agent-disclosure';
+export const AGENT_DISCLOSURE_TAG = 'agent-disclosure';
 
 registerSurface(onOff('checkbox'), AGENT_CHECKBOX_TAG, '[role="checkbox"]');
 registerSurface(onOff('switch'), AGENT_SWITCH_TAG, '[role="switch"]');
@@ -206,28 +206,28 @@ registerSurface(
 );
 
 /** The tag a modal renders around its `dialog`. */
-export const AGENT_MODAL_TAG = 'peacock-agent-modal';
+export const AGENT_MODAL_TAG = 'agent-modal';
 registerSurface(openable('modal'), AGENT_MODAL_TAG, 'dialog');
 
 /** The tag a dropdown button renders around its trigger, which the menu opens from. */
-export const AGENT_DROPDOWN_TAG = 'peacock-agent-dropdown';
+export const AGENT_DROPDOWN_TAG = 'agent-dropdown';
 registerSurface(openable('dropdown'), AGENT_DROPDOWN_TAG, 'wc-button');
 
 /** The tag a tab renders around its `role="tab"` button. */
-export const AGENT_TAB_TAG = 'peacock-agent-tab';
+export const AGENT_TAB_TAG = 'agent-tab';
 registerSurface(selectable('tab'), AGENT_TAB_TAG, '[role="tab"]');
 
 /**
  * The tag a menu item renders around its `#menu-item` button. The item has no state, so its
  * `selected` stays `false`: each `select` is a request the item answers with a click.
  */
-export const AGENT_ITEM_TAG = 'peacock-agent-item';
+export const AGENT_ITEM_TAG = 'agent-item';
 registerSurface(selectable('menu-item'), AGENT_ITEM_TAG, '#menu-item');
 
 /** The tag a split button renders around its menu trigger, the arrow beside the primary action. */
-export const AGENT_SPLIT_TAG = 'peacock-agent-split';
+export const AGENT_SPLIT_TAG = 'agent-split';
 registerSurface(openable('split-button'), AGENT_SPLIT_TAG, 'wc-icon-button');
 
 /** The tag a stepper step renders around its `#control` button. */
-export const AGENT_STEP_TAG = 'peacock-agent-step';
+export const AGENT_STEP_TAG = 'agent-step';
 registerSurface(selectable('step'), AGENT_STEP_TAG, '#control');

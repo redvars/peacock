@@ -56,7 +56,7 @@ const field = definePrimitive({
 });
 
 /** The tag a Peacock text field renders around its native control. */
-export const AGENT_FIELD_TAG = 'peacock-agent-field';
+export const AGENT_FIELD_TAG = 'agent-field';
 
 /** The first native control that takes text, skipping colour, hidden, checkbox and radio inputs. */
 const TEXT_CONTROL =

@@ -280,7 +280,7 @@ export class MenuItem extends mixinBaseButton(
     }
 
     return html`
-      <peacock-agent-item
+      <agent-item
         .selected=${false}
         .disabled=${this.disabled || this.softDisabled}
         @selectedchange=${this._handleAgentSelect}
@@ -307,7 +307,7 @@ export class MenuItem extends mixinBaseButton(
           nothing}"
         >
           ${this.renderContent()}
-        </button></peacock-agent-item
+        </button></agent-item
       >
     `;
   }

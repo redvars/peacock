@@ -107,7 +107,7 @@ export class Switch extends ToggleBase {
 
     return html`
       <label class=${classMap(cssClasses)}>
-        <peacock-agent-switch
+        <agent-switch
           .checked=${!!this.checked}
           .disabled=${this.disabled || !this.agentAvailable}
           .readOnly=${this.readonly}
@@ -130,7 +130,7 @@ export class Switch extends ToggleBase {
           >
             <div class="handle">${this.renderIcon()}</div>
           </div>
-        </peacock-agent-switch>
+        </agent-switch>
 
         <input
           type="checkbox"

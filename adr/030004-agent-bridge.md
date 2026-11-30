@@ -42,7 +42,7 @@ Option 4.
 - A disabled, read-only or skeleton component offers no actions.
 - A component whose name comes from slotted text gives its inner control that text as `aria-label` when none is set, as `wc-button` does. ui-sdk's naming does not follow `<slot>`, so without it the component joins unnamed and an agent cannot find it. The name a browser computes is unchanged.
 - ui-sdk events that cross the shadow root stop at the part that fires them, so they never reach the page under a Peacock event's name: `<ui-button>`'s composed `action` would otherwise be heard by `wc-generative-view`, which fires an `action` of its own.
-- Surface tags are `peacock-agent-*`, not `wc-*`, so the framework bindings, which find components by scanning templates for `wc-` tags, don't treat them as components.
+- Surface tags are `agent-*`, not `wc-*`, so the framework bindings, which find components by scanning templates for `wc-` tags, don't treat them as components.
 
 ### The bridge follows ADR-030002
 - **AI off turns the bridge off.** While AI is off for an element (`setPeacockAi({ enabled: false })`, `no-ai`), its surface offers no actions.

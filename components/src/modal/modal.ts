@@ -217,7 +217,7 @@ export class Modal extends LitElement {
     // handles; lit-a11y does not count that as a key listener.
     /* eslint-disable lit-a11y/click-events-have-key-events */
     return html`
-      <peacock-agent-modal
+      <agent-modal
         .open=${this.open}
         @openchange=${this._handleAgentOpen}
         ><dialog
@@ -262,7 +262,7 @@ export class Modal extends LitElement {
                 : nothing}
             </div>
           </div>
-        </dialog></peacock-agent-modal
+        </dialog></agent-modal
       >
     `;
     /* eslint-enable lit-a11y/click-events-have-key-events */

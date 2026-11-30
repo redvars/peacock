@@ -198,7 +198,7 @@ export class AccordionItem extends LitElement {
              button is invalid and unreachable by keyboard. The button's state layer still covers
              the whole header, so a click anywhere but an action toggles the panel. -->
         <div part="header" class="header">
-          <peacock-agent-disclosure
+          <agent-disclosure
             .open=${this.open}
             .disabled=${this.disabled}
             @openchange=${this._handleAgentOpen}
@@ -232,7 +232,7 @@ export class AccordionItem extends LitElement {
                 </span>
               </span>
             </button>
-          </peacock-agent-disclosure>
+          </agent-disclosure>
           <div class="header-actions">
             <slot name="header-actions"></slot>
           </div>

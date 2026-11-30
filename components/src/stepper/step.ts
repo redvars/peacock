@@ -288,7 +288,7 @@ export class Step extends LitElement {
     const current = status === 'current' ? 'step' : nothing;
 
     const body = clickable
-      ? html`<peacock-agent-step
+      ? html`<agent-step
           .selected=${status === 'current'}
           .disabled=${this.disabled}
           @selectedchange=${this._handleAgentSelect}
@@ -302,7 +302,7 @@ export class Step extends LitElement {
           >
             <wc-focus-ring class="focus-ring" for="control"></wc-focus-ring>
             ${this.renderContent()}
-          </button></peacock-agent-step
+          </button></agent-step
         >`
       : html`<div
           class=${classMap(classes)}

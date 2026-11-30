@@ -221,7 +221,7 @@ export class Radio extends ToggleBase {
 
     return html`
       <label class=${classMap(cssClasses)}>
-        <peacock-agent-radio
+        <agent-radio
           .checked=${!!this.checked}
           .disabled=${this.disabled || !this.agentAvailable}
           .readOnly=${this.readonly}
@@ -246,7 +246,7 @@ export class Radio extends ToggleBase {
             <div class="outer-circle"></div>
             <div class="inner-circle"></div>
           </div>
-        </peacock-agent-radio>
+        </agent-radio>
 
         <input
           type="radio"

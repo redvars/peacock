@@ -996,14 +996,14 @@ export class Select extends FieldBase {
 
   /** The combobox inside ui-sdk's agent surface, so agents can read and pick its value. */
   private _renderAgentSurface() {
-    return html`<peacock-agent-choice
+    return html`<agent-choice
       .value=${this.multiple ? this._selectedValues : this.value}
       .items=${this._agentItems}
       .disabled=${this.disabled}
       .readOnly=${this.readonly}
       .required=${this.required}
       @valuechange=${this._handleAgentChange}
-      >${this._renderTrigger()}</peacock-agent-choice
+      >${this._renderTrigger()}</agent-choice
     >`;
   }
 
