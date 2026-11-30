@@ -21,6 +21,11 @@ const loaderPath = path.join(srcDir, 'loader.ts');
 const indexPath = path.join(srcDir, 'index.ts');
 const check = process.argv.includes('--check');
 
+/** Reads a source file with LF line ends, as Prettier writes them, whatever git checked out (CRLF under core.autocrlf). */
+function readSource(file) {
+  return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+}
+
 const { components } = JSON.parse(
   readFileSync(path.join(srcDir, 'components.manifest.json'), 'utf8'),
 );
@@ -96,7 +101,7 @@ const loaderEntries = components.flatMap(c => {
   return [`    '${c.tag}': {`, ...body, '    },'];
 });
 
-let loader = readFileSync(loaderPath, 'utf8');
+let loader = readSource(loaderPath);
 loader = stripHandWritten(loader);
 loader = loader.replace(
   /^import\s+(?:\{([^}]*)\}|(\w+))\s+from\s+'@\/[^']+';\n/gm,
@@ -119,7 +124,7 @@ const indexExports = components.filter(c => c.exportFromIndex !== false).map(c =
     : `export { ${c.export} } from './${c.source}.js';`,
 );
 
-let index = readFileSync(indexPath, 'utf8');
+let index = readSource(indexPath);
 index = stripHandWritten(index);
 index = replaceRegion(index, 'exports', indexExports);
 
@@ -131,8 +136,8 @@ index = await prettier.format(index, { ...indexOptions, filepath: indexPath });
 
 if (check) {
   const current = {
-    loader: readFileSync(loaderPath, 'utf8'),
-    index: readFileSync(indexPath, 'utf8'),
+    loader: readSource(loaderPath),
+    index: readSource(indexPath),
   };
   if (current.loader !== loader || current.index !== index) {
     console.error('src/loader.ts or src/index.ts is out of date; run node bin/gen-components.mjs');

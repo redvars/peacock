@@ -2,6 +2,17 @@
 
 Peacock 4.0 cleans up the component APIs so that every component follows the same conventions ([ADR-030001](adr/030001-component-api-conventions.md)): one event contract, one vocabulary, one size scale and logical placements. It also adds more than 50 components. This guide lists everything you may need to change when you upgrade from 3.17.
 
+## New in 4.7
+
+4.7 lets agents use Peacock components through an agent bridge ([ADR-030004](adr/030004-agent-bridge.md)) and changes nothing you must migrate: `npm install @redvars/peacock@4.7`, or change the CDN URLs to `@4.7.0`.
+
+- **Agent bridge:** `createAgent()` from `@redvars/peacock/agent` lists the page's components with their label, state and allowed actions, finds them by text and runs actions on them, so an agent need not read the accessibility tree and click. It is ui-sdk's bridge; import it (and `agentTools` and `registerTools`) from `@redvars/peacock/agent`, not from `@ui-sdk/*`, because components register with the copy bundled in Peacock. Call `createAgent()` once, before components render.
+- **What an agent can do:** press a `wc-button`; set the value of the text fields, `wc-select`, `wc-checkbox`, `wc-switch` and `wc-radio`; open and close an accordion item, a `wc-modal`, and the menus of `wc-dropdown-button` and `wc-split-button`; pick a menu item; select a tab or a stepper step. A disabled, read-only or skeleton component offers no actions.
+- **An agent's value is a suggestion:** a form control holds an agent's change as a suggestion with the Suggested badge, and fires no `input` or `change` until the person edits it or submits the form. Tabs, steps, menus and overlays, which hold no value to commit, fire their usual events with the reason `api`.
+- **The bridge follows the AI rules:** while AI is off for an element (`setPeacockAi({ enabled: false })`, `no-ai`) it offers no actions; a `sensitive` field's value reads `[redacted]` and it offers none either. Password and PIN fields are always sensitive.
+- **Button names:** `wc-button` copies its slotted label to its inner button's `aria-label` when none is set, so the bridge can name it. The name a browser computes is unchanged.
+- **Size:** a component on the bridge loads ui-sdk's kernel with it, roughly 25 KB gzipped, which the components share.
+
 ## New in 4.6
 
 4.6 fixes keyboard, form, accessibility and click bugs across many components: `npm install @redvars/peacock@4.6`, or change the CDN URLs to `@4.6.0`. Two changes may need yours: see "Enter submits the form" and "Split button clicks".
