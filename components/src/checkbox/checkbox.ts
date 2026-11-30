@@ -97,15 +97,7 @@ export class Checkbox extends ToggleBase {
   /** An agent's change, applied as a click would be; disabled and read-only controls refuse it. */
   private _handleAgentChange(event: AgentToggleChangeEvent) {
     event.stopPropagation();
-    if (this.disabled || this.readonly) {
-      event.preventDefault();
-      return;
-    }
-    const next = event.detail.value;
-    if (next === this.checked) return;
-    this.checked = next;
-    this.afterToggle();
-    this.dispatchChange();
+    if (!this.applyAgentChange(event.detail.value)) event.preventDefault();
   }
 
   // ── Render ───────────────────────────────────────────────────────────────
@@ -127,7 +119,7 @@ export class Checkbox extends ToggleBase {
 
     return html`
       <label class=${classMap(cssClasses)}>
-        <peacock-agent-toggle
+        <peacock-agent-checkbox
           .checked=${!!this.checked}
           .disabled=${this.disabled}
           .readOnly=${this.readonly}
@@ -176,7 +168,7 @@ export class Checkbox extends ToggleBase {
                   : ''}
             </svg>
           </div>
-        </peacock-agent-toggle>
+        </peacock-agent-checkbox>
 
         <input
           type="checkbox"

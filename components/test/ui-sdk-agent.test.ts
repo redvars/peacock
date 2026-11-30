@@ -9,10 +9,14 @@ import { Item } from '../src/item/index.js';
 import { Menu, MenuItem } from '../src/menu/index.js';
 import { Select, SelectOptionElement } from '../src/select/index.js';
 import { Checkbox } from '../src/checkbox/checkbox.js';
+import { Switch } from '../src/switch/switch.js';
+import { Radio } from '../src/radio/radio.js';
 
 for (const [tag, element] of [
   ['wc-input', Input],
   ['wc-checkbox', Checkbox],
+  ['wc-switch', Switch],
+  ['wc-radio', Radio],
   ['wc-button', Button],
   ['wc-field', Field],
   ['wc-item', Item],
@@ -249,6 +253,65 @@ describe('ui-sdk agent bridge (spike)', function () {
       await fixture(html`<wc-checkbox label="Locked" disabled></wc-checkbox>`);
       const entry = (await entries()).find(e => e.label === 'Locked');
       expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-switch', () => {
+    it('is listed with its label and state, with setChecked', async () => {
+      await fixture<Switch>(
+        html`<wc-switch label="Wi-Fi" checked></wc-switch>`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Wi-Fi');
+      expect(entry?.checked).to.equal(true);
+      expect(entry?.actions).to.deep.equal(['setChecked']);
+    });
+
+    it('takes setChecked and fires change like a click', async () => {
+      const el = await fixture<Switch>(
+        html`<wc-switch label="Sync"></wc-switch>`,
+      );
+      const change = oneEvent(el, 'change');
+      const result = (await agent.act({
+        steps: [{ ref: 'Sync', action: 'setChecked', args: [true] }],
+      })) as { ok: boolean };
+      expect(result.ok).to.equal(true);
+      const { detail } = await change;
+      expect(detail.checked, JSON.stringify(detail)).to.equal(true);
+      expect(el.checked).to.equal(true);
+    });
+
+    it('offers nothing while disabled', async () => {
+      await fixture(html`<wc-switch label="Managed" disabled></wc-switch>`);
+      const entry = (await entries()).find(e => e.label === 'Managed');
+      expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-radio', () => {
+    const plans = html`
+      <wc-radio name="plan" value="basic" label="Basic"></wc-radio>
+      <wc-radio name="plan" value="pro" label="Pro" checked></wc-radio>
+    `;
+
+    it('is listed with its label and actions, with select only', async () => {
+      await fixture(plans);
+      const entry = (await entries()).find(e => e.label === 'Basic');
+      expect(entry?.checked).to.equal(false);
+      expect(entry?.actions).to.deep.equal(['select']);
+    });
+
+    it('selects by label and unchecks its group', async () => {
+      const group = await fixture<HTMLDivElement>(html`<div>${plans}</div>`);
+      const basic = group.querySelector<Radio>('wc-radio[value="basic"]')!;
+      const pro = group.querySelector<Radio>('wc-radio[value="pro"]')!;
+      const change = oneEvent(basic, 'change');
+      const result = (await agent.act({
+        steps: [{ ref: 'Basic', action: 'select' }],
+      })) as { ok: boolean };
+      expect(result.ok).to.equal(true);
+      await change;
+      expect(basic.checked).to.equal(true);
+      expect(pro.checked).to.equal(false);
     });
   });
 });

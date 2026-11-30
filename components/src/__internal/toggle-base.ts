@@ -196,6 +196,19 @@ export default abstract class ToggleBase extends BaseInput {
     this.containerElement?.focus();
   }
 
+  /**
+   * Applies an agent's change as a click would (ADR-030004): a disabled or read-only control
+   * refuses it, and a change to the state already held does nothing.
+   */
+  protected applyAgentChange(checked: boolean) {
+    if (this.disabled || this.readonly) return false;
+    if (checked === this.checked) return false;
+    this.checked = checked;
+    this.afterToggle();
+    this.dispatchChange();
+    return true;
+  }
+
   /** Hook for state that clears when the control is toggled, such as `indeterminate`. */
   protected afterToggle() {}
 
@@ -258,9 +271,7 @@ export default abstract class ToggleBase extends BaseInput {
    */
   private hostClick = (event: MouseEvent) => {
     if (event.composedPath()[0] !== this) return;
-    this.renderRoot
-      .querySelector<HTMLInputElement>('.input-native')
-      ?.click();
+    this.renderRoot.querySelector<HTMLInputElement>('.input-native')?.click();
   };
 
   private windowMouseUp = () => {
