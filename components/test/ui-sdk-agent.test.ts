@@ -8,9 +8,11 @@ import { Field } from '../src/field/index.js';
 import { Item } from '../src/item/index.js';
 import { Menu, MenuItem } from '../src/menu/index.js';
 import { Select, SelectOptionElement } from '../src/select/index.js';
+import { Checkbox } from '../src/checkbox/checkbox.js';
 
 for (const [tag, element] of [
   ['wc-input', Input],
+  ['wc-checkbox', Checkbox],
   ['wc-button', Button],
   ['wc-field', Field],
   ['wc-item', Item],
@@ -30,6 +32,7 @@ type Entry = {
   component: string;
   label?: string;
   value?: unknown;
+  checked?: unknown;
   actions?: string[];
   items?: { value: string; label: string }[];
 };
@@ -42,7 +45,11 @@ async function entries(): Promise<Entry[]> {
   return list as Entry[];
 }
 
-describe('ui-sdk agent bridge (spike)', () => {
+// eslint-disable-next-line func-names
+describe('ui-sdk agent bridge (spike)', function () {
+  // Under full-suite load, acts here took longer than mocha's 2 s default in our runs.
+  this.timeout(15000);
+
   it('lists wc-input with its label, value and actions', async () => {
     await fixture<Input>(
       html`<wc-input label="Project name" value="Apollo"></wc-input>`,
@@ -210,6 +217,38 @@ describe('ui-sdk agent bridge (spike)', () => {
       );
       const inner = el.shadowRoot!.querySelector('button')!;
       expect(inner.getAttribute('aria-label')).to.equal('Close dialog');
+    });
+  });
+
+  describe('wc-checkbox', () => {
+    it('is listed with its label and checked state, with setChecked', async () => {
+      await fixture<Checkbox>(
+        html`<wc-checkbox label="Accept terms" checked></wc-checkbox>`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Accept terms');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.checked).to.equal(true);
+      expect(entry?.actions).to.deep.equal(['setChecked']);
+    });
+
+    it('takes setChecked and fires change like a click', async () => {
+      const el = await fixture<Checkbox>(
+        html`<wc-checkbox label="Notify me"></wc-checkbox>`,
+      );
+      const change = oneEvent(el, 'change');
+      const result = (await agent.act({
+        steps: [{ ref: 'Notify me', action: 'setChecked', args: [true] }],
+      })) as { ok: boolean };
+      expect(result.ok).to.equal(true);
+      const { detail } = await change;
+      expect(detail.checked, JSON.stringify(detail)).to.equal(true);
+      expect(el.checked).to.equal(true);
+    });
+
+    it('offers nothing while disabled', async () => {
+      await fixture(html`<wc-checkbox label="Locked" disabled></wc-checkbox>`);
+      const entry = (await entries()).find(e => e.label === 'Locked');
+      expect(entry?.actions).to.deep.equal([]);
     });
   });
 });
