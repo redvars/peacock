@@ -7,7 +7,7 @@ import {
   stack,
   stackOffsetDiverging,
 } from 'd3';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import {
   CartesianChart,
   ChartOrientation,

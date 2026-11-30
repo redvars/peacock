@@ -24,7 +24,7 @@ import {
   type DragPoint,
 } from '@/calendar/calendar-drag.js';
 import { renderCalendarHeader } from '@/calendar/calendar-header.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isRtl } from '@/__internal/i18n/locale.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';

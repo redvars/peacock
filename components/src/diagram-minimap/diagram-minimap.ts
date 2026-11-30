@@ -1,6 +1,6 @@
 import { html, LitElement, svg } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { DiagramCanvasLink } from '@/__internal/diagram/canvas-link.js';
 import type { DiagramOverview } from '@/__internal/diagram/host.js';

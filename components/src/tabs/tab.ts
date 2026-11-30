@@ -15,7 +15,7 @@ import { spread } from '@/__internal/directive/spread.js';
 
 import styles from './tab.scss';
 import type { Tabs } from './tabs.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 /** An element that can point at the elements it controls (ARIA element reflection). */
 type AriaControlsElement = HTMLElement & {

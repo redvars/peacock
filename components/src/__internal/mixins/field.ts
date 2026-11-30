@@ -1,7 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import type BaseInput from '@/__internal/BaseInput.js';
+import type InputBase from '@/__internal/input-base.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import type { Size } from '@/__internal/utils/size.js';
 import type { MixinReturn } from './mixin.js';
@@ -37,7 +37,7 @@ export interface FieldElement {
 
 let fieldCount = 0;
 
-type BaseInputConstructor = abstract new (...args: any[]) => BaseInput;
+type BaseInputConstructor = abstract new (...args: any[]) => InputBase;
 
 /**
  * Shared props and rendering for Peacock's text-like fields (input, textarea, number, URL, select,

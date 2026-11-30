@@ -1,6 +1,6 @@
 import { html, LitElement, nothing, PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { selectNavigationItem } from '@/__internal/navigation-item-base.js';
 import { NavigationDrawerItem } from './navigation-drawer-item.js';

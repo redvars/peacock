@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import styles from './toolbar.scss';
 import colorStyles from './toolbar-colors.scss';

@@ -1,4 +1,4 @@
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { deprecate } from '@/__internal/utils/deprecate.js';
 import { Diagram } from './diagram.js';
 import type {

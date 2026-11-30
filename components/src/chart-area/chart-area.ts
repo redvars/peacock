@@ -1,5 +1,5 @@
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { ChartLine } from '../chart-line/chart-line.js';
 
 export type {

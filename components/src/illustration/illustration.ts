@@ -7,7 +7,7 @@ import {
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import styles from './illustration.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { warnOnce } from '@/__internal/utils/warn-once.js';
 import {
   getLoadedIllustration,

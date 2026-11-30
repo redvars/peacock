@@ -11,7 +11,7 @@ import {
   type RelativeTimeNumeric,
   type RelativeTimeStyle,
 } from '@/__internal/utils/relative-time.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 import styles from './relative-time.scss';
 

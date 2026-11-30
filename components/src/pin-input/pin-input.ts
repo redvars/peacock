@@ -5,10 +5,10 @@ import { live } from 'lit/directives/live.js';
 import { ALWAYS_SENSITIVE } from '@/__internal/ai/ai-controller.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
-import BaseField from '@/__internal/BaseField.js';
-import type { ControlValidity } from '@/__internal/BaseInput.js';
+import FieldBase from '@/__internal/field-base.js';
+import type { ControlValidity } from '@/__internal/input-base.js';
 import styles from './pin-input.scss';
 
 /** Which characters a pin input takes: digits only, or letters and digits. */
@@ -59,7 +59,7 @@ export type PinInputType = 'numeric' | 'alphanumeric';
  * @tags input, form
  */
 @IndividualComponent
-export class PinInput extends BaseField {
+export class PinInput extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

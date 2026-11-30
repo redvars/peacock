@@ -5,7 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { observerSlotChangesWithCallback } from '@/__internal/utils/observe-slot-change.js';
 
 import styles from './divider.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
 

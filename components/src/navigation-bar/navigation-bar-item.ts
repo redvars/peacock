@@ -1,4 +1,4 @@
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { IndicatorNavigationItem } from '@/__internal/indicator-navigation-item.js';
 
 /**

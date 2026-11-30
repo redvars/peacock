@@ -1,8 +1,10 @@
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import IndividualComponent from '@/IndividualComponent.js';
-import PickerField, { type ValueProblem } from '@/__internal/picker-field.js';
+import IndividualComponent from '@/individual-component.js';
+import PickerFieldBase, {
+  type ValueProblem,
+} from '@/__internal/picker-field-base.js';
 import {
   type HourCycle,
   type WeekDay,
@@ -40,7 +42,7 @@ import styles from './datetime-field.scss';
  * @tags input, form
  */
 @IndividualComponent
-export class DatetimeField extends PickerField {
+export class DatetimeField extends PickerFieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

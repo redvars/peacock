@@ -2,15 +2,15 @@ import { html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { live } from 'lit/directives/live.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { registerTextField } from '@/__internal/implicit-submission.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { sparkle } from '@/__internal/ai/sparkle.js';
-import BaseInput, {
+import InputBase, {
   type ControlValidity,
   nativeValidity,
-} from '@/__internal/BaseInput.js';
+} from '@/__internal/input-base.js';
 import styles from './search.scss';
 import colorStyles from './search-colors.scss';
 
@@ -69,7 +69,7 @@ const clearableConverter = {
  * @tags form
  */
 @IndividualComponent
-export class Search extends BaseInput {
+export class Search extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles, colorStyles];

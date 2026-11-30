@@ -7,7 +7,7 @@ import {
   formatClockTime,
   parseDatetime,
 } from '@/__internal/utils/relative-time.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import styles from './chat-event.scss';
 
 /**

@@ -25,7 +25,7 @@ const ZOOM_STEP = 1.25;
  * `wc-workflow` and the later diagram components. Subclasses render their content inside the
  * element returned by `viewportElement()` and describe it through the abstract hooks.
  */
-export abstract class DiagramCanvasElement
+export abstract class DiagramCanvasBase
   extends LitElement
   implements DiagramCanvas
 {

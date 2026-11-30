@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
-import IndividualComponent from '@/IndividualComponent.js';
-import { CbGroupBase } from './cb-group-base.js';
-import baseStyles from './cb-group-base.scss';
+import IndividualComponent from '@/individual-component.js';
+import { ConditionGroupBase } from './condition-group-base.js';
+import baseStyles from './condition-group-base.scss';
 import styles from './cb-group.scss';
 
 /**
@@ -35,7 +35,7 @@ import styles from './cb-group.scss';
  * ```
  */
 @IndividualComponent
-export class CbGroup extends CbGroupBase {
+export class CbGroup extends ConditionGroupBase {
   // ── Static ────────────────────────────────────────────────────────────────
 
   static styles = [baseStyles, styles];

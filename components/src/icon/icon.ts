@@ -6,7 +6,7 @@ import { sanitizeSvg } from '@/__internal/utils/sanitize-svg.js';
 
 import { fetchIcon, fetchSVG } from './datasource.js';
 import styles from './icon.scss';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 export type IconProvider = 'material-symbols' | 'material-icons';
 /**

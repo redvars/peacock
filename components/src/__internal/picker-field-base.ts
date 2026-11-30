@@ -3,8 +3,8 @@ import { property, query, state } from 'lit/decorators.js';
 
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import BaseField from '@/__internal/BaseField.js';
-import type { ControlValidity } from '@/__internal/BaseInput.js';
+import FieldBase from '@/__internal/field-base.js';
+import type { ControlValidity } from '@/__internal/input-base.js';
 import type { Popover } from '../popover/popover.js';
 
 /** A picker hosted in a field's popover: it takes focus when the popover opens. */
@@ -30,7 +30,7 @@ export interface ValueProblem {
  *
  * Subclasses supply the parsing, formatting, validation and the picker itself.
  */
-export default abstract class PickerField extends BaseField {
+export default abstract class PickerFieldBase extends FieldBase {
   // ── Properties ───────────────────────────────────────────────────────────
 
   /** The value as an ISO string; empty when there is none. */

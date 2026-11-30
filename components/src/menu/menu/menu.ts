@@ -9,7 +9,7 @@ import {
   toPhysicalPlacement,
 } from '../../__internal/utils/placement.js';
 import { MenuItem } from '../menu-item/menu-item.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 export type MenuCloseReason =
   | { kind: 'click-selection' }

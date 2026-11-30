@@ -2,7 +2,7 @@ import { html, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { arc, easeCubicOut, interpolate, pie, PieArcDatum, select } from 'd3';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { ChartBase, chartColor } from '../__internal/chart/chart-base.js';
 import type {
   ChartSeries,

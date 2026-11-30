@@ -8,4 +8,4 @@ export type {
   ButtonShape,
   ButtonVariant,
   ButtonColor,
-} from './ButtonTypes.js';
+} from './button-types.js';

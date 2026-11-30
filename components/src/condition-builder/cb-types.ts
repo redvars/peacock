@@ -1,4 +1,4 @@
-import type { CbGroupBase } from './cb-group-base.js';
+import type { ConditionGroupBase } from './condition-group-base.js';
 import type { CbRule } from './cb-rule.js';
 
 export type CbOperator = 'and' | 'or';
@@ -6,7 +6,7 @@ export type CbOperator = 'and' | 'or';
 export interface CbRuleMoveDetail {
   rule: CbRule;
   from: HTMLElement | null;
-  to: CbGroupBase;
+  to: ConditionGroupBase;
   index: number;
 }
 
@@ -51,7 +51,7 @@ export interface CbGroupValue {
   /** The group element's `data-*` attributes, as `dataset` gives them. */
   data: Record<string, string>;
   /** The `wc-condition-builder` or `wc-cb-group` element. Not enumerable. */
-  readonly element: CbGroupBase;
+  readonly element: ConditionGroupBase;
 }
 
 export type CbNodeValue = CbGroupValue | CbRuleValue;

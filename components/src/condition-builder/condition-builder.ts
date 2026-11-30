@@ -1,11 +1,11 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { sparkle } from '@/__internal/ai/sparkle.js';
-import { CbGroupBase } from './cb-group-base.js';
-import baseStyles from './cb-group-base.scss';
+import { ConditionGroupBase } from './condition-group-base.js';
+import baseStyles from './condition-group-base.scss';
 import styles from './condition-builder.scss';
 
 /** `detail` of `describe`: the person's sentence and the provider's answer for it. */
@@ -76,7 +76,7 @@ export interface ConditionBuilderDescribeDetail {
  * ```
  */
 @IndividualComponent
-export class ConditionBuilder extends CbGroupBase {
+export class ConditionBuilder extends ConditionGroupBase {
   // ── Static ────────────────────────────────────────────────────────────────
 
   static styles = [baseStyles, styles];

@@ -6,9 +6,9 @@ import { spread } from '@/__internal/directive/spread.js';
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import { OverlayController } from '@/__internal/controllers/overlay-controller.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/IndividualComponent.js';
-import BaseField from '@/__internal/BaseField.js';
-import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
+import IndividualComponent from '@/individual-component.js';
+import FieldBase from '@/__internal/field-base.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
 import { caretCoordinates } from './caret-coordinates.js';
 import {
   findQuery,
@@ -93,7 +93,7 @@ let listCount = 0;
  * ```
  */
 @IndividualComponent
-export class MentionInput extends BaseField {
+export class MentionInput extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];

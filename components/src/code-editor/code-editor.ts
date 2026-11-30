@@ -1,11 +1,11 @@
 import { type CSSResult, html, nothing, PropertyValues } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
-import BaseInput from '@/__internal/BaseInput.js';
+import InputBase from '@/__internal/input-base.js';
 import { observeThemeChange } from '../__internal/utils/observe-theme-change.js';
 import { buildEditorTheme, resolvePalette } from './editor-theme.js';
 
@@ -180,14 +180,14 @@ function loadMonaco(): Promise<Monaco> {
  * @tags input, editor
  */
 @IndividualComponent
-export class CodeEditor extends BaseInput {
+export class CodeEditor extends InputBase {
   // ── Static
 
   static styles = [styles];
 
   // ── Properties
 
-  // `name` (for form use) comes from BaseInput's form association.
+  // `name` (for form use) comes from InputBase's form association.
 
   /** The code shown in the editor. Updated as the user types. */
   @property({ type: String })

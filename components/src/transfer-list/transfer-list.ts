@@ -10,11 +10,11 @@ import {
   type FormValue,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 import type { Listbox } from '@/listbox/listbox.js';
 import type { ListboxOption } from '@/listbox/listbox-option.js';
 
-import BaseInput from '@/__internal/BaseInput.js';
+import InputBase from '@/__internal/input-base.js';
 import styles from './transfer-list.scss';
 
 /**
@@ -121,13 +121,13 @@ let transferListCount = 0;
  * @tags form
  */
 @IndividualComponent
-export class TransferList extends BaseInput {
+export class TransferList extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
 
   // ── Properties ───────────────────────────────────────────────────────────
-  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from BaseInput.
+  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from InputBase.
 
   /** The items, in the order the lists show them. */
   @property({ type: Array })

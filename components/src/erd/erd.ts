@@ -2,8 +2,8 @@ import { html, nothing, svg, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/IndividualComponent.js';
-import { DiagramCanvasElement } from '@/__internal/diagram/canvas-base.js';
+import IndividualComponent from '@/individual-component.js';
+import { DiagramCanvasBase } from '@/__internal/diagram/canvas-base.js';
 import {
   boundsOf,
   edgeGeometry,
@@ -262,7 +262,7 @@ let relationCounter = 0;
  * @tags data
  */
 @IndividualComponent
-export class Erd extends DiagramCanvasElement {
+export class Erd extends DiagramCanvasBase {
   // ── Static
 
   static styles = [styles];

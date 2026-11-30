@@ -1,5 +1,5 @@
 import { LitElement, html, css } from 'lit';
-import IndividualComponent from '../IndividualComponent.js';
+import IndividualComponent from '../individual-component.js';
 
 /**
  * @label Card Content

@@ -1,5 +1,5 @@
-import { LoaderConfig, LoaderUtils } from './LoaderUtils.js';
-import { loadCSS } from './CssLoader.js';
+import { LoaderConfig, LoaderUtils } from './loader-utils.js';
+import { loadCSS } from './css-loader.js';
 
 // Eager loaded
 import { Elevation } from '@/elevation/elevation.js';

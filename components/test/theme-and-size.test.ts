@@ -3,7 +3,7 @@ import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
 import { isDarkMode } from '../src/__internal/utils/is-dark-mode.js';
 import { Button } from '../src/button/index.js';
-import { LoaderUtils } from '../src/LoaderUtils.js';
+import { LoaderUtils } from '../src/loader-utils.js';
 
 if (!customElements.get('wc-button')) {
   customElements.define('wc-button', Button);

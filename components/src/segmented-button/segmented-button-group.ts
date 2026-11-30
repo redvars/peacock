@@ -10,7 +10,7 @@ import {
 import type { Size } from '@/__internal/utils/size.js';
 import styles from './segmented-button-group.scss';
 import { SegmentedButton } from './segmented-button.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 /** The value a segment stands for: its `value`, else its text. */
 function segmentValue(segment: SegmentedButton): string {

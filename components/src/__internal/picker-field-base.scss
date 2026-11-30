@@ -1,5 +1,5 @@
-// Shared styles for the fields built on PickerField (date, time and date-time fields).
-// Each field's stylesheet starts with `@use '../__internal/picker-field';`.
+// Shared styles for the fields built on PickerFieldBase (date, time and date-time fields).
+// Each field's stylesheet starts with `@use '../__internal/picker-field-base';`.
 @use '../../scss/mixin';
 
 @include mixin.base-styles;

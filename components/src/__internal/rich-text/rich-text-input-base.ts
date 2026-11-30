@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { Editor, type Content, type Extensions } from '@tiptap/core';
 
-import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
+import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import { I18nController } from '../i18n/i18n-controller.js';
 import type { PeacockStrings } from '../i18n/strings.js';
 import type { MentionSuggestion } from '../../mention-input/mention-model.js';
@@ -62,8 +62,8 @@ type TableAction = (typeof TABLE_ACTIONS)[number];
  * (from the bubble and the toolbar), Continue writing and Summarize above in the slash menu, and,
  * with `ai-completion`, ghost text. Results show in a preview until the person accepts them.
  */
-export default abstract class RichTextInput
-  extends BaseInput
+export default abstract class RichTextInputBase
+  extends InputBase
   implements RichTextMentionHost
 {
   // ── Properties ────────────────────────────────────────────────────────────

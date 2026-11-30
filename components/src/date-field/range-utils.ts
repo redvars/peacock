@@ -1,6 +1,6 @@
 // Parsing, formatting and validation shared by `wc-date-field` and `wc-date-range-field`.
 import type { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import type { ValueProblem } from '@/__internal/picker-field.js';
+import type { ValueProblem } from '@/__internal/picker-field-base.js';
 import {
   formatDate,
   isWithin,

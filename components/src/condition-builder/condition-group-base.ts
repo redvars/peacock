@@ -45,12 +45,12 @@ function withElement<T extends object>(node: T, element: HTMLElement): T {
  * operator pill, which swaps the operator on a click, the bracket joining the items, dropping dragged rules,
  * `disabled`/`readonly` passed down to the items, and the `value` tree.
  */
-export class CbGroupBase extends LitElement {
+export class ConditionGroupBase extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 
   /** Viewport Y of the middle of an item's first row, where the bracket meets it. */
   private static _rowCenter(item: Element): number {
-    if (item instanceof CbGroupBase) return item.firstRowCenter();
+    if (item instanceof ConditionGroupBase) return item.firstRowCenter();
     const rect = item.getBoundingClientRect();
     return rect.top + rect.height / 2;
   }
@@ -162,7 +162,7 @@ export class CbGroupBase extends LitElement {
   get value(): CbGroupValue {
     const children: CbNodeValue[] = [];
     for (const item of this.items) {
-      if (item instanceof CbGroupBase) children.push(item.value);
+      if (item instanceof ConditionGroupBase) children.push(item.value);
       else if (item instanceof CbRule) children.push(item.toValue());
     }
     return withElement(
@@ -222,7 +222,7 @@ export class CbGroupBase extends LitElement {
    */
   firstRowCenter(): number {
     const [first] = this.items;
-    if (first) return CbGroupBase._rowCenter(first);
+    if (first) return ConditionGroupBase._rowCenter(first);
     const rect = this.getBoundingClientRect();
     return rect.top + rect.height / 2;
   }
@@ -277,7 +277,7 @@ export class CbGroupBase extends LitElement {
     const disabled = this.effectiveDisabled;
     const readonly = this.effectiveReadonly;
     for (const item of this.items) {
-      if (item instanceof CbGroupBase || item instanceof CbRule) {
+      if (item instanceof ConditionGroupBase || item instanceof CbRule) {
         item.inheritState(disabled, readonly);
       }
     }
@@ -289,9 +289,9 @@ export class CbGroupBase extends LitElement {
     if (items.length < 2 || !this._itemsEl || !this._connectorEl) return;
 
     const containerTop = this._itemsEl.getBoundingClientRect().top;
-    const top = CbGroupBase._rowCenter(items[0]) - containerTop;
+    const top = ConditionGroupBase._rowCenter(items[0]) - containerTop;
     const bottom =
-      CbGroupBase._rowCenter(items[items.length - 1]) - containerTop;
+      ConditionGroupBase._rowCenter(items[items.length - 1]) - containerTop;
     this._connectorEl.style.top = `${top}px`;
     this._connectorEl.style.height = `${bottom - top}px`;
   }

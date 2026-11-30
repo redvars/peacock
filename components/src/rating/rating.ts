@@ -11,9 +11,9 @@ import {
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
 import type { Size } from '@/__internal/utils/size.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
-import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
+import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './rating.scss';
 
 /** `detail` of `input` and `change`. */
@@ -64,13 +64,13 @@ let ratingCount = 0;
  * @tags input, form
  */
 @IndividualComponent
-export class Rating extends BaseInput {
+export class Rating extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
 
   // ── Properties ───────────────────────────────────────────────────────────
-  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from BaseInput.
+  // `name` and `disabled` come from mixinFormAssociated; `readonly` and `required` from InputBase.
 
   /** The score; `0` for none. Read-only ratings show any value, others snap to `precision`. */
   @property({ type: Number })

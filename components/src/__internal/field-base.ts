@@ -6,7 +6,7 @@ import type { AgentValueChangeEvent } from '@/__internal/agent/value-surface.js'
 import { peacockString } from '@/__internal/i18n/strings.js';
 import { registerTextField } from '@/__internal/implicit-submission.js';
 import type { Size } from '@/__internal/utils/size.js';
-import BaseInput from '@/__internal/BaseInput.js';
+import InputBase from '@/__internal/input-base.js';
 
 /** Below this width, in pixels, a field's Suggested badge shows just the sparkle. */
 const NARROW_FIELD_WIDTH = 320;
@@ -48,7 +48,7 @@ let fieldCount = 0;
  * (the field event contract: `CustomEvent<{ value }>`, bubbling and composed), and override
  * `clearValue()` if clearing means more than `value = ''`.
  */
-export default abstract class BaseField extends BaseInput {
+export default abstract class FieldBase extends InputBase {
   // ── Properties ───────────────────────────────────────────────────────────
 
   /** Label shown above the field; also the control's accessible name. */

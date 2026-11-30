@@ -13,7 +13,7 @@ import {
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { isLink } from '@/__internal/utils/is-link.js';
-import IndividualComponent from '@/IndividualComponent.js';
+import IndividualComponent from '@/individual-component.js';
 
 /** What a menu item is: an action (`item`), an on/off choice (`checkbox`) or one of a set (`radio`). */
 export type MenuItemType = 'item' | 'checkbox' | 'radio';
