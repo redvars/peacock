@@ -9,6 +9,8 @@ import {
 import { observerSlotChangesWithCallback } from '@/__internal/utils/observe-slot-change.js';
 import { createActivationGate } from '@/__internal/utils/activation-gate.js';
 import { isLink } from '@/__internal/utils/is-link.js';
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { spread } from '@/__internal/directive/spread.js';
 
 import styles from './tab.scss';
@@ -192,6 +194,23 @@ export class Tab extends LitElement {
     dispatchActivationClick(this.tabElement);
   };
 
+  /**
+   * An agent's `select`, made as a click is: the tab's own activation reaches `wc-tabs` and the
+   * tab group. Choosing the tab already selected, or a disabled tab, does nothing.
+   */
+  private _handleAgentSelect(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (!event.detail.value || this.selected || this.disabled) {
+      event.preventDefault();
+      return;
+    }
+    // A composed click on the host is an external click: the host's listener activates the
+    // button and `wc-tabs` sees it, as it sees a person's.
+    this.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, composed: true }),
+    );
+  }
+
   __getParentTabsVariant(): Tabs['variant'] {
     return (this.closest('wc-tabs') as Tabs | null)?.variant ?? 'primary';
   }
@@ -326,18 +345,27 @@ export class Tab extends LitElement {
     };
 
     if (!isLink(this)) {
-      return html`<button
-        id="button"
-        class=${classMap(cssClasses)}
-        role="tab"
-        aria-selected=${this.selected ? 'true' : 'false'}
-        aria-describedby=${this.__getDisabledReasonID()}
-        aria-disabled=${`${this.disabled}`}
-        ?disabled=${this.disabled}
-        ${spread(this.configAria)}
-      >
-        ${this.renderTabContent(variant)}
-      </button>`;
+      return html`<peacock-agent-tab
+        .selected=${this.selected}
+        .disabled=${this.disabled}
+        @selectedchange=${this._handleAgentSelect}
+        ><button
+          id="button"
+          class=${classMap(cssClasses)}
+          role="tab"
+          aria-selected=${this.selected ? 'true' : 'false'}
+          aria-describedby=${this.__getDisabledReasonID()}
+          aria-disabled=${`${this.disabled}`}
+          ?disabled=${this.disabled}
+          ${spread({
+            // Named for the agent bridge (ADR-030004): its name is the tab's label.
+            'aria-label': this.textContent?.trim() || undefined,
+            ...this.configAria,
+          })}
+        >
+          ${this.renderTabContent(variant)}
+        </button></peacock-agent-tab
+      >`;
     }
 
     // A link tab navigates: it is a plain link, marked as the current page when selected.

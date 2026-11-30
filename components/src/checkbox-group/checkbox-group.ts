@@ -11,7 +11,7 @@ import {
 } from '@/__internal/mixins/form-associated.js';
 import IndividualComponent from '@/IndividualComponent.js';
 import type { Checkbox } from '@/checkbox/checkbox.js';
-import BaseInput, { type ControlValidity } from '../input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 import styles from './checkbox-group.scss';
 
 let checkboxGroupCount = 0;

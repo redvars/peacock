@@ -2,6 +2,8 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
@@ -259,6 +261,21 @@ export class Step extends LitElement {
 
   // ── Render
 
+  /**
+   * An agent's `select`, made as a click is: the step's own button is clicked, and the stepper
+   * decides, firing `change` (which it may cancel). The current step is already chosen.
+   */
+  private _handleAgentSelect(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    const control =
+      this.shadowRoot?.querySelector<HTMLButtonElement>('#control');
+    if (!event.detail.value || !control || this.context.status === 'current') {
+      event.preventDefault();
+      return;
+    }
+    control.click();
+  }
+
   render() {
     const { status, clickable, orientation, index, count } = this.context;
     const classes = {
@@ -273,16 +290,22 @@ export class Step extends LitElement {
     const current = status === 'current' ? 'step' : nothing;
 
     const body = clickable
-      ? html`<button
-          id="control"
-          class=${classMap(classes)}
-          type="button"
-          aria-current=${current}
-          aria-describedby=${this.description ? 'description' : nothing}
-        >
-          <wc-focus-ring class="focus-ring" for="control"></wc-focus-ring>
-          ${this.renderContent()}
-        </button>`
+      ? html`<peacock-agent-step
+          .selected=${status === 'current'}
+          .disabled=${this.disabled}
+          @selectedchange=${this._handleAgentSelect}
+          ><button
+            id="control"
+            class=${classMap(classes)}
+            type="button"
+            aria-current=${current}
+            aria-describedby=${this.description ? 'description' : nothing}
+            aria-label=${this.label || nothing}
+          >
+            <wc-focus-ring class="focus-ring" for="control"></wc-focus-ring>
+            ${this.renderContent()}
+          </button></peacock-agent-step
+        >`
       : html`<div
           class=${classMap(classes)}
           aria-current=${current}

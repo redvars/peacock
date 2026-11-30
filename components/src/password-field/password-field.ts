@@ -7,8 +7,8 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { setupImplicitSubmission } from '@/__internal/implicit-submission.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
-import BaseField from '../input/BaseField.js';
-import { type ControlValidity, nativeValidity } from '../input/BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
 import styles from './password-field.scss';
 
 /**

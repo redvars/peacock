@@ -4,6 +4,8 @@ import { classMap } from 'lit/directives/class-map.js';
 import IndividualComponent from '@/IndividualComponent.js';
 import type { ARIAMixinStrict } from '@/__internal/aria/aria.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { MenuTriggerController } from '@/__internal/menu-trigger-controller.js';
 import type { OverlayPlacement } from '@/__internal/utils/placement.js';
 import styles from './dropdown-button.scss';
@@ -117,6 +119,26 @@ export class DropdownButton extends mixinDelegatesAria(LitElement) {
     this._trigger.close();
   }
 
+  /** An agent's open or close, made as the trigger's `show()` or `close()` makes it. */
+  private _handleAgentOpen(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (this.disabled || event.detail.value === this._trigger.open) {
+      event.preventDefault();
+      return;
+    }
+    if (event.detail.value) this._trigger.show();
+    else this._trigger.close();
+  }
+
+  /** The text the button shows, which names it for the agent bridge when no label is set. */
+  private _agentName(): string {
+    return Array.from(this.childNodes)
+      .filter(node => node.nodeType === Node.TEXT_NODE)
+      .map(node => node.textContent ?? '')
+      .join('')
+      .trim();
+  }
+
   override render() {
     const buttonClasses = {
       'trigger-button': true,
@@ -125,27 +147,33 @@ export class DropdownButton extends mixinDelegatesAria(LitElement) {
     };
 
     return html`
-      <wc-button
-        class=${classMap(buttonClasses)}
-        size=${this.size}
-        variant=${this.variant}
-        color=${this.color}
-        trailing-icon
-        ?disabled=${this.disabled}
-        aria-label=${(this as ARIAMixinStrict).ariaLabel || nothing}
-        aria-haspopup="menu"
-        aria-expanded=${String(this._trigger.open)}
-        @click=${this._trigger.handleTriggerClick}
-        @keydown=${this._trigger.handleTriggerKeyDown}
-      >
-        <slot></slot>
-        <wc-icon
-          slot="icon"
-          name="arrow_drop_down"
-          class="dropdown-icon"
-          aria-hidden="true"
-        ></wc-icon>
-      </wc-button>
+      <peacock-agent-dropdown
+        .open=${this._trigger.open}
+        .disabled=${this.disabled}
+        @openchange=${this._handleAgentOpen}
+        ><wc-button
+          class=${classMap(buttonClasses)}
+          size=${this.size}
+          variant=${this.variant}
+          color=${this.color}
+          trailing-icon
+          ?disabled=${this.disabled}
+          aria-label=${(this as ARIAMixinStrict).ariaLabel ||
+          this._agentName() ||
+          nothing}
+          aria-haspopup="menu"
+          aria-expanded=${String(this._trigger.open)}
+          @click=${this._trigger.handleTriggerClick}
+          @keydown=${this._trigger.handleTriggerKeyDown}
+        >
+          <slot></slot>
+          <wc-icon
+            slot="icon"
+            name="arrow_drop_down"
+            class="dropdown-icon"
+            aria-hidden="true"
+          ></wc-icon> </wc-button
+      ></peacock-agent-dropdown>
 
       <wc-menu
         id=${this._trigger.menuId}

@@ -3,6 +3,8 @@ import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import IndividualComponent from '@/IndividualComponent.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { MenuTriggerController } from '@/__internal/menu-trigger-controller.js';
 import type { OverlayPlacement } from '@/__internal/utils/placement.js';
 import styles from './split-button.scss';
@@ -151,6 +153,17 @@ export class SplitButton extends LitElement {
     event.stopPropagation();
   }
 
+  /** An agent's open or close of the menu, made as the trigger's `show()` or `close()` makes it. */
+  private _handleAgentOpen(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (this.disabled || event.detail.value === this._trigger.open) {
+      event.preventDefault();
+      return;
+    }
+    if (event.detail.value) this._trigger.show();
+    else this._trigger.close();
+  }
+
   override render() {
     const actionClasses = {
       'action-button': true,
@@ -181,23 +194,27 @@ export class SplitButton extends LitElement {
           <slot></slot>
         </wc-button>
 
-        <wc-icon-button
-          class=${classMap(dropdownClasses)}
-          size=${this.size}
-          variant=${this.variant}
-          ?disabled=${this.disabled}
-          aria-label=${this.i18n.t('openSplitButtonMenu')}
-          aria-haspopup="menu"
-          aria-expanded=${String(this._trigger.open)}
-          @click=${this._trigger.handleTriggerClick}
-          @keydown=${this._trigger.handleTriggerKeyDown}
-        >
-          <wc-icon
-            class="dropdown-icon"
-            name="keyboard_arrow_down"
-            aria-hidden="true"
-          ></wc-icon>
-        </wc-icon-button>
+        <peacock-agent-split
+          .open=${this._trigger.open}
+          .disabled=${this.disabled}
+          @openchange=${this._handleAgentOpen}
+          ><wc-icon-button
+            class=${classMap(dropdownClasses)}
+            size=${this.size}
+            variant=${this.variant}
+            ?disabled=${this.disabled}
+            aria-label=${this.i18n.t('openSplitButtonMenu')}
+            aria-haspopup="menu"
+            aria-expanded=${String(this._trigger.open)}
+            @click=${this._trigger.handleTriggerClick}
+            @keydown=${this._trigger.handleTriggerKeyDown}
+          >
+            <wc-icon
+              class="dropdown-icon"
+              name="keyboard_arrow_down"
+              aria-hidden="true"
+            ></wc-icon> </wc-icon-button
+        ></peacock-agent-split>
       </div>
 
       <wc-menu

@@ -2,10 +2,12 @@
 import { state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import ToggleBase from '@/__internal/toggle-base.js';
-import type { ControlValidity } from '@/input/BaseInput.js';
+import type { ControlValidity } from '@/__internal/BaseInput.js';
 
 import styles from './radio.scss';
 import IndividualComponent from '@/IndividualComponent.js';
@@ -124,6 +126,14 @@ export class Radio extends ToggleBase {
     this.selectRadio(event);
   };
 
+  /** An agent's `select`, offered as a suggestion. Clearing a radio is refused: it has no such action. */
+  private _handleAgentChange(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (!event.detail.value || !this.applyAgentChange(true)) {
+      event.preventDefault();
+    }
+  }
+
   private selectRadio(event?: Event) {
     if (this.disabled || this.readonly) return;
 
@@ -213,20 +223,32 @@ export class Radio extends ToggleBase {
 
     return html`
       <label class=${classMap(cssClasses)}>
-        <div
-          class="container"
-          role="radio"
-          aria-checked=${String(this.checked)}
-          @mousedown=${this.handleMouseDown}
-          @keydown=${this.keyDownHandler}
-          @focus=${this.handleFocusChange}
-          @blur=${this.handleFocusChange}
-          ${spread(attributes)}
+        <peacock-agent-radio
+          .checked=${!!this.checked}
+          .disabled=${this.disabled || !this.agentAvailable}
+          .readOnly=${this.readonly}
+          .required=${this.required}
+          @checkedchange=${this._handleAgentChange}
         >
-          <div class="state-layer"></div>
-          <div class="outer-circle"></div>
-          <div class="inner-circle"></div>
-        </div>
+          <div
+            class="container"
+            role="radio"
+            aria-checked=${String(this.checked)}
+            @mousedown=${this.handleMouseDown}
+            @keydown=${this.keyDownHandler}
+            @focus=${this.handleFocusChange}
+            @blur=${this.handleFocusChange}
+            ${spread({
+              ...attributes,
+              // Named for the agent bridge (ADR-030004): its name comes from the label or slotted text.
+              'aria-label': this.label || this.textContent?.trim() || undefined,
+            })}
+          >
+            <div class="state-layer"></div>
+            <div class="outer-circle"></div>
+            <div class="inner-circle"></div>
+          </div>
+        </peacock-agent-radio>
 
         <input
           type="radio"

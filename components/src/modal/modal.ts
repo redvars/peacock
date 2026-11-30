@@ -2,6 +2,8 @@ import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import IndividualComponent from '../IndividualComponent.js';
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
   type CloseReason,
@@ -127,6 +129,17 @@ export class Modal extends LitElement {
 
   // ── Private methods ──────────────────────────────────────────────────────
 
+  /** An agent's open or close, made as `show()` or `hide()` makes it, so the same events fire. */
+  private _handleAgentOpen(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (event.detail.value === this.open) {
+      event.preventDefault();
+      return;
+    }
+    if (event.detail.value) this.show();
+    else this.hide();
+  }
+
   private _close(reason: CloseReason) {
     if (!this.open) return;
     this.open = false;
@@ -206,48 +219,53 @@ export class Modal extends LitElement {
     // handles; lit-a11y does not count that as a key listener.
     /* eslint-disable lit-a11y/click-events-have-key-events */
     return html`
-      <dialog
-        class="native-dialog"
-        part="dialog"
-        aria-labelledby=${this.heading ? 'modal-heading' : nothing}
-        aria-busy=${this.loading ? 'true' : nothing}
-        @cancel=${this._handleCancel}
-        @close=${this._handleNativeClose}
-        @click=${this._handleDialogClick}
-      >
-        <div
-          class=${classMap({ scrim: true, visible: this.open })}
-          aria-hidden="true"
-        ></div>
-
-        <div class="dialog-wrapper">
+      <peacock-agent-modal
+        .open=${this.open}
+        @openchange=${this._handleAgentOpen}
+        ><dialog
+          class="native-dialog"
+          part="dialog"
+          aria-labelledby=${this.heading ? 'modal-heading' : nothing}
+          aria-label=${this.heading || nothing}
+          aria-busy=${this.loading ? 'true' : nothing}
+          @cancel=${this._handleCancel}
+          @close=${this._handleNativeClose}
+          @click=${this._handleDialogClick}
+        >
           <div
-            class=${classMap({
-              dialog: true,
-              open: this.open,
-              [`size-${this.size}`]: true,
-              'show-loader': this.loading,
-            })}
-          >
-            ${this._renderHeader()}
+            class=${classMap({ scrim: true, visible: this.open })}
+            aria-hidden="true"
+          ></div>
 
-            <div class="dialog-content">
-              <slot></slot>
+          <div class="dialog-wrapper">
+            <div
+              class=${classMap({
+                dialog: true,
+                open: this.open,
+                [`size-${this.size}`]: true,
+                'show-loader': this.loading,
+              })}
+            >
+              ${this._renderHeader()}
+
+              <div class="dialog-content">
+                <slot></slot>
+              </div>
+
+              <div class="dialog-footer">
+                <slot name="footer"></slot>
+              </div>
+
+              ${this.loading
+                ? html`<div class="dialog-loader" aria-hidden="true">
+                    <div class="dialog-loader-scrim"></div>
+                    <wc-circular-progress indeterminate></wc-circular-progress>
+                  </div>`
+                : nothing}
             </div>
-
-            <div class="dialog-footer">
-              <slot name="footer"></slot>
-            </div>
-
-            ${this.loading
-              ? html`<div class="dialog-loader" aria-hidden="true">
-                  <div class="dialog-loader-scrim"></div>
-                  <wc-circular-progress indeterminate></wc-circular-progress>
-                </div>`
-              : nothing}
           </div>
-        </div>
-      </dialog>
+        </dialog></peacock-agent-modal
+      >
     `;
     /* eslint-enable lit-a11y/click-events-have-key-events */
   }

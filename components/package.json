@@ -29,6 +29,10 @@
       "types": "./dist/assets/theme.d.ts",
       "default": "./dist/assets/theme.js"
     },
+    "./agent": {
+      "types": "./dist/src/agent.d.ts",
+      "default": "./dist/agent.js"
+    },
     "./styles.css": "./dist/assets/styles.css",
     "./tokens.css": "./dist/assets/tokens.css",
     "./*.js": "./dist/*.js",
@@ -78,6 +82,8 @@
     "@tiptap/suggestion": "^3.33.0",
     "@tiptap/y-tiptap": "^3.2.0",
     "@types/prettier": "^3.0.0",
+    "@ui-sdk/core": "0.1.0-beta.16",
+    "@ui-sdk/web": "0.1.0-beta.16",
     "d3": "^7.9.0",
     "install": "^0.13.0",
     "lit": "^3.1.4",

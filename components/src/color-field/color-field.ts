@@ -5,8 +5,8 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { spread } from '@/__internal/directive/spread.js';
 import IndividualComponent from '@/IndividualComponent.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import BaseField from '../input/BaseField.js';
-import type { ControlValidity } from '../input/BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import type { ControlValidity } from '@/__internal/BaseInput.js';
 import type { Popover } from '../popover/popover.js';
 import styles from './color-field.scss';
 
@@ -280,6 +280,7 @@ export class ColorField extends BaseField {
             ${spread(aria)}
           />`,
           {
+            agent: false,
             populated: !!this.draft,
             focused: this.focused || this.pickerOpen,
             controlError,

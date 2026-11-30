@@ -1,5 +1,6 @@
 import { html, LitElement, nothing } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import '@ui-sdk/web/button';
+import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
@@ -81,6 +82,13 @@ export type {
  * ```
  * @tags display
  */
+/**
+ * ui-sdk's button fires a composed `action` event on each press. It would reach every shadow host
+ * above the button, and Peacock components such as `wc-generative-view` fire an `action` of their
+ * own, so keep it inside.
+ */
+const stopUiSdkEvent = (event: Event) => event.stopPropagation();
+
 @IndividualComponent
 export class Button extends mixinButtonLevel(
   mixinBaseButton(
@@ -152,6 +160,13 @@ export class Button extends mixinButtonLevel(
   /** Cleanup returned by observerSlotChangesWithCallback for the label slot. */
   private __labelSlotCleanup: (() => void) | null = null;
 
+  /**
+   * The slotted label's text. It names the inner button through `aria-label` when none is set:
+   * the browser already names it from the slotted text, but ui-sdk's agent bridge does not follow
+   * slots, and without a name an agent can't find the button.
+   */
+  @state() private _slotLabel = '';
+
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
   override disconnectedCallback() {
@@ -195,9 +210,19 @@ export class Button extends mixinButtonLevel(
         labelSlot,
         has => {
           this.toggleAttribute('has-label', has);
+          this._slotLabel = has ? this.__labelText(labelSlot) : '';
         },
       );
     }
+  }
+
+  private __labelText(slot: HTMLSlotElement): string {
+    return slot
+      .assignedNodes({ flatten: true })
+      .map(node => node.textContent ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   // ── Public methods ────────────────────────────────────────────────────────
@@ -245,7 +270,7 @@ export class Button extends mixinButtonLevel(
     return html`<button
       class=${classMap(cssClasses)}
       id="button"
-      aria-label="${ariaLabel || nothing}"
+      aria-label="${ariaLabel || this._slotLabel || nothing}"
       aria-haspopup="${ariaHasPopup || nothing}"
       aria-expanded="${ariaExpanded || nothing}"
       aria-describedby=${ifDefined(
@@ -318,7 +343,10 @@ export class Button extends mixinButtonLevel(
       <wc-ripple class="ripple" for="button"></wc-ripple>
       <wc-skeleton class="skeleton"></wc-skeleton>
 
-      ${this.renderButtonElement()} ${this.renderTooltip()}
+      <ui-button class="ui-button" @action=${stopUiSdkEvent}
+        >${this.renderButtonElement()}</ui-button
+      >
+      ${this.renderTooltip()}
     `;
   }
 }

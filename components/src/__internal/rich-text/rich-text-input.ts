@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { Editor, type Content, type Extensions } from '@tiptap/core';
 
-import BaseInput, { type ControlValidity } from '../../input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 import { I18nController } from '../i18n/i18n-controller.js';
 import type { PeacockStrings } from '../i18n/strings.js';
 import type { MentionSuggestion } from '../../mention-input/mention-model.js';

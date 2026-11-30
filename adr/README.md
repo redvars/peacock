@@ -7,3 +7,4 @@ Decisions that shape Peacock. One file per decision, numbered in the order it wa
 | [030001](030001-component-api-conventions.md) | Component API conventions: when to split a component, events, vocabulary, deprecation | Proposed |
 | [030002](030002-ai-native-components.md) | AI-native components: model-free components with one registered provider, AI off removes AI cleanly, one marker for AI output | Proposed |
 | [030003](030003-calendar-timeline.md) | Calendar timeline: resources as rows on a horizontal time axis, its own component built on the calendar's engine | Proposed |
+| [030004](030004-agent-bridge.md) | Agent bridge: components join ui-sdk's agent bridge through small primitives, keep their own behavior, and follow ADR-030002 (AI off, sensitive, an agent's values are suggestions) | Accepted |

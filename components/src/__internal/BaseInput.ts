@@ -249,6 +249,14 @@ export default abstract class BaseInput extends mixinFormAssociated(
     return this.__suggestions.visible;
   }
 
+  /**
+   * Whether an agent may act on this control: AI is on for it and it is not sensitive. Agents
+   * only ever suggest a value, so this is also when their actions are offered (ADR-030004).
+   */
+  protected get agentAvailable(): boolean {
+    return this.__suggestions.available;
+  }
+
   /** The value a suggestion replaces and a dismissed one restores. */
   protected readSuggestionValue(): unknown {
     return this.value;

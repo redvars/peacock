@@ -1,10 +1,12 @@
 import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
+import '@/__internal/agent/value-surface.js';
+import type { AgentValueChangeEvent } from '@/__internal/agent/value-surface.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import { registerTextField } from '@/__internal/implicit-submission.js';
 import type { Size } from '@/__internal/utils/size.js';
-import BaseInput from './BaseInput.js';
+import BaseInput from '@/__internal/BaseInput.js';
 
 /** Below this width, in pixels, a field's Suggested badge shows just the sparkle. */
 const NARROW_FIELD_WIDTH = 320;
@@ -23,6 +25,11 @@ export interface FieldRenderOptions {
   end?: unknown;
   /** Character counter shown in the footer, such as `12/100`; empty or unset for none. */
   textCount?: string;
+  /**
+   * Whether an agent may offer a value to the control through the field's agent surface. `false`
+   * for a control with its own surface, so it is not wrapped twice.
+   */
+  agent?: boolean;
 }
 
 let fieldCount = 0;
@@ -215,7 +222,7 @@ export default abstract class BaseField extends BaseInput {
         class="field"
       >
         <slot name="start" slot="field-start"></slot>
-        ${options.start ?? nothing} ${control}
+        ${options.start ?? nothing} ${this.agentWrap(control, options)}
         <slot name="end" slot="field-end"></slot>
         ${this.suggestionBadge({
           slot: 'field-end',
@@ -227,6 +234,47 @@ export default abstract class BaseField extends BaseInput {
         ? html`<span id=${this.fieldDescriptionId} hidden>${description}</span>`
         : nothing}
     `;
+  }
+
+  /** Wraps the control in the field's agent surface (ADR-030004), unless the field has its own. */
+  private agentWrap(control: unknown, options: FieldRenderOptions) {
+    if (options.agent === false) return control;
+    return html`<peacock-agent-field
+      .value=${this.agentValue()}
+      .disabled=${this.disabled || !this.agentAvailable}
+      .readOnly=${this.readonly}
+      .required=${this.required}
+      @valuechange=${this._handleAgentValue}
+      >${control}</peacock-agent-field
+    >`;
+  }
+
+  /** The value the agent surface reports. Fields whose value is not text override it. */
+  protected agentValue(): unknown {
+    return this.value ?? '';
+  }
+
+  /** Turns an agent's value into the field's own type, such as a number. */
+  protected coerceAgentValue(value: unknown): unknown {
+    return value;
+  }
+
+  private _handleAgentValue(event: AgentValueChangeEvent) {
+    event.stopPropagation();
+    if (!this.applyAgentValue(event.detail.value)) event.preventDefault();
+  }
+
+  /**
+   * Offers an agent's value as a suggestion (ADR-030002): the field fills and marks it, and the
+   * person commits it. Refused while the field is disabled or read-only, when AI is off or the
+   * field is sensitive, or when it already holds that value.
+   */
+  protected applyAgentValue(value: unknown): boolean {
+    if (this.disabled || this.readonly || !this.agentAvailable) return false;
+    const next = this.coerceAgentValue(value);
+    if (next === this.value) return false;
+    this.suggestion = { value: next };
+    return true;
   }
 
   /** Dispatches `input` or `change` with the current value: the field event contract. */

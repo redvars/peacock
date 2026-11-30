@@ -2,6 +2,8 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './accordion-item.scss';
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
 /** What changed an accordion item's `open` state. */
@@ -146,6 +148,24 @@ export class AccordionItem extends LitElement {
     this.open = !this.open;
   }
 
+  /** An agent's open or close, applied as an API change: it fires `open` or `close` with `'api'`. */
+  private _handleAgentOpen(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (this.disabled || event.detail.value === this.open) {
+      event.preventDefault();
+      return;
+    }
+    this.#reason = 'api';
+    this.open = event.detail.value;
+  }
+
+  /** The heading's text, which names the header for the agent bridge (ADR-030004). */
+  private _agentName(): string {
+    return (
+      this.querySelector(':scope > [slot="heading"]')?.textContent?.trim() ?? ''
+    );
+  }
+
   private static _onSlotChange(e: Event, setter: (v: boolean) => void) {
     const slot = e.target as HTMLSlotElement;
     const nodes = slot.assignedNodes({ flatten: true });
@@ -180,34 +200,41 @@ export class AccordionItem extends LitElement {
              button is invalid and unreachable by keyboard. The button's state layer still covers
              the whole header, so a click anywhere but an action toggles the panel. -->
         <div part="header" class="header">
-          <button
-            id=${`panel-header-${this.#id}`}
-            class="header-button"
-            aria-controls=${`panel-content-${this.#id}`}
-            aria-disabled=${this.disabled}
-            aria-expanded=${this.open}
-            ?disabled=${this.disabled}
-            @click=${this._handleToggle}
+          <peacock-agent-disclosure
+            .open=${this.open}
+            .disabled=${this.disabled}
+            @openchange=${this._handleAgentOpen}
           >
-            <span class="header-label">
-              <span part="title" class="panel-title">
-                <slot name="heading"></slot>
+            <button
+              id=${`panel-header-${this.#id}`}
+              class="header-button"
+              aria-controls=${`panel-content-${this.#id}`}
+              aria-disabled=${this.disabled}
+              aria-expanded=${this.open}
+              aria-label=${this._agentName() || nothing}
+              ?disabled=${this.disabled}
+              @click=${this._handleToggle}
+            >
+              <span class="header-label">
+                <span part="title" class="panel-title">
+                  <slot name="heading"></slot>
+                </span>
+                <span
+                  part="description"
+                  class="panel-description"
+                  ?hidden=${!this._hasDescriptionSlot}
+                >
+                  <slot
+                    name="description"
+                    @slotchange=${(e: Event) =>
+                      AccordionItem._onSlotChange(e, v => {
+                        this._hasDescriptionSlot = v;
+                      })}
+                  ></slot>
+                </span>
               </span>
-              <span
-                part="description"
-                class="panel-description"
-                ?hidden=${!this._hasDescriptionSlot}
-              >
-                <slot
-                  name="description"
-                  @slotchange=${(e: Event) =>
-                    AccordionItem._onSlotChange(e, v => {
-                      this._hasDescriptionSlot = v;
-                    })}
-                ></slot>
-              </span>
-            </span>
-          </button>
+            </button>
+          </peacock-agent-disclosure>
           <div class="header-actions">
             <slot name="header-actions"></slot>
           </div>

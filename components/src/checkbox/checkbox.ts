@@ -2,6 +2,8 @@
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import ToggleBase from '@/__internal/toggle-base.js';
@@ -92,6 +94,12 @@ export class Checkbox extends ToggleBase {
     this.toggleChecked(event);
   };
 
+  /** An agent's change, applied as a click would be; disabled and read-only controls refuse it. */
+  private _handleAgentChange(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (!this.applyAgentChange(event.detail.value)) event.preventDefault();
+  }
+
   // ── Render ───────────────────────────────────────────────────────────────
 
   render() {
@@ -111,44 +119,56 @@ export class Checkbox extends ToggleBase {
 
     return html`
       <label class=${classMap(cssClasses)}>
-        <div
-          id="container"
-          class="container"
-          role="checkbox"
-          aria-checked=${this.checked
-            ? 'true'
-            : this.indeterminate
-              ? 'mixed'
-              : 'false'}
-          @mousedown=${this.handleMouseDown}
-          @keydown=${this.keyDownHandler}
-          @focus=${this.handleFocusChange}
-          @blur=${this.handleFocusChange}
-          ${spread(this.controlAttributes())}
+        <peacock-agent-checkbox
+          .checked=${!!this.checked}
+          .disabled=${this.disabled || !this.agentAvailable}
+          .readOnly=${this.readonly}
+          .required=${this.required}
+          @checkedchange=${this._handleAgentChange}
         >
-          <wc-ripple class="ripple"></wc-ripple>
-          <wc-focus-ring class="focus-ring" for="container"></wc-focus-ring>
-          <div class="outline"></div>
-          <div class="background"></div>
-          <svg class="icon" viewBox="0 0 12 12">
-            ${this.checked
-              ? svg`
+          <div
+            id="container"
+            class="container"
+            role="checkbox"
+            aria-checked=${this.checked
+              ? 'true'
+              : this.indeterminate
+                ? 'mixed'
+                : 'false'}
+            @mousedown=${this.handleMouseDown}
+            @keydown=${this.keyDownHandler}
+            @focus=${this.handleFocusChange}
+            @blur=${this.handleFocusChange}
+            ${spread({
+              ...this.controlAttributes(),
+              // Named for the agent bridge (ADR-030004): its name comes from the label or slotted text.
+              'aria-label': this.label || this.textContent?.trim() || undefined,
+            })}
+          >
+            <wc-ripple class="ripple"></wc-ripple>
+            <wc-focus-ring class="focus-ring" for="container"></wc-focus-ring>
+            <div class="outline"></div>
+            <div class="background"></div>
+            <svg class="icon" viewBox="0 0 12 12">
+              ${this.checked
+                ? svg`
                   <path
                     class="checkmark"
                     d="M2 6L5 9L10 2"
                   />
                 `
-              : this.indeterminate
-                ? svg`<rect
+                : this.indeterminate
+                  ? svg`<rect
                     class="indeterminate"
                     x="2"
                     y="5"
                     width="8"
                     height="2"
                   />`
-                : ''}
-          </svg>
-        </div>
+                  : ''}
+            </svg>
+          </div>
+        </peacock-agent-checkbox>
 
         <input
           type="checkbox"

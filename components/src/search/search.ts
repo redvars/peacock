@@ -10,7 +10,7 @@ import { sparkle } from '@/__internal/ai/sparkle.js';
 import BaseInput, {
   type ControlValidity,
   nativeValidity,
-} from '../input/BaseInput.js';
+} from '@/__internal/BaseInput.js';
 import styles from './search.scss';
 import colorStyles from './search-colors.scss';
 

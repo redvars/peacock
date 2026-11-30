@@ -89,6 +89,11 @@ export class SuggestionController implements ReactiveController {
     return this.held;
   }
 
+  /** Whether the host may take suggestions at all: AI is on for it and it is not sensitive. */
+  get available(): boolean {
+    return this.ai.available;
+  }
+
   /** Whether the field holds a suggestion and shows it as one. */
   get visible(): boolean {
     return !!this.held && this.ai.available;

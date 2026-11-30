@@ -13,7 +13,7 @@ import {
 import type { Size } from '@/__internal/utils/size.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
-import BaseInput, { type ControlValidity } from '../input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 import styles from './rating.scss';
 
 /** `detail` of `input` and `change`. */

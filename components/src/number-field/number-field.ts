@@ -8,8 +8,8 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
 
 import IndividualComponent from '@/IndividualComponent.js';
-import BaseField from '../input/BaseField.js';
-import { type ControlValidity, nativeValidity } from '../input/BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
 import styles from './number-field.scss';
 
 /**
@@ -139,6 +139,15 @@ export class NumberField extends BaseField {
   private static __toValue(input: HTMLInputElement): number | undefined {
     const number = input.valueAsNumber;
     return Number.isNaN(number) ? undefined : number;
+  }
+
+  /** An agent's text becomes the number it reads as; empty or non-numeric text clears it. */
+  protected override coerceAgentValue(value: unknown): unknown {
+    if (typeof value === 'number') return value;
+    const text = String(value ?? '').trim();
+    if (text === '') return undefined;
+    const number = Number(text);
+    return Number.isFinite(number) ? number : undefined;
   }
 
   private __handleInput(event: Event) {

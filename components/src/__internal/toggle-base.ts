@@ -7,7 +7,7 @@ import {
   getFormState,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import BaseInput, { type ControlValidity } from '../input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 
 let toggleCount = 0;
 
@@ -196,6 +196,19 @@ export default abstract class ToggleBase extends BaseInput {
     this.containerElement?.focus();
   }
 
+  /**
+   * Offers an agent's change as a suggestion (ADR-030002, ADR-030004): the control fills and marks
+   * it, and the person commits it by editing or submitting the form. Refused while the control is
+   * disabled or read-only, when AI is off or the control is sensitive, or when it already holds
+   * that state.
+   */
+  protected applyAgentChange(checked: boolean) {
+    if (this.disabled || this.readonly || !this.agentAvailable) return false;
+    if (checked === this.checked) return false;
+    this.suggestion = { value: checked };
+    return true;
+  }
+
   /** Hook for state that clears when the control is toggled, such as `indeterminate`. */
   protected afterToggle() {}
 
@@ -258,9 +271,7 @@ export default abstract class ToggleBase extends BaseInput {
    */
   private hostClick = (event: MouseEvent) => {
     if (event.composedPath()[0] !== this) return;
-    this.renderRoot
-      .querySelector<HTMLInputElement>('.input-native')
-      ?.click();
+    this.renderRoot.querySelector<HTMLInputElement>('.input-native')?.click();
   };
 
   private windowMouseUp = () => {
