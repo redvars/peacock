@@ -1,0 +1,14 @@
+{
+  "name": "peacock-agent-benchmark",
+  "private": true,
+  "type": "module",
+  "description": "Runs one agent task on a Peacock settings page with browser tools and with the ui-sdk agent bridge, and compares tool calls, tokens, time and cost.",
+  "scripts": {
+    "bench": "node run.mjs",
+    "check": "node run.mjs --check"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "playwright": "1.63.0"
+  }
+}

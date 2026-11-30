@@ -1,7 +1,8 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
-import { createAgent } from '@ui-sdk/web/agent';
+import { createAgent } from '../src/agent.js';
+import { Button } from '../src/button/button/button.js';
 import { Input } from '../src/input/index.js';
 import { Field } from '../src/field/index.js';
 import { Item } from '../src/item/index.js';
@@ -10,6 +11,7 @@ import { Select, SelectOptionElement } from '../src/select/index.js';
 
 for (const [tag, element] of [
   ['wc-input', Input],
+  ['wc-button', Button],
   ['wc-field', Field],
   ['wc-item', Item],
   ['wc-menu', Menu],
@@ -171,6 +173,43 @@ describe('ui-sdk agent bridge (spike)', () => {
       expect(result.ok, JSON.stringify(result)).to.equal(true);
       expect((await change).detail.values).to.deep.equal(['olives', 'basil']);
       expect(el.value).to.equal('olives,basil');
+    });
+  });
+
+  describe('wc-button', () => {
+    it('is listed by its slotted label and presses like a click', async () => {
+      const form = await fixture<HTMLFormElement>(
+        html`<form>
+          <wc-button type="submit">Save changes</wc-button>
+        </form>`,
+      );
+      let submits = 0;
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        submits += 1;
+      });
+      const button = form.querySelector('wc-button')!;
+      const click = oneEvent(button, 'click');
+      const result = (await agent.act({
+        steps: [{ ref: 'Save changes', action: 'press' }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      await click;
+      expect(submits).to.equal(1);
+    });
+
+    it('offers nothing while disabled', async () => {
+      await fixture(html`<wc-button disabled>Delete project</wc-button>`);
+      const entry = (await entries()).find(e => e.label === 'Delete project');
+      expect(entry?.actions).to.deep.equal([]);
+    });
+
+    it('keeps an explicit aria-label as its name', async () => {
+      const el = await fixture<Button>(
+        html`<wc-button aria-label="Close dialog">×</wc-button>`,
+      );
+      const inner = el.shadowRoot!.querySelector('button')!;
+      expect(inner.getAttribute('aria-label')).to.equal('Close dialog');
     });
   });
 });

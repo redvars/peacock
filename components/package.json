@@ -29,6 +29,10 @@
       "types": "./dist/assets/theme.d.ts",
       "default": "./dist/assets/theme.js"
     },
+    "./agent": {
+      "types": "./dist/src/agent.d.ts",
+      "default": "./dist/agent.js"
+    },
     "./styles.css": "./dist/assets/styles.css",
     "./tokens.css": "./dist/assets/tokens.css",
     "./*.js": "./dist/*.js",

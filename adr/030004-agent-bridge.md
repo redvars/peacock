@@ -40,6 +40,8 @@ Option 4.
 - Each surface lists its actions in the primitive's `agent` key (`actions`, plus `closed` for a pick-from-a-list control, `reveals` for tabs and accordions). Methods it does not list are refused.
 - An agent's change goes through the component's own path and fires the events of ADR-030001 (`input`, `change`, `open`, `close` with a reason), exactly as a person's would.
 - A disabled, read-only or skeleton component offers no actions.
+- A component whose name comes from slotted text gives its inner control that text as `aria-label` when none is set, as `wc-button` does. ui-sdk's naming does not follow `<slot>`, so without it the component joins unnamed and an agent cannot find it. The name a browser computes is unchanged.
+- ui-sdk events that cross the shadow root stop at the part that fires them, so they never reach the page under a Peacock event's name: `<ui-button>`'s composed `action` would otherwise be heard by `wc-generative-view`, which fires an `action` of its own.
 - Surface tags are `peacock-agent-*`, not `wc-*`, so the framework bindings, which find components by scanning templates for `wc-` tags, don't treat them as components.
 
 ### The bridge follows ADR-030002
@@ -67,4 +69,4 @@ Each component gets agent tests beside its own: listed with label and state, an 
 - Easier: an agent reads a Peacock page as a short list of labelled controls with their actions, and acts through the component instead of imitating clicks. Permissions, history and undo come with the bridge, and the same tools register with WebMCP.
 - Harder: every component that joins has two consumers, people and agents, and is tested for both. A component's agent actions are public API and follow the deprecation rules of ADR-030001.
 - Risks: ui-sdk is in beta, and a breaking release can change the bridge or `createParts`. Our surfaces use a small part of its API, which limits what an upgrade touches, and the agent tests catch breakage. The kernel adds to every page that uses a joined component. An agent can still be steered by text in records (prompt injection), which ADR-030002's limits contain: its values are suggestions, and committing goes through the app.
-- Follow-up: measure an agent task on a Peacock form with and without the bridge, before rolling out past form controls; add `@redvars/peacock/agent`; implement the AI rules in `BaseInput` and the surfaces.
+- Follow-up: run `benchmarks/agent` (an agent task on a Peacock form with and without the bridge) before rolling out past form controls; implement the AI rules in `BaseInput` and the surfaces; ask ui-sdk to follow `<slot>` when naming components.

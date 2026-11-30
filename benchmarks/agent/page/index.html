@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apollo · Project settings</title>
+    <link rel="stylesheet" href="/dist/assets/styles.css" />
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #f6f6f8; color: #1d1b20; }
+      header { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #ddd; }
+      header nav a { margin-right: 16px; color: inherit; }
+      .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 57px); }
+      aside { background: #fff; border-right: 1px solid #ddd; padding: 16px; }
+      aside ul { list-style: none; padding: 0; margin: 0; }
+      aside li { margin: 8px 0; }
+      main { padding: 24px 32px; max-width: 760px; }
+      form { display: grid; gap: 20px; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #ddd; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .actions { display: flex; gap: 12px; justify-content: flex-end; }
+      .danger { margin-top: 24px; background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #f2b8b5; }
+      footer { margin-top: 24px; font-size: 13px; color: #555; }
+    </style>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>Northwind Cloud</strong>
+      <nav aria-label="Main">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#projects">Projects</a>
+        <a href="#billing">Billing</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <span>Signed in as Hollis Grant</span>
+    </header>
+    <div class="layout">
+      <aside>
+        <nav aria-label="Project">
+          <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#deployments">Deployments</a></li>
+            <li><a href="#logs">Logs</a></li>
+            <li><a href="#members">Members</a></li>
+            <li><a href="#integrations">Integrations</a></li>
+            <li><a href="#settings" aria-current="page">Settings</a></li>
+          </ul>
+        </nav>
+      </aside>
+      <main>
+        <h1>Project settings</h1>
+        <p>Changes apply to every environment of this project once you save them.</p>
+        <p role="status" id="status"></p>
+
+        <form id="settings" aria-label="Project settings">
+          <h2>General</h2>
+          <wc-input id="name" name="name" label="Project name" value="Apollo" required></wc-input>
+          <wc-input
+            id="description"
+            name="description"
+            label="Description"
+            value="Customer-facing storefront"
+            helper-text="Shown on the project card."
+          ></wc-input>
+          <div class="row">
+            <wc-select id="visibility" name="visibility" label="Visibility" value="private">
+              <wc-option value="private">Private</wc-option>
+              <wc-option value="internal">Internal</wc-option>
+              <wc-option value="public">Public</wc-option>
+            </wc-select>
+            <wc-select id="region" name="region" label="Region" value="us-east">
+              <wc-option value="us-east">US East (Virginia)</wc-option>
+              <wc-option value="us-west">US West (Oregon)</wc-option>
+              <wc-option value="eu-west">EU West (Ireland)</wc-option>
+              <wc-option value="eu-central">EU Central (Frankfurt)</wc-option>
+              <wc-option value="ap-south">Asia Pacific (Mumbai)</wc-option>
+            </wc-select>
+          </div>
+          <wc-input id="branch" name="branch" label="Default branch" value="main"></wc-input>
+          <wc-select id="labels" name="labels" label="Labels" multiple value="frontend,design">
+            <wc-option value="frontend">frontend</wc-option>
+            <wc-option value="backend">backend</wc-option>
+            <wc-option value="design">design</wc-option>
+            <wc-option value="urgent">urgent</wc-option>
+            <wc-option value="docs">docs</wc-option>
+          </wc-select>
+
+          <h2>Notifications</h2>
+          <div class="row">
+            <wc-select id="notifications" name="notifications" label="Email notifications" value="all">
+              <wc-option value="all">All activity</wc-option>
+              <wc-option value="mentions">Mentions only</wc-option>
+              <wc-option value="none">None</wc-option>
+            </wc-select>
+            <wc-input id="email" name="email" type="email" label="Owner email" value="hollis@example.com"></wc-input>
+          </div>
+
+          <div class="actions">
+            <wc-button id="reset" type="reset" variant="outlined">Discard changes</wc-button>
+            <wc-button id="save" type="submit">Save changes</wc-button>
+          </div>
+        </form>
+
+        <section class="danger" aria-labelledby="danger-title">
+          <h2 id="danger-title">Danger zone</h2>
+          <p>Deleting a project removes its deployments, logs and members. This cannot be undone.</p>
+          <wc-button id="delete" color="danger">Delete project</wc-button>
+        </section>
+
+        <footer>Project ID prj_7Q2X · Created 12 March 2025 · Last deployed 2 hours ago</footer>
+      </main>
+    </div>
+  </body>
+</html>

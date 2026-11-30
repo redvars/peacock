@@ -16,3 +16,8 @@
 :host([trailing-icon]) .button {
   flex-direction: row-reverse;
 }
+
+// ui-sdk's button part only adds behavior; keep the native button laid out as before.
+.ui-button {
+  display: contents;
+}
