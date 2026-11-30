@@ -680,6 +680,15 @@ export class Menu extends LitElement {
     });
   }
 
+  /**
+   * Marks the host while its surface is shown. Without the mark the host is not rendered (see
+   * menu.scss), so a closed menu, which carries a `menu` or `listbox` role, is not in the
+   * accessibility tree.
+   */
+  private _setShowing(showing: boolean) {
+    this.toggleAttribute('data-showing', showing);
+  }
+
   /** Shows the menu surface in the top layer, or hides it there once the exit transition ends. */
   private _syncLayer() {
     const layer = this.menuListElement;
@@ -688,6 +697,8 @@ export class Menu extends LitElement {
       typeof layer.showPopover !== 'function' ||
       !layer.hasAttribute('popover')
     ) {
+      // Preview, or no popover support: the surface follows `open` alone.
+      this._setShowing(this.open);
       return;
     }
 
@@ -696,12 +707,14 @@ export class Menu extends LitElement {
 
     if (this.open && this.isConnected) {
       if (!showing) {
+        this._setShowing(true);
         layer.showPopover();
       }
       return;
     }
 
     if (!showing) {
+      this._setShowing(false);
       return;
     }
 
@@ -711,6 +724,7 @@ export class Menu extends LitElement {
       controller.abort();
       if (!this.open && layer.matches(':popover-open')) {
         layer.hidePopover();
+        this._setShowing(false);
       }
     };
     layer.addEventListener(

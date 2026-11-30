@@ -27,6 +27,17 @@
   --_menu-item-segment-display: block;
 }
 
+/*
+  The host carries the menu or listbox role, so while the surface is out of the top layer the host
+  is hidden too: a closed menu is then absent from the accessibility tree. `visibility`, not
+  `display`, keeps the host's (empty) box, so the layout around a closed menu does not change.
+  `data-showing` is set before the surface opens and cleared after its exit transition (see
+  _syncLayer).
+*/
+:host(:not([data-showing]):not([preview])) {
+  visibility: hidden;
+}
+
 .menu {
   /* Reset the UA popover styles; Floating UI positions the surface. */
   margin: 0;
@@ -79,6 +90,16 @@
       opacity: 0;
       transform: translateY(-4px) scale(0.97);
     }
+  }
+
+  /*
+    `display: flex` above overrides the UA rule that hides a closed popover, so restore it: out of
+    the top layer the surface is not rendered, which also takes it and its items out of the
+    accessibility tree and the tab order. The surface leaves the top layer only after the exit
+    transition (see _syncLayer), and @starting-style above runs the enter transition.
+  */
+  &:not(.preview):not(:popover-open) {
+    display: none;
   }
 
   &.preview {
