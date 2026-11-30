@@ -4976,12 +4976,12 @@
     "tag": "wc-code-editor",
     "rawTag": "code-editor",
     "summary": "A code editor built on Monaco, with syntax highlighting, completions and debugging marks.",
-    "overview": "<ul>\n<li>CodeEditor wraps Monaco Editor as a web component, in the same frame as\n<code>wc-code-highlighter</code>: an optional header with a title and actions, or a copy button\nthat floats at the top end. Monaco is bundled with Peacock and loaded when the first editor\nappears; nothing comes from a CDN, so it works under a content security policy that allows only\nits own origin. The code shows as plain text until Monaco is ready.</li>\n<li>Its colors come from the theme's color roles and the code highlighter's syntax colors, so\nlight, dark, the system color scheme and custom themes all follow the tokens.</li>\n<li>Supports TypeScript, JavaScript, JSON, HTML, CSS, SCSS and Markdown, with completions and\nerrors for TypeScript, JavaScript and JSON; read-only mode, line numbers, line wrapping and a\nminimap.</li>\n<li><code>lib-source</code> adds TypeScript declarations for completions, such as the modules a\nscript may import.</li>\n<li>With <code>breakpoint-gutter</code>, a click in the gutter fires\n<code>breakpoint-toggle</code>; <code>breakpoints</code> and <code>current-line</code> draw the\nmarks a debugger shows.</li>\n<li><code>markers</code> underline problems, such as where a run failed.</li>\n<li>With <code>fill</code>, the editor drops its frame and takes the height of its container, as\na pane of its own.</li>\n<li>It is a form field: <code>label</code> shows above the editor (and names it for assistive\ntechnology), <code>helper-text</code> below it, <code>error</code> with <code>error-text</code>\nputs it in its error state, and <code>required</code> blocks form submission while it is empty,\nwith the message shown below once the value is committed or the form is submitted.</li>\n<li><code>file-name</code> is the header title, such as <code>theme.css</code>.</li>\n<li>Fires <code>input</code> with <code>{ value }</code> on each edit and <code>change</code> with\n<code>{ value }</code> when the editor loses focus after an edit.</li>\n<li><code>size</code> sets the size of the code text: <code>sm</code> or <code>md</code> (the\ndefault), as on <code>wc-code-highlighter</code>.</li>\n<li>Line numbers show by default; <code>line-numbers=\"false\"</code> (or the\n<code>lineNumbers = false</code> property) hides them.</li>\n</ul>",
+    "overview": "<ul>\r\n<li>CodeEditor wraps Monaco Editor as a web component, in the same frame as\r\n<code>wc-code-highlighter</code>: an optional header with a title and actions, or a copy button\r\nthat floats at the top end. Monaco is bundled with Peacock and loaded when the first editor\r\nappears; nothing comes from a CDN, so it works under a content security policy that allows only\r\nits own origin. The code shows as plain text until Monaco is ready.</li>\r\n<li>Its colors come from the theme's color roles and the code highlighter's syntax colors, so\r\nlight, dark, the system color scheme and custom themes all follow the tokens.</li>\r\n<li>Supports TypeScript, JavaScript, JSON, HTML, CSS, SCSS and Markdown, with completions and\r\nerrors for TypeScript, JavaScript and JSON; read-only mode, line numbers, line wrapping and a\r\nminimap.</li>\r\n<li><code>lib-source</code> adds TypeScript declarations for completions, such as the modules a\r\nscript may import.</li>\r\n<li>With <code>breakpoint-gutter</code>, a click in the gutter fires\r\n<code>breakpoint-toggle</code>; <code>breakpoints</code> and <code>current-line</code> draw the\r\nmarks a debugger shows.</li>\r\n<li><code>markers</code> underline problems, such as where a run failed.</li>\r\n<li>With <code>fill</code>, the editor drops its frame and takes the height of its container, as\r\na pane of its own.</li>\r\n<li>It is a form field: <code>label</code> shows above the editor (and names it for assistive\r\ntechnology), <code>helper-text</code> below it, <code>error</code> with <code>error-text</code>\r\nputs it in its error state, and <code>required</code> blocks form submission while it is empty,\r\nwith the message shown below once the value is committed or the form is submitted.</li>\r\n<li><code>file-name</code> is the header title, such as <code>theme.css</code>.</li>\r\n<li>Fires <code>input</code> with <code>{ value }</code> on each edit and <code>change</code> with\r\n<code>{ value }</code> when the editor loses focus after an edit.</li>\r\n<li><code>size</code> sets the size of the code text: <code>sm</code> or <code>md</code> (the\r\ndefault), as on <code>wc-code-highlighter</code>.</li>\r\n<li>Line numbers show by default; <code>line-numbers=\"false\"</code> (or the\r\n<code>lineNumbers = false</code> property) hides them.</li>\r\n</ul>",
     "slot": "actions - Extra action buttons, shown in the header or floating at the top end.",
     "csspart": "editor - The area Monaco renders into.",
     "cssprop": "--code-highlighter-token-keyword - Keyword color, shared with `wc-code-highlighter`, like the other `--code-highlighter-token-*` colors.",
     "fires": "breakpoint-toggle - Dispatched when the gutter of a line is clicked, with `breakpoint-gutter` set. The component does not change `breakpoints` itself.",
-    "example": "```html\n<wc-code-editor\n  language=\"css\"\n  file-name=\"theme.css\"\n  readonly\n  style=\"width: 100%; --code-editor-height: 10rem;\"\n  value=\":root { --color-primary: #6341d5; }\">\n</wc-code-editor>\n```",
+    "example": "```html\r\n<wc-code-editor\r\n  language=\"css\"\r\n  file-name=\"theme.css\"\r\n  readonly\r\n  style=\"width: 100%; --code-editor-height: 10rem;\"\r\n  value=\":root { --color-primary: #6341d5; }\">\r\n</wc-code-editor>\r\n```",
     "tags": "input, editor",
     "customElement": {
       "kind": "class",
@@ -4992,15 +4992,15 @@
           "name": "--code-editor-height"
         },
         {
-          "description": "Frame background. Defaults to `--color-surface-container-low`.",
+          "description": "Frame background. Defaults to `--field-container-color`, then `--color-surface-container-lowest`, like the other input fields.",
           "name": "--code-editor-background"
         },
         {
-          "description": "Frame border color. Defaults to `--color-outline-variant`.",
+          "description": "Frame border color. Defaults to `--field-outline-color`, then `--color-outline`, like the other input fields.",
           "name": "--code-editor-border-color"
         },
         {
-          "description": "Frame corner radius. Defaults to `--shape-corner-medium`.",
+          "description": "Frame corner radius. Defaults to the `--field-container-shape-*` corners, then `--shape-corner-extra-small`, like the other input fields.",
           "name": "--code-editor-shape"
         },
         {
@@ -5286,7 +5286,7 @@
             "text": "boolean"
           },
           "default": "false",
-          "description": "Suggests code after a pause in typing, as Monaco's inline ghost text: Tab takes it. Needs a\nprovider with `complete`, which gets `language` with the code before and after the caret.",
+          "description": "Suggests code after a pause in typing, as Monaco's inline ghost text: Tab takes it. Needs a\r\nprovider with `complete`, which gets `language` with the code before and after the caret.",
           "fieldName": "aiCompletion"
         },
         {
