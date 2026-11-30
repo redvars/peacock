@@ -479,3 +479,15 @@ describe('Input implicit submission', () => {
     expect(event.defaultPrevented).to.be.false;
   });
 });
+
+describe('Input native control', () => {
+  it('takes the field type inside the ui-sdk wrapper, not the browser default', async () => {
+    const el = await fixture<Input>(
+      html`<wc-input label="Name" value="Apollo"></wc-input>`,
+    );
+    const native = el.shadowRoot!.querySelector('input')!;
+    expect(getComputedStyle(native).fontSize).to.equal(
+      getComputedStyle(el).fontSize,
+    );
+  });
+});

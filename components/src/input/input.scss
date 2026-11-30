@@ -17,6 +17,9 @@
   outline: none;
   margin: 0;
   padding: 0;
+  // Inside ui-sdk's <ui-input> the browser's default input font (13.33px) would apply, which
+  // makes the input shorter and shifts it off the field's baseline. Take the field's type.
+  font: inherit;
 }
 
 .field {
