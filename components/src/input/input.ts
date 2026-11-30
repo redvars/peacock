@@ -6,8 +6,8 @@ import { spread } from '@/__internal/directive/spread.js';
 import { setupImplicitSubmission } from '@/__internal/implicit-submission.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
-import BaseField from './BaseField.js';
-import { type ControlValidity, nativeValidity } from './BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
 import styles from './input.scss';
 
 /**

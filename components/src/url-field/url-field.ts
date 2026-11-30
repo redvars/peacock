@@ -5,8 +5,8 @@ import { spread } from '@/__internal/directive/spread.js';
 
 import IndividualComponent from '@/IndividualComponent.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import BaseField from '../input/BaseField.js';
-import { type ControlValidity, nativeValidity } from '../input/BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
 import styles from './url-field.scss';
 
 /**

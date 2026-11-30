@@ -8,8 +8,8 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
 
 import IndividualComponent from '@/IndividualComponent.js';
-import BaseField from '../input/BaseField.js';
-import { type ControlValidity, nativeValidity } from '../input/BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import { type ControlValidity, nativeValidity } from '@/__internal/BaseInput.js';
 import styles from './number-field.scss';
 
 /**

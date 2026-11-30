@@ -5,7 +5,7 @@ import IndividualComponent from '@/IndividualComponent.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
-import BaseInput from '../input/BaseInput.js';
+import BaseInput from '@/__internal/BaseInput.js';
 import { observeThemeChange } from '../__internal/utils/observe-theme-change.js';
 import { buildEditorTheme, resolvePalette } from './editor-theme.js';
 

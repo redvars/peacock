@@ -1,7 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import type BaseInput from '@/input/BaseInput.js';
+import type BaseInput from '@/__internal/BaseInput.js';
 import { peacockString } from '@/__internal/i18n/strings.js';
 import type { Size } from '@/__internal/utils/size.js';
 import type { MixinReturn } from './mixin.js';

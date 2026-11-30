@@ -7,7 +7,7 @@ import {
   getFormState,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import BaseInput, { type ControlValidity } from '../input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 
 let toggleCount = 0;
 

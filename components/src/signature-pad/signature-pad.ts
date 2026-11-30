@@ -12,7 +12,7 @@ import {
 import { observeThemeChange } from '@/__internal/utils/observe-theme-change.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
-import BaseInput, { type ControlValidity } from '../input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 import styles from './signature-pad.scss';
 
 /** `detail` of `input` and `change`: the signature as a PNG data URL, '' when empty. */

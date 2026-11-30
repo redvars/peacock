@@ -3,8 +3,8 @@ import { property, query, state } from 'lit/decorators.js';
 
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import BaseField from '../input/BaseField.js';
-import type { ControlValidity } from '../input/BaseInput.js';
+import BaseField from '@/__internal/BaseField.js';
+import type { ControlValidity } from '@/__internal/BaseInput.js';
 import type { Popover } from '../popover/popover.js';
 
 /** A picker hosted in a field's popover: it takes focus when the popover opens. */

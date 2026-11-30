@@ -14,7 +14,7 @@ import IndividualComponent from '@/IndividualComponent.js';
 import type { Listbox } from '@/listbox/listbox.js';
 import type { ListboxOption } from '@/listbox/listbox-option.js';
 
-import BaseInput from '../input/BaseInput.js';
+import BaseInput from '@/__internal/BaseInput.js';
 import styles from './transfer-list.scss';
 
 /**

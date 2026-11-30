@@ -12,7 +12,7 @@ import {
   type PeacockStrings,
   peacockString,
 } from '@/__internal/i18n/strings.js';
-import BaseField from '../input/BaseField.js';
+import BaseField from '@/__internal/BaseField.js';
 import styles from './select.scss';
 import type { Field } from '../field/field.js';
 import type { Menu, MenuFocusTarget } from '../menu/menu/menu.js';

@@ -6,7 +6,7 @@ import type { AgentValueChangeEvent } from '@/__internal/agent/value-surface.js'
 import { peacockString } from '@/__internal/i18n/strings.js';
 import { registerTextField } from '@/__internal/implicit-submission.js';
 import type { Size } from '@/__internal/utils/size.js';
-import BaseInput from './BaseInput.js';
+import BaseInput from '@/__internal/BaseInput.js';
 
 /** Below this width, in pixels, a field's Suggested badge shows just the sparkle. */
 const NARROW_FIELD_WIDTH = 320;

@@ -1,7 +1,7 @@
 import { html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import IndividualComponent from '@/IndividualComponent.js';
-import BaseInput, { type ControlValidity } from '@/input/BaseInput.js';
+import BaseInput, { type ControlValidity } from '@/__internal/BaseInput.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import {
   type FormValue,
