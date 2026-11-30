@@ -10,6 +10,8 @@ import {
   dispatchActivationClick,
   isActivationClick,
 } from '@/__internal/utils/dispatch-event-utils.js';
+import '@/__internal/agent/toggle-surface.js';
+import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { isLink } from '@/__internal/utils/is-link.js';
 import IndividualComponent from '@/IndividualComponent.js';
 
@@ -280,28 +282,46 @@ export class MenuItem extends mixinBaseButton(
     }
 
     return html`
-      <button
-        id="menu-item"
-        class="${classMap(cssClasses)}"
-        role="${this.itemRole}"
-        type="button"
-        ?disabled="${this.disabled}"
-        tabindex="${String(this.tabIndex)}"
-        aria-selected="${ifDefined(this.itemAriaSelected)}"
-        aria-checked="${ifDefined(this.itemAriaChecked)}"
-        aria-current="${this.current ? 'page' : nothing}"
-        aria-disabled="${this.softDisabled ? 'true' : nothing}"
-        aria-haspopup="${this.hasSubmenu ? 'menu' : nothing}"
-        aria-controls="${ifDefined(
-          this.hasSubmenu && controls ? controls : undefined,
-        )}"
-        aria-expanded="${ifDefined(
-          this.hasSubmenu ? String(this.submenuOpen) : undefined,
-        )}"
+      <peacock-agent-item
+        .selected=${false}
+        .disabled=${this.disabled || this.softDisabled}
+        @selectedchange=${this._handleAgentSelect}
+        ><button
+          id="menu-item"
+          class="${classMap(cssClasses)}"
+          role="${this.itemRole}"
+          type="button"
+          ?disabled="${this.disabled}"
+          tabindex="${String(this.tabIndex)}"
+          aria-selected="${ifDefined(this.itemAriaSelected)}"
+          aria-checked="${ifDefined(this.itemAriaChecked)}"
+          aria-current="${this.current ? 'page' : nothing}"
+          aria-disabled="${this.softDisabled ? 'true' : nothing}"
+          aria-haspopup="${this.hasSubmenu ? 'menu' : nothing}"
+          aria-controls="${ifDefined(
+            this.hasSubmenu && controls ? controls : undefined,
+          )}"
+          aria-expanded="${ifDefined(
+            this.hasSubmenu ? String(this.submenuOpen) : undefined,
+          )}"
+          aria-label="${this.getAttribute('aria-label') ||
+          this.textContent?.trim() ||
+          nothing}"
+        >
+          ${this.renderContent()}
+        </button></peacock-agent-item
       >
-        ${this.renderContent()}
-      </button>
     `;
+  }
+
+  /** An agent's pick, made as a click on the item is: the item's own click handling runs. */
+  private _handleAgentSelect(event: AgentToggleChangeEvent) {
+    event.stopPropagation();
+    if (!event.detail.value || this.disabled || this.softDisabled) {
+      event.preventDefault();
+      return;
+    }
+    this.click();
   }
 
   renderContent() {

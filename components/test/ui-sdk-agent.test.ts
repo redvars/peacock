@@ -16,6 +16,11 @@ import { Textarea } from '../src/textarea/index.js';
 import { PasswordField } from '../src/password-field/index.js';
 import { NumberField } from '../src/number-field/index.js';
 import { AccordionItem } from '../src/accordion/index.js';
+import { Tab, TabGroup, TabPanel, Tabs } from '../src/tabs/index.js';
+import { Step, Stepper } from '../src/stepper/index.js';
+import { Modal } from '../src/modal/index.js';
+import { DropdownButton } from '../src/dropdown-button/index.js';
+import { SplitButton } from '../src/split-button/index.js';
 
 for (const [tag, element] of [
   ['wc-input', Input],
@@ -26,6 +31,15 @@ for (const [tag, element] of [
   ['wc-password-field', PasswordField],
   ['wc-number-field', NumberField],
   ['wc-accordion-item', AccordionItem],
+  ['wc-tab-group', TabGroup],
+  ['wc-tabs', Tabs],
+  ['wc-tab', Tab],
+  ['wc-tab-panel', TabPanel],
+  ['wc-stepper', Stepper],
+  ['wc-step', Step],
+  ['wc-modal', Modal],
+  ['wc-dropdown-button', DropdownButton],
+  ['wc-split-button', SplitButton],
   ['wc-button', Button],
   ['wc-field', Field],
   ['wc-item', Item],
@@ -53,6 +67,7 @@ type Entry = {
   value?: unknown;
   checked?: unknown;
   open?: unknown;
+  selected?: unknown;
   actions?: string[];
   items?: { value: string; label: string }[];
 };
@@ -453,6 +468,241 @@ describe('ui-sdk agent bridge (spike)', function () {
       );
       const entry = (await entries()).find(e => e.label === 'Locked');
       expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-tab', () => {
+    const sections = html`<wc-tab-group>
+      <wc-tabs aria-label="Sections">
+        <wc-tab value="billing" selected>Billing</wc-tab>
+        <wc-tab value="team">Team</wc-tab>
+      </wc-tabs>
+      <wc-tab-panel value="billing">Billing panel</wc-tab-panel>
+      <wc-tab-panel value="team">Team panel</wc-tab-panel>
+    </wc-tab-group>`;
+
+    it('is listed by its label with its selection and select', async () => {
+      await fixture(sections);
+      const entry = (await entries()).find(e => e.label === 'Team');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.selected).to.equal(false);
+      expect(entry?.actions).to.include('select');
+    });
+
+    it('selects by label, as a click does, and shows its panel', async () => {
+      const group = await fixture<TabGroup>(sections);
+      const team = group.querySelector<Tab>('wc-tab[value="team"]')!;
+      const panel = group.querySelector<TabPanel>(
+        'wc-tab-panel[value="team"]',
+      )!;
+      const result = (await agent.act({
+        steps: [{ ref: 'Team', action: 'select' }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      await waitUntil(() => team.selected, 'Team is selected');
+      expect(panel.active).to.equal(true);
+    });
+
+    it('offers nothing while disabled', async () => {
+      await fixture(
+        html`<wc-tab-group>
+          <wc-tabs><wc-tab value="a" disabled>Locked</wc-tab></wc-tabs>
+          <wc-tab-panel value="a">A</wc-tab-panel>
+        </wc-tab-group>`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Locked');
+      expect(entry?.actions).to.deep.equal([]);
+    });
+  });
+
+  describe('wc-step', () => {
+    const flow = html`<wc-stepper navigation="free" current="cart">
+      <wc-step value="cart" label="Cart"></wc-step>
+      <wc-step value="shipping" label="Shipping"></wc-step>
+    </wc-stepper>`;
+
+    it('is listed by its label with its selection and select', async () => {
+      await fixture(flow);
+      const entry = (await entries()).find(e => e.label === 'Shipping');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.selected).to.equal(false);
+      expect(entry?.actions).to.include('select');
+    });
+
+    it('selects by label, as a click does, and moves the stepper', async () => {
+      const stepper = await fixture<Stepper>(flow);
+      const result = (await agent.act({
+        steps: [{ ref: 'Shipping', action: 'select' }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      await waitUntil(
+        () => stepper.current === 'shipping',
+        'the stepper moved',
+      );
+    });
+  });
+
+  describe('wc-modal', () => {
+    // A closed modal has no rendered dialog, so the bridge does not list it: an agent reaches a
+    // modal once it is open, and the app offers the control that opens it.
+    it('is listed while open, by its heading, with setOpen', async () => {
+      await fixture(
+        html`<wc-modal open heading="Delete project">Body</wc-modal>`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Delete project');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.open).to.equal(true);
+      expect(entry?.actions).to.include('setOpen');
+    });
+
+    it('closes when an agent asks, firing close as hide does', async () => {
+      const el = await fixture<Modal>(
+        html`<wc-modal open heading="Confirm">Body</wc-modal>`,
+      );
+      const closed = oneEvent(el, 'close');
+      const result = (await agent.act({
+        steps: [{ ref: 'Confirm', action: 'setOpen', args: [false] }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      const { detail } = await closed;
+      expect(detail.reason).to.equal('api');
+      expect(el.open).to.equal(false);
+    });
+  });
+
+  describe('wc-dropdown-button', () => {
+    it('is listed by its text, with setOpen', async () => {
+      await fixture(
+        html`<wc-dropdown-button
+          >Actions<wc-menu-item slot="menu"
+            >Rename</wc-menu-item
+          ></wc-dropdown-button
+        >`,
+      );
+      const entry = (await entries()).find(e => e.label === 'Actions');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.actions).to.include('setOpen');
+    });
+
+    it('opens its menu when an agent asks', async () => {
+      const el = await fixture<DropdownButton>(
+        html`<wc-dropdown-button
+          >Export<wc-menu-item slot="menu"
+            >CSV</wc-menu-item
+          ></wc-dropdown-button
+        >`,
+      );
+      const trigger = el.shadowRoot!.querySelector('wc-button')!;
+      const result = (await agent.act({
+        steps: [{ ref: 'Export', action: 'setOpen', args: [true] }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      await waitUntil(
+        () => trigger.getAttribute('aria-expanded') === 'true',
+        'the menu opened',
+      );
+    });
+  });
+
+  describe('wc-menu-item', () => {
+    it('is listed by its text while its menu is open, with select', async () => {
+      const el = await fixture<DropdownButton>(
+        html`<wc-dropdown-button
+          >Export<wc-menu-item slot="menu"
+            >CSV</wc-menu-item
+          ></wc-dropdown-button
+        >`,
+      );
+      const trigger = el.shadowRoot!.querySelector('wc-button')!;
+      await agent.act({
+        steps: [{ ref: 'Export', action: 'setOpen', args: [true] }],
+      });
+      await waitUntil(
+        () => trigger.getAttribute('aria-expanded') === 'true',
+        'the menu opened',
+      );
+      const entry = (await entries()).find(e => e.label === 'CSV');
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+      expect(entry?.actions).to.include('select');
+    });
+
+    it('picks an item as a click does: the item is clicked and the menu closes', async () => {
+      const el = await fixture<DropdownButton>(
+        html`<wc-dropdown-button
+          >Export<wc-menu-item slot="menu"
+            >CSV</wc-menu-item
+          ></wc-dropdown-button
+        >`,
+      );
+      const trigger = el.shadowRoot!.querySelector('wc-button')!;
+      const item = el.querySelector<MenuItem>('wc-menu-item')!;
+      await agent.act({
+        steps: [{ ref: 'Export', action: 'setOpen', args: [true] }],
+      });
+      await waitUntil(
+        () => trigger.getAttribute('aria-expanded') === 'true',
+        'the menu opened',
+      );
+      let picked = false;
+      item.addEventListener('click', () => {
+        picked = true;
+      });
+      const result = (await agent.act({
+        steps: [{ ref: 'CSV', action: 'select' }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      expect(picked).to.equal(true);
+      await waitUntil(
+        () => trigger.getAttribute('aria-expanded') === 'false',
+        'the menu closed after the pick',
+      );
+    });
+  });
+
+  describe('wc-split-button', () => {
+    const split = html`<wc-split-button
+      >Publish<wc-menu-item slot="menu"
+        >Save as draft</wc-menu-item
+      ></wc-split-button
+    >`;
+
+    it('lists its menu trigger with setOpen', async () => {
+      await fixture(split);
+      const entry = (await entries()).find(e =>
+        (e.actions ?? []).includes('setOpen'),
+      );
+      expect(entry, JSON.stringify(await agent.snapshot())).to.exist;
+    });
+
+    it('opens its menu when an agent asks', async () => {
+      const el = await fixture<SplitButton>(split);
+      const trigger = el.shadowRoot!.querySelector('wc-icon-button')!;
+      const result = (await agent.act({
+        steps: [
+          {
+            ref: (await entries()).find(e =>
+              (e.actions ?? []).includes('setOpen'),
+            )!.label!,
+            action: 'setOpen',
+            args: [true],
+          },
+        ],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      await waitUntil(
+        () => trigger.getAttribute('aria-expanded') === 'true',
+        'the menu opened',
+      );
+    });
+
+    it('presses its primary action, which fires click', async () => {
+      const el = await fixture<SplitButton>(split);
+      const clicked = oneEvent(el, 'click');
+      const result = (await agent.act({
+        steps: [{ ref: 'Publish', action: 'press' }],
+      })) as { ok: boolean };
+      expect(result.ok, JSON.stringify(result)).to.equal(true);
+      await clicked;
     });
   });
 
