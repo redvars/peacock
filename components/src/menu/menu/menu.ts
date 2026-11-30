@@ -681,7 +681,7 @@ export class Menu extends LitElement {
   }
 
   /**
-   * Marks the host while its surface is shown. Without the mark the host is not rendered (see
+   * Marks the host while its surface is shown. Without the mark the host is hidden (see
    * menu.scss), so a closed menu, which carries a `menu` or `listbox` role, is not in the
    * accessibility tree.
    */
