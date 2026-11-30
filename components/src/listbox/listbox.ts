@@ -1,6 +1,5 @@
 import { html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import InputBase from '@/__internal/input-base.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import {
@@ -64,7 +63,6 @@ function isOption(element: Element): element is ListboxOption {
  * ```
  * @tags form
  */
-@IndividualComponent
 export class Listbox extends InputBase {
   // ── Static
 

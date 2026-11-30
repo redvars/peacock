@@ -2,7 +2,6 @@ import { html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import IndividualComponent from '@/individual-component.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
 
 import styles from './number-counter.scss';
@@ -35,7 +34,6 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
  * ```
  * @tags display
  */
-@IndividualComponent
 export class NumberCounter extends LitElement {
   static styles = [styles];
 

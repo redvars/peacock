@@ -9,7 +9,6 @@ import {
   toPhysicalPlacement,
 } from '../../__internal/utils/placement.js';
 import { MenuItem } from '../menu-item/menu-item.js';
-import IndividualComponent from '@/individual-component.js';
 
 export type MenuCloseReason =
   | { kind: 'click-selection' }
@@ -96,7 +95,6 @@ const POSITION_ATTRIBUTES = [
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class Menu extends LitElement {
   static styles = [styles];
 

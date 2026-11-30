@@ -2,7 +2,6 @@ import { LitElement, html, nothing, type TemplateResult } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
-import IndividualComponent from '@/individual-component.js';
 import {
   type HourCycle,
   type TimeParts,
@@ -54,7 +53,6 @@ const toSeconds = ({ hour, minute, second }: TimeParts) =>
  * ```
  * @tags input
  */
-@IndividualComponent
 export class TimePicker extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

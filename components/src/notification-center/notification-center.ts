@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import IndividualComponent from '@/individual-component.js';
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import {
   type CloseReason,
@@ -161,7 +160,6 @@ function formatItemTime(time: number, now: number, locale: string): string {
  * ```
  * @tags feedback, overlay
  */
-@IndividualComponent
 export class NotificationCenter extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

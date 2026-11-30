@@ -2,7 +2,6 @@ import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './link-button.scss';
 
 import type { ButtonShape, ButtonSize } from '@/button/button-types.js';
@@ -45,7 +44,6 @@ import {
  * ```
  * @tags display
  */
-@IndividualComponent
 export class LinkButton extends mixinButtonLevel(
   mixinBaseButton(
     mixinHyperlink(mixinDelegatesAria(mixinElementInternals(LitElement))),

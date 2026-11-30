@@ -1,7 +1,6 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './cb-divider.scss';
 
 /**
@@ -27,7 +26,6 @@ import styles from './cb-divider.scss';
  * </wc-cb-divider>
  * ```
  */
-@IndividualComponent
 export class CbDivider extends LitElement {
   static styles = [styles];
 

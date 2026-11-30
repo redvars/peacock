@@ -1,7 +1,6 @@
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './app-bar.scss';
 import colorStyles from './app-bar-colors.scss';
 
@@ -82,7 +81,6 @@ import colorStyles from './app-bar-colors.scss';
  * ```
  * @tags navigation display
  */
-@IndividualComponent
 export class AppBar extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

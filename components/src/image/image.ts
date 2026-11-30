@@ -5,7 +5,6 @@ import { isDarkMode } from '@/__internal/utils/is-dark-mode.js';
 import { observeThemeChange } from '@/__internal/utils/observe-theme-change.js';
 
 import styles from './image.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 /**
@@ -29,7 +28,6 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
  * <wc-image src="image.jpg" alt="Description"></wc-image>
  * ```
  */
-@IndividualComponent
 export class Image extends LitElement {
   static styles = [styles];
 

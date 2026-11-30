@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import {
   SuggestionController,
   type SuggestionAcceptCause,
@@ -50,7 +49,6 @@ type GroupFlag = 'disabled' | 'required' | 'readonly';
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class RadioGroup extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

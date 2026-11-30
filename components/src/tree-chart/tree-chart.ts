@@ -2,7 +2,6 @@ import { html, nothing, svg, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/individual-component.js';
 import { DiagramCanvasBase } from '@/__internal/diagram/canvas-base.js';
 import { MeasureController } from '@/__internal/diagram/measure-controller.js';
 import { boundsOf, roundedPath } from '@/__internal/diagram/geometry.js';
@@ -174,7 +173,6 @@ const LAYOUT: Omit<LayoutOptions, 'orientation' | 'compact'> = {
  * @cssprop --tree-chart-background - Canvas background. Defaults to surface-container-lowest.
  * @tags data
  */
-@IndividualComponent
 export class TreeChart extends DiagramCanvasBase {
   // ── Static
 

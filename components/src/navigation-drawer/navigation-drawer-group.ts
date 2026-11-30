@@ -1,7 +1,6 @@
 import { html, LitElement, PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import type { NavigationDrawerItem } from './navigation-drawer-item.js';
 import styles from './navigation-drawer-group.scss';
 
@@ -37,7 +36,6 @@ import styles from './navigation-drawer-group.scss';
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class NavigationDrawerGroup extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

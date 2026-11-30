@@ -3,7 +3,6 @@ import styles from './tab-group.scss';
 import { Tabs, type TabsChangeDetail } from './tabs.js';
 import { TabPanel } from './tab-panel.js';
 import type { Tab } from './tab.js';
-import IndividualComponent from '@/individual-component.js';
 
 /** The key that links a tab to its panel: the tab's `value`. */
 function tabKey(tab: HTMLElement): string | null {
@@ -46,7 +45,6 @@ function ensureId(element: HTMLElement, prefix: string): string {
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class TabGroup extends LitElement {
   // ── Static
 

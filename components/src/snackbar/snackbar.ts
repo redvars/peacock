@@ -2,7 +2,6 @@ import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './snackbar.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { CloseReason } from '@/__internal/controllers/overlay-controller.js';
 
@@ -71,7 +70,6 @@ const INTENT_LABEL_KEYS: Record<
  * ```
  * @tags display, feedback
  */
-@IndividualComponent
 export class Snackbar extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

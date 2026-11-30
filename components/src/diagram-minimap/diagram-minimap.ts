@@ -1,6 +1,5 @@
 import { html, LitElement, svg } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { DiagramCanvasLink } from '@/__internal/diagram/canvas-link.js';
 import type { DiagramOverview } from '@/__internal/diagram/host.js';
@@ -30,7 +29,6 @@ import styles from './diagram-minimap.scss';
  * @cssprop --diagram-minimap-height - Height. Defaults to 132px.
  * @tags data
  */
-@IndividualComponent
 export class DiagramMinimap extends LitElement {
   // ── Static
 

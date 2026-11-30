@@ -1,6 +1,5 @@
 import { html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { sparkle } from '@/__internal/ai/sparkle.js';
@@ -75,7 +74,6 @@ export interface ConditionBuilderDescribeDetail {
  * </wc-condition-builder>
  * ```
  */
-@IndividualComponent
 export class ConditionBuilder extends ConditionGroupBase {
   // ── Static ────────────────────────────────────────────────────────────────
 

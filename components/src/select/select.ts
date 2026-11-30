@@ -5,7 +5,6 @@ import {
   type FormValue,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/individual-component.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
@@ -86,7 +85,6 @@ const OVERFLOW_CHIP_RESERVE_PX = 56;
  * ```
  * @tags form
  */
-@IndividualComponent
 export class Select extends FieldBase {
   static styles = [styles];
 

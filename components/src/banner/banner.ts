@@ -2,7 +2,6 @@ import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import styles from './banner.scss';
 
@@ -106,7 +105,6 @@ function rememberDismissal(dismissKey: string) {
  * ```
  * @tags display, feedback
  */
-@IndividualComponent
 export class Banner extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

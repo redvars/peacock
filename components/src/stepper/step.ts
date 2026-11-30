@@ -5,7 +5,6 @@ import { classMap } from 'lit/directives/class-map.js';
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/individual-component.js';
 
 import styles from './step.scss';
 
@@ -52,7 +51,6 @@ const STEPPER_INPUTS = ['value', 'error', 'disabled', 'optional'] as const;
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class Step extends LitElement {
   // ── Static
 

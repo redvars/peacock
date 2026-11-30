@@ -6,7 +6,6 @@ import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
 import type { Size } from '@/__internal/utils/size.js';
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import sliderStyles from './slider.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 let sliderCount = 0;
@@ -42,7 +41,6 @@ export type SliderValueLabel = 'thumb' | 'end' | 'none';
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class Slider extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

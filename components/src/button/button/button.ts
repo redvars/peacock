@@ -4,7 +4,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { when } from 'lit/directives/when.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './button.scss';
 
 import type { ButtonSize, ButtonShape } from '@/button/button-types.js';
@@ -89,7 +88,6 @@ export type {
  */
 const stopUiSdkEvent = (event: Event) => event.stopPropagation();
 
-@IndividualComponent
 export class Button extends mixinButtonLevel(
   mixinBaseButton(
     mixinDelegatesAria(

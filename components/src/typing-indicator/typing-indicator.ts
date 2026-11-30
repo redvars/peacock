@@ -3,7 +3,6 @@ import { property } from 'lit/decorators.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './typing-indicator.scss';
 
 /**
@@ -41,7 +40,6 @@ import styles from './typing-indicator.scss';
  * </wc-typing-indicator>
  * ```
  */
-@IndividualComponent
 export class TypingIndicator extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

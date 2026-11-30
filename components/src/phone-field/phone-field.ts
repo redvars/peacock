@@ -4,7 +4,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/individual-component.js';
 
 import FieldBase from '@/__internal/field-base.js';
 import type { ControlValidity } from '@/__internal/input-base.js';
@@ -89,7 +88,6 @@ interface ParsedText {
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class PhoneField extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

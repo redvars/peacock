@@ -6,7 +6,6 @@ import {
   type OverlayPlacement,
   toPhysicalPlacement,
 } from '../__internal/utils/placement.js';
-import IndividualComponent from '@/individual-component.js';
 
 // Define a type for valid trigger combinations
 export type TooltipTrigger = 'hover' | 'focus' | 'click';
@@ -39,7 +38,6 @@ let nextTooltipId = 0;
  * <wc-tooltip preview>Tooltip</wc-tooltip>
  * ```
  */
-@IndividualComponent
 export class Tooltip extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

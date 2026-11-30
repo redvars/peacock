@@ -1,7 +1,6 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './panel.scss';
 
 /**
@@ -29,7 +28,6 @@ import styles from './panel.scss';
  * ```
  * @tags layout
  */
-@IndividualComponent
 export class Panel extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

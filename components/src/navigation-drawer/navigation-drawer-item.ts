@@ -1,7 +1,6 @@
 import { html } from 'lit';
 import { state } from 'lit/decorators.js';
 import { ClassInfo } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { NavigationItemBase } from '@/__internal/navigation-item-base.js';
 import styles from './navigation-drawer-item.scss';
 
@@ -34,7 +33,6 @@ import styles from './navigation-drawer-item.scss';
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class NavigationDrawerItem extends NavigationItemBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

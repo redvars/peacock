@@ -1,5 +1,4 @@
 import { LitElement, html, css } from 'lit';
-import IndividualComponent from '../individual-component.js';
 
 /**
  * @label Card Content
@@ -14,7 +13,6 @@ import IndividualComponent from '../individual-component.js';
  *
  * @cssprop --card-content-padding - Padding on all sides. Defaults to 1rem.
  */
-@IndividualComponent
 export class CardContent extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

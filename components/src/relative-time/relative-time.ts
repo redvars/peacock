@@ -11,7 +11,6 @@ import {
   type RelativeTimeNumeric,
   type RelativeTimeStyle,
 } from '@/__internal/utils/relative-time.js';
-import IndividualComponent from '@/individual-component.js';
 
 import styles from './relative-time.scss';
 
@@ -55,7 +54,6 @@ const STYLES: readonly RelativeTimeStyle[] = ['long', 'short', 'narrow'];
  * ```
  * @tags display
  */
-@IndividualComponent
 export class RelativeTime extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

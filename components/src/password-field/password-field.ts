@@ -5,7 +5,6 @@ import { ALWAYS_SENSITIVE } from '@/__internal/ai/ai-controller.js';
 import { spread } from '@/__internal/directive/spread.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { setupImplicitSubmission } from '@/__internal/implicit-submission.js';
-import IndividualComponent from '@/individual-component.js';
 
 import FieldBase from '@/__internal/field-base.js';
 import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
@@ -46,7 +45,6 @@ import styles from './password-field.scss';
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class PasswordField extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

@@ -1,6 +1,5 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './listbox-option.scss';
 
 /**
@@ -31,7 +30,6 @@ import styles from './listbox-option.scss';
  * ```
  * @tags form
  */
-@IndividualComponent
 export class ListboxOption extends LitElement {
   // ── Static
 

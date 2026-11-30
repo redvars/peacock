@@ -1,7 +1,6 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '../individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { sparkle } from '@/__internal/ai/sparkle.js';
@@ -249,7 +248,6 @@ function isEditable(target: EventTarget | undefined): boolean {
  * ```
  * @tags overlay, dialog, navigation
  */
-@IndividualComponent
 export class CommandPalette extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

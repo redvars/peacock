@@ -12,7 +12,7 @@ import { throttle } from './utils/throttle.js';
  * `wc-navigation-drawer-item`: the current-destination state, link or button rendering, the
  * disabled reason, the badge and the throttled host click. Subclasses render the content.
  *
- * Not a component on its own: it is not registered and carries no `@IndividualComponent` marker.
+ * Not a component on its own: it is not listed in components.manifest.json.
  */
 export abstract class NavigationItemBase extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────

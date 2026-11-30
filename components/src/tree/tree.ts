@@ -1,6 +1,5 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import {
   isTreeItem,
@@ -91,7 +90,6 @@ const INTERACTIVE =
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class Tree extends LitElement {
   // ── Static
 

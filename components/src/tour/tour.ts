@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { autoUpdate } from '@floating-ui/dom';
 
-import IndividualComponent from '@/individual-component.js';
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import {
   type CloseReason,
@@ -106,7 +105,6 @@ interface ResolvedStep {
  * ```
  * @tags feedback, overlay
  */
-@IndividualComponent
 export class Tour extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

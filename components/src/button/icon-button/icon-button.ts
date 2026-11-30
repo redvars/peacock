@@ -10,7 +10,6 @@ import {
   isActivationClick,
 } from '@/__internal/utils/dispatch-event-utils.js';
 import { DISABLED_REASON_ID } from '@/button/button-constants.js';
-import IndividualComponent from '@/individual-component.js';
 import {
   iconButtonLabel,
   mixinBaseButton,
@@ -71,7 +70,6 @@ import type { ButtonShape, ButtonSize } from '@/button/button-types.js';
  * ```
  * @tags display
  */
-@IndividualComponent
 export class IconButton extends mixinButtonLevel(
   mixinBaseButton(
     mixinHyperlink(

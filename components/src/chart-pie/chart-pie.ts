@@ -2,7 +2,6 @@ import { html, svg } from 'lit';
 import { property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { arc, easeCubicOut, interpolate, pie, PieArcDatum, select } from 'd3';
-import IndividualComponent from '@/individual-component.js';
 import { ChartBase, chartColor } from '../__internal/chart/chart-base.js';
 import type {
   ChartSeries,
@@ -102,7 +101,6 @@ const MIN_LABEL_ANGLE = 0.35;
  * @cssprop --color-chart-1 - Color of the first slice; slices cycle through `--color-chart-1` to `--color-chart-8`.
  * @cssprop --chart-dim-opacity - Opacity of slices that are not hovered. Defaults to `0.4`.
  */
-@IndividualComponent
 export class ChartPie extends ChartBase {
   // ── Static
 

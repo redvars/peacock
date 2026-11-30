@@ -11,7 +11,6 @@ import {
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
 import type { Size } from '@/__internal/utils/size.js';
-import IndividualComponent from '@/individual-component.js';
 
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './rating.scss';
@@ -63,7 +62,6 @@ let ratingCount = 0;
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class Rating extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

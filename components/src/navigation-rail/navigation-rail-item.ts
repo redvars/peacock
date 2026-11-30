@@ -1,5 +1,4 @@
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import { IndicatorNavigationItem } from '@/__internal/indicator-navigation-item.js';
 
 /**
@@ -27,7 +26,6 @@ import { IndicatorNavigationItem } from '@/__internal/indicator-navigation-item.
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class NavigationRailItem extends IndicatorNavigationItem {
   // ── Properties ───────────────────────────────────────────────────────────
 

@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, render, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { virtualWindow } from '@/__internal/utils/virtual-window.js';
 import styles from './virtual-list.scss';
@@ -79,7 +78,6 @@ function prefersReducedMotion(): boolean {
  * ```
  * @tags display
  */
-@IndividualComponent
 export class VirtualList extends LitElement {
   // ── Static
 

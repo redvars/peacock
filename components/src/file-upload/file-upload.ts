@@ -8,7 +8,6 @@ import {
   type FormValue,
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
-import IndividualComponent from '@/individual-component.js';
 
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './file-upload.scss';
@@ -148,7 +147,6 @@ let fileUploadCount = 0;
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class FileUpload extends InputBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

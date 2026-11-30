@@ -5,7 +5,6 @@ import { AiController } from '@/__internal/ai/ai-controller.js';
 import { sparkle } from '@/__internal/ai/sparkle.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/individual-component.js';
 import styles from './ai-badge.scss';
 
 /** What the marked output is. */
@@ -60,7 +59,6 @@ export type AiBadgeKind = 'suggested' | 'draft' | 'generated';
  * <wc-ai-badge kind="generated">Summary by the assistant</wc-ai-badge>
  * ```
  */
-@IndividualComponent
 export class AiBadge extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

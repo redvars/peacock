@@ -36,7 +36,6 @@ import type {
   CalendarEventChangeDetail,
   EventType,
 } from './types.js';
-import IndividualComponent from '@/individual-component.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
 import type { WeekDay } from '@/__internal/utils/date.js';
 import styles from './calendar-column-view.scss';
@@ -99,7 +98,6 @@ const COMPACT_PREVIEW_MS = 45 * MINUTE_MS;
  * @fires event-change - Internal, does not bubble; an event was dropped at a new time. `wc-calendar` re-fires it.
  * @fires event-add - Internal, does not bubble; a range of empty time was drawn or clicked. `wc-calendar` re-fires it.
  */
-@IndividualComponent
 export class CalendarColumnView extends LitElement {
   // ── Static
 

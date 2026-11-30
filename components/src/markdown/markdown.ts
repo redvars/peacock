@@ -8,7 +8,6 @@ import {
 import { property } from 'lit/decorators.js';
 import type { Token, Tokens } from 'marked';
 
-import IndividualComponent from '@/individual-component.js';
 import type { AiCitation } from '@/__internal/ai/types.js';
 import type { MentionToken } from '@/__internal/rich-text/markdown-lexer.js';
 import { safeUrl } from '@/__internal/rich-text/url.js';
@@ -71,7 +70,6 @@ type Content = TemplateResult | string | typeof nothing;
  * ```
  * @tags display
  */
-@IndividualComponent
 export class Markdown extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

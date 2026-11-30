@@ -5,7 +5,6 @@ import { AiController } from '@/__internal/ai/ai-controller.js';
 import type { AiCitation } from '@/__internal/ai/types.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import IndividualComponent from '@/individual-component.js';
 import { parsePartialJson } from './partial-json.js';
 import type { GenerativeValue, GenerativeViewActionDetail } from './types.js';
 import {
@@ -81,7 +80,6 @@ function keyOf(node: CleanNode): string {
  * <wc-generative-view value='{"type": "stat", "props": {"label": "Open incidents", "value": 42}}'></wc-generative-view>
  * ```
  */
-@IndividualComponent
 export class GenerativeView extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

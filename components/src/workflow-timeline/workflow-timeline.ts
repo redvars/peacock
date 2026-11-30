@@ -1,7 +1,6 @@
 import { html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { DiagramCanvasLink } from '@/__internal/diagram/canvas-link.js';
 import {
@@ -73,7 +72,6 @@ function isWorkflow(el: unknown): el is WorkflowSource {
  * ```
  * @tags data
  */
-@IndividualComponent
 export class WorkflowTimeline extends LitElement {
   // ── Static
 

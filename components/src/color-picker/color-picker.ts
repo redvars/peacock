@@ -2,7 +2,6 @@ import { LitElement, html, nothing } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import styles from './color-picker.scss';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 // ── Color utilities ───────────────────────────────────────────────────────────
@@ -115,7 +114,6 @@ function fraction(offset: number, size: number): number {
  * <wc-color-picker value="#ff573380" alpha></wc-color-picker>
  * ```
  */
-@IndividualComponent
 export class ColorPicker extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

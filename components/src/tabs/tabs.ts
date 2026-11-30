@@ -2,7 +2,6 @@ import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import styles from './tabs.scss';
 import { Tab } from './tab.js';
-import IndividualComponent from '@/individual-component.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import { isLink } from '@/__internal/utils/is-link.js';
 
@@ -40,7 +39,6 @@ export interface TabsChangeDetail {
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class Tabs extends LitElement {
   // ── Static
 

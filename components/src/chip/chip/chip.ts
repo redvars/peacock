@@ -12,7 +12,6 @@ import styles from './chip.scss';
 import sizeStyles from './chip-sizes.scss';
 import { spread } from '@/__internal/directive/spread.js';
 import { DISABLED_REASON_ID } from '@/button/button-constants.js';
-import IndividualComponent from '@/individual-component.js';
 import { mixinBaseButton } from '@/button/base-button/base-button.js';
 import { mixinHyperlink } from '@/__internal/mixins/hyperlink.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
@@ -50,7 +49,6 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
  * <wc-chip>Chip content</wc-chip>
  * ```
  */
-@IndividualComponent
 export class Chip extends mixinBaseButton(
   mixinHyperlink(mixinDelegatesAria(mixinElementInternals(LitElement))),
 ) {

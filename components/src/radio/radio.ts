@@ -10,7 +10,6 @@ import ToggleBase from '@/__internal/toggle-base.js';
 import type { ControlValidity } from '@/__internal/input-base.js';
 
 import styles from './radio.scss';
-import IndividualComponent from '@/individual-component.js';
 
 type RadioDirection = 1 | -1;
 
@@ -40,7 +39,6 @@ type RadioDirection = 1 | -1;
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class Radio extends ToggleBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

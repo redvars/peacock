@@ -1,7 +1,6 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { RichTextMention } from '@/__internal/rich-text/mention.js';
 import { writeClipboardText } from '@/__internal/utils/clipboard.js';
@@ -93,7 +92,6 @@ type Composer = HTMLElement & {
  * ```
  * @tags collaboration
  */
-@IndividualComponent
 export class DiscussionComment extends LitElement {
   // ── Static ────────────────────────────────────────────────────────────────
 

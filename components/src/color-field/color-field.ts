@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { spread } from '@/__internal/directive/spread.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import FieldBase from '@/__internal/field-base.js';
 import type { ControlValidity } from '@/__internal/input-base.js';
@@ -54,7 +53,6 @@ function normalizeHex(input: string, alpha = false): string | null {
  * ```
  * @tags input, form
  */
-@IndividualComponent
 export class ColorField extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

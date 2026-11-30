@@ -1,6 +1,5 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import IndividualComponent from '@/individual-component.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
 import { ClockController } from './clock-controller.js';
 
@@ -25,7 +24,6 @@ import styles from './clock.scss';
  * <wc-clock></wc-clock>
  * ```
  */
-@IndividualComponent
 export class Clock extends LitElement {
   static styles = [styles];
 

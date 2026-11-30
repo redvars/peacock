@@ -1,6 +1,5 @@
 import { LitElement, html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
-import IndividualComponent from '../individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { MenuTriggerController } from '@/__internal/menu-trigger-controller.js';
 import type { OverlayPlacement } from '@/__internal/utils/placement.js';
@@ -73,7 +72,6 @@ const THEMES = [
  * ```
  * @tags navigation
  */
-@IndividualComponent
 export class UserMenu extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 

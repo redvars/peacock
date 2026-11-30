@@ -6,7 +6,6 @@ import { spread } from '@/__internal/directive/spread.js';
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import { OverlayController } from '@/__internal/controllers/overlay-controller.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
-import IndividualComponent from '@/individual-component.js';
 import FieldBase from '@/__internal/field-base.js';
 import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
 import { caretCoordinates } from './caret-coordinates.js';
@@ -92,7 +91,6 @@ let listCount = 0;
  * </script>
  * ```
  */
-@IndividualComponent
 export class MentionInput extends FieldBase {
   // ── Static ───────────────────────────────────────────────────────────────
 

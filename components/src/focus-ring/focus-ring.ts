@@ -1,7 +1,6 @@
 import { isServer, LitElement, PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import styles from './focus-ring.scss';
-import IndividualComponent from '@/individual-component.js';
 import {
   Attachable,
   AttachableController,
@@ -40,7 +39,6 @@ interface FocusRingEvent extends Event {
  *
  * @fires {Event} visibility-changed - Dispatched whenever `visible` changes.
  */
-@IndividualComponent
 export class FocusRing extends LitElement implements Attachable {
   static styles = [styles];
 

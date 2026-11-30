@@ -2,7 +2,6 @@ import { html, nothing, svg, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
-import IndividualComponent from '@/individual-component.js';
 import { deprecate } from '@/__internal/utils/deprecate.js';
 import { DiagramCanvasBase } from '@/__internal/diagram/canvas-base.js';
 import { MeasureController } from '@/__internal/diagram/measure-controller.js';
@@ -291,7 +290,6 @@ let clipboard: Snapshot | undefined;
  * @cssprop --diagram-node-background - Background of the built-in card.
  * @tags data
  */
-@IndividualComponent
 export class Diagram extends DiagramCanvasBase {
   // ── Static
 

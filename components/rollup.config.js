@@ -2,9 +2,7 @@ import typescript from '@rollup/plugin-typescript';
 import { nodeResolve } from '@rollup/plugin-node-resolve';
 import css from 'rollup-plugin-import-css';
 import copy from 'rollup-plugin-copy';
-import { rmSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { glob } from 'glob';
+import { readFileSync, rmSync } from 'node:fs';
 import postcssLit from 'rollup-plugin-postcss-lit';
 import postcss from 'rollup-plugin-postcss';
 import commonjs from '@rollup/plugin-commonjs';
@@ -43,7 +41,7 @@ function monacoWorkerUrls() {
 export default async function () {
   rmSync('dist', { recursive: true, force: true });
 
-  const files = await findLitComponents();
+  const files = componentEntries();
   return [
     {
       // shipped-icons is an entry of its own so loader-full.js runs it before loader.js; inlined, it
@@ -123,49 +121,15 @@ export default async function () {
   ];
 }
 
-async function findLitComponents(searchDir = 'src') {
-  console.log(`🚀 Scanning for Lit components in "${searchDir}"...\n`);
-  /**
-   * We look for:
-   * 1. Lit imports
-   * 2. Class extensions
-   * 3. Custom element decorators
-   */
-  const LIT_SIGNATURES = [/@IndividualComponent/];
-
-  try {
-    // glob() returns a Promise that resolves to an array of file paths
-    // We ignore node_modules and typical build folders
-    const files = await glob(`${searchDir}/**/*.{js,ts,mjs}`, {
-      ignore: ['**/node_modules/**', '**/dist/**', '**/build/**'],
-    });
-
-    const results = [];
-
-    for (const file of files) {
-      const content = await readFile(file, 'utf8');
-
-      const codeWithoutComments = content?.replace(
-        /\/\*[\s\S]*?\*\/|\/\/.*/g,
-        '',
-      );
-
-      // Check if any Lit-specific pattern exists in the file
-      const isLit = LIT_SIGNATURES.some(pattern =>
-        pattern.test(codeWithoutComments),
-      );
-
-      if (isLit) {
-        results.push(file);
-        console.log(`✅ Found: ${file}`);
-      }
-    }
-
-    console.log(
-      `\n✨ Individual Components Search complete. Total components: ${results.length}`,
-    );
-    return results;
-  } catch (error) {
-    console.error('❌ Error during scan:', error);
-  }
+/**
+ * One entry file per component, taken from src/components.manifest.json (the list that
+ * gen-components.mjs also uses for loader.ts and index.ts).
+ */
+function componentEntries() {
+  const { components } = JSON.parse(
+    readFileSync(new URL('./src/components.manifest.json', import.meta.url), 'utf8'),
+  );
+  const files = components.map(c => `src/${c.source}.ts`);
+  console.log(`🚀 ${files.length} components from components.manifest.json`);
+  return files;
 }

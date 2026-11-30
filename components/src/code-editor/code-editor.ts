@@ -1,7 +1,6 @@
 import { type CSSResult, html, nothing, PropertyValues } from 'lit';
 import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import IndividualComponent from '@/individual-component.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
@@ -179,7 +178,6 @@ function loadMonaco(): Promise<Monaco> {
  * ```
  * @tags input, editor
  */
-@IndividualComponent
 export class CodeEditor extends InputBase {
   // ── Static
 

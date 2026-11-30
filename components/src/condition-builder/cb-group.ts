@@ -1,5 +1,4 @@
 import { html, nothing } from 'lit';
-import IndividualComponent from '@/individual-component.js';
 import { ConditionGroupBase } from './condition-group-base.js';
 import baseStyles from './condition-group-base.scss';
 import styles from './cb-group.scss';
@@ -34,7 +33,6 @@ import styles from './cb-group.scss';
  * </wc-cb-group>
  * ```
  */
-@IndividualComponent
 export class CbGroup extends ConditionGroupBase {
   // ── Static ────────────────────────────────────────────────────────────────
 
