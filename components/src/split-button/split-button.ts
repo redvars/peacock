@@ -192,7 +192,7 @@ export class SplitButton extends LitElement {
           <slot></slot>
         </wc-button>
 
-        <peacock-agent-split
+        <agent-split
           .open=${this._trigger.open}
           .disabled=${this.disabled}
           @openchange=${this._handleAgentOpen}
@@ -212,7 +212,7 @@ export class SplitButton extends LitElement {
               name="keyboard_arrow_down"
               aria-hidden="true"
             ></wc-icon> </wc-icon-button
-        ></peacock-agent-split>
+        ></agent-split>
       </div>
 
       <wc-menu

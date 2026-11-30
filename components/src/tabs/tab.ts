@@ -343,7 +343,7 @@ export class Tab extends LitElement {
     };
 
     if (!isLink(this)) {
-      return html`<peacock-agent-tab
+      return html`<agent-tab
         .selected=${this.selected}
         .disabled=${this.disabled}
         @selectedchange=${this._handleAgentSelect}
@@ -362,7 +362,7 @@ export class Tab extends LitElement {
           })}
         >
           ${this.renderTabContent(variant)}
-        </button></peacock-agent-tab
+        </button></agent-tab
       >`;
     }
 

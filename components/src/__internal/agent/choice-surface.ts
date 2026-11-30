@@ -69,7 +69,7 @@ const choice = definePrimitive({
 });
 
 /** The tag Peacock components render around a combobox-like control. */
-export const AGENT_CHOICE_TAG = 'peacock-agent-choice';
+export const AGENT_CHOICE_TAG = 'agent-choice';
 
 if (
   typeof customElements !== 'undefined' &&

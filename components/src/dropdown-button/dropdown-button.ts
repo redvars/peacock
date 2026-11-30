@@ -145,7 +145,7 @@ export class DropdownButton extends mixinDelegatesAria(LitElement) {
     };
 
     return html`
-      <peacock-agent-dropdown
+      <agent-dropdown
         .open=${this._trigger.open}
         .disabled=${this.disabled}
         @openchange=${this._handleAgentOpen}
@@ -171,7 +171,7 @@ export class DropdownButton extends mixinDelegatesAria(LitElement) {
             class="dropdown-icon"
             aria-hidden="true"
           ></wc-icon> </wc-button
-      ></peacock-agent-dropdown>
+      ></agent-dropdown>
 
       <wc-menu
         id=${this._trigger.menuId}

@@ -239,13 +239,13 @@ export default abstract class FieldBase extends InputBase {
   /** Wraps the control in the field's agent surface (ADR-030004), unless the field has its own. */
   private agentWrap(control: unknown, options: FieldRenderOptions) {
     if (options.agent === false) return control;
-    return html`<peacock-agent-field
+    return html`<agent-field
       .value=${this.agentValue()}
       .disabled=${this.disabled || !this.agentAvailable}
       .readOnly=${this.readonly}
       .required=${this.required}
       @valuechange=${this._handleAgentValue}
-      >${control}</peacock-agent-field
+      >${control}</agent-field
     >`;
   }
 
