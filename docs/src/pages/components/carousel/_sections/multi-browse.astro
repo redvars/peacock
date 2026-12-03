@@ -1,0 +1,30 @@
+---
+export const title = 'Multi-browse layout';
+export const order = 160;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+
+const shots = [
+  { src: '/assets/img/flow-designer.webp', alt: 'The flow designer' },
+  { src: '/assets/img/code-editor.webp', alt: 'The script editor' },
+  { src: '/assets/img/calendar.webp', alt: 'The team calendar' },
+  { src: '/assets/img/html-editor.webp', alt: 'The page editor' },
+];
+---
+
+<p>
+  <code>layout="multi-browse"</code> is the Material 3 Expressive multi-browse carousel: a large slide,
+  then a medium and a small one (only large and small below 480px). As the slides scroll, each one
+  grows and shrinks through those sizes, so people can browse many items at a glance. It pages one
+  slide at a time and ignores <code>per-view</code>. Browsers without scroll-driven animations show
+  every slide at the large size.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; max-width: 720px;'>
+    <wc-carousel label='Product screenshots' layout='multi-browse'>
+      {shots.map(shot => (
+        <img src={shot.src} alt={shot.alt} style='display: block; width: 100%; height: 240px; object-fit: cover;' />
+      ))}
+    </wc-carousel>
+  </div>
+</DemoComponentCard>

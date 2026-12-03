@@ -294,10 +294,52 @@ describe('Carousel hero layout', () => {
     `);
     await waitUntil(() => el.hasAttribute('layout'));
     const [one, two] = Array.from(el.children) as HTMLElement[];
-    const width = one.getBoundingClientRect().width;
+    const { width } = one.getBoundingClientRect();
     expect(width).to.be.lessThan(600 * 0.8);
     expect(width).to.be.greaterThan(600 * 0.6);
     expect(two.hasAttribute('inert')).to.be.true;
     expect(getComputedStyle(one).clipPath).to.contain('round');
+  });
+});
+
+describe('Carousel multi-browse layout', () => {
+  it('draws a large, a medium and a small slide and pages one at a time', async () => {
+    const el = await fixture<Carousel>(html`
+      <wc-carousel
+        layout="multi-browse"
+        per-view="3"
+        style="width: 700px; --carousel-slide-shape: 28px"
+      >
+        <div style="height: 100px">One</div>
+        <div style="height: 100px">Two</div>
+        <div style="height: 100px">Three</div>
+        <div style="height: 100px">Four</div>
+      </wc-carousel>
+    `);
+    await waitUntil(() =>
+      el
+        .shadowRoot!.querySelector('style')
+        ?.textContent?.includes('carousel-multi-browse'),
+    );
+    await new Promise(resolve => {
+      setTimeout(resolve, 100);
+    });
+    const [one, two, three] = Array.from(el.children) as HTMLElement[];
+    // Clip-path insets on the end side give each slide's drawn width.
+    const drawn = (slide: HTMLElement) => {
+      const box = slide.getBoundingClientRect().width;
+      const inset = getComputedStyle(slide).clipPath.match(
+        /inset\(0px ([\d.]+)px/,
+      );
+      return box - Number(inset?.[1] ?? 0);
+    };
+    expect(drawn(one)).to.be.greaterThan(drawn(two));
+    expect(drawn(two)).to.be.greaterThan(drawn(three));
+    expect(drawn(three)).to.be.closeTo(56, 2);
+    expect(two.hasAttribute('inert')).to.be.true;
+
+    el.goTo(1);
+    await waitUntil(() => !two.hasAttribute('inert'));
+    expect(one.hasAttribute('inert')).to.be.true;
   });
 });

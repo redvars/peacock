@@ -77,12 +77,12 @@ export function normalizeThemeConfig(config = {}) {
  * families and corner shapes. Everything else comes from the static tokens.
  *
  * @param {Partial<ThemeConfig>} config
- * @returns {{ config: ThemeConfig, documents: [string, object][], palettes: Record<string, [number, string][]> }}
+ * @returns {{ config: ThemeConfig, documents: [string, object][], palettes: Record<string, [number, string][]>, highContrast: [string, string, number, number][] }}
  */
 export function createThemeTokens(config) {
   const theme = normalizeThemeConfig(config);
   const palettes = createPalettes(theme);
-  const { roles, usedTones } = createRoleTokens(palettes, theme);
+  const { roles, usedTones, highContrast } = createRoleTokens(palettes, theme);
 
   const color = { $type: 'color' };
   const swatches = {};
@@ -103,6 +103,7 @@ export function createThemeTokens(config) {
   return {
     config: theme,
     palettes: swatches,
+    highContrast,
     documents: [
       ['generated/color.theme.json', { color }],
       ['generated/font-family.json', createFontTokens(theme)],
@@ -159,6 +160,8 @@ export function scopeThemeCss(css, scope) {
     .replace(/^:root \{/m, `${scope} {`)
     .replace(`  ${systemDarkSelector()} {`, `  ${systemDarkSelector(scope)} {`)
     .replace(/^\[data-theme='dark'\] \{/m, `${scope}[data-theme='dark'] {`)
+    .replace(/:root(?=\S*data-contrast)/g, scope)
+    .replace(/^( *)\[data-contrast='high'\]/gm, `$1${scope}[data-contrast='high']`)
     .replace(REDUCED_MOTION_ROOT, `${REDUCED_MOTION_QUERY} {\n  ${scope} {`);
 }
 
@@ -180,8 +183,8 @@ export async function buildThemeCss(config, options = {}) {
  * @returns {Promise<{ config: ThemeConfig, css: string, fontsUrl: string | null, palettes: Record<string, [number, string][]> }>}
  */
 export async function createTheme(config, options = {}) {
-  const { config: theme, documents, palettes } = createThemeTokens(config);
-  const css = banner(theme) + (await buildCss(documents, options));
+  const { config: theme, documents, palettes, highContrast } = createThemeTokens(config);
+  const css = banner(theme) + (await buildCss(documents, { ...options, highContrast }));
   return { config: theme, css, fontsUrl: googleFontsUrl(theme), palettes };
 }
 

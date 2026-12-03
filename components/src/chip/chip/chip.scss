@@ -222,6 +222,11 @@
   --_chip-shape: var(--chip-container-selected-shape);
   --_chip-container-color: var(--color-secondary-container);
   --_chip-text-color: var(--color-on-secondary-container);
+
+  // M3: a selected chip's icon takes the label color, which also keeps it readable at high contrast.
+  .icon-slot-container {
+    --icon-color: var(--_chip-text-color);
+  }
 }
 
 :host([disabled]) {
