@@ -7,7 +7,7 @@
  */
 
 /** Points per shape. Enough to look smooth at large sizes, cheap enough to blend every frame. */
-export const SHAPE_POINTS = 120;
+export const SHAPE_POINTS = 180;
 
 type PolarShape = (theta: number) => number;
 
@@ -47,8 +47,27 @@ function sample(shape: PolarShape): Float32Array {
 /** Every shape as normalised radii, in the order they morph. */
 export const SHAPE_RADII: readonly Float32Array[] = SHAPES.map(sample);
 
+/** Mean radius of a shape: its "circle". What sits on top of it is the shape's outline detail. */
+function meanRadius(radii: Float32Array): number {
+  let sum = 0;
+  for (let i = 0; i < radii.length; i += 1) sum += radii[i];
+  return sum / radii.length;
+}
+
+const smoothstep = (edge0: number, edge1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
 /**
- * An SVG path for radii blended between two shapes.
+ * An SVG path for a shape on its way from `from` to `to`.
+ *
+ * Blending radii point by point mixes two outlines with different numbers of lobes, and halfway
+ * through they beat against each other into a lumpy, wobbling shape. Instead each shape is split
+ * into its mean radius and the detail around it: the mean blends straight across, the old
+ * detail fades out over the first 60% and the new detail fades in over the last 60%. The two
+ * outlines overlap only briefly and at low strength, so the shape smooths over and then grows
+ * its new lobes.
  *
  * @param from Radii of the shape being left.
  * @param to Radii of the shape being reached.
@@ -63,9 +82,16 @@ export function blendPath(
   size: number,
   center: number,
 ): string {
+  const fromMean = meanRadius(from);
+  const toMean = meanRadius(to);
+  const mean = fromMean + (toMean - fromMean) * progress;
+  const fromWeight = 1 - smoothstep(0, 0.6, progress);
+  const toWeight = smoothstep(0.4, 1, progress);
   let d = '';
   for (let i = 0; i < SHAPE_POINTS; i += 1) {
-    const r = (from[i] + (to[i] - from[i]) * progress) * size;
+    const r =
+      (mean + (from[i] - fromMean) * fromWeight + (to[i] - toMean) * toWeight) *
+      size;
     const theta = (i / SHAPE_POINTS) * Math.PI * 2;
     const x = (center + r * Math.cos(theta)).toFixed(2);
     const y = (center + r * Math.sin(theta)).toFixed(2);

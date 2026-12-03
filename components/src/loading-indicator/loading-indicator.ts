@@ -7,9 +7,11 @@ import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import type { ARIAMixinStrict } from '@/__internal/aria/aria.js';
 import { blendPath, SHAPE_RADII, springProgress } from './shapes.js';
 
-// One shape change every STEP_MS; the morph itself settles in about MORPH_S.
+// One shape change every STEP_MS. The morph runs on a softer spring that settles just as the
+// step ends, so the shape is always moving instead of snapping and then waiting.
 const STEP_MS = 650;
-const MORPH_S = 0.5;
+const MORPH_STIFFNESS = 200;
+const MORPH_DAMPING = 0.8;
 // Slow steady turn, plus a quarter turn carried by each morph's spring.
 const BASE_DEG_PER_S = 60;
 const STEP_TURN_DEG = 90;
@@ -98,7 +100,7 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
 
     const to = SHAPE_RADII[(step + 1) % count];
     const sinceStep = (elapsed - step * STEP_MS) / 1000;
-    const progress = sinceStep >= MORPH_S ? 1 : springProgress(sinceStep);
+    const progress = springProgress(sinceStep, MORPH_STIFFNESS, MORPH_DAMPING);
 
     shape.setAttribute(
       'd',
