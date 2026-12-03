@@ -144,7 +144,11 @@ describe('HoverCard', () => {
     el.hide();
     await el.updateComplete;
     expect(reason).to.equal('api');
-    expect(card(el).matches(':popover-open')).to.be.false;
+    // The card leaves the top layer once its exit animation has played.
+    await waitUntil(
+      () => !card(el).matches(':popover-open'),
+      'the card stayed open',
+    );
   });
 
   it('leaves an aria-details the page set', async () => {

@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
 // Import modules directly: src/index.js pulls in html-editor's CommonJS js-beautify, which the
 // test server cannot load.
 import { BottomSheet } from '../src/bottom-sheet/index.js';
@@ -150,8 +150,11 @@ describe('BottomSheet', () => {
     expect(document.activeElement?.id).to.equal('ok');
 
     el.hide();
-    await el.updateComplete;
-    expect(document.activeElement).to.equal(opener);
+    // Focus comes back once the sheet has slid away and the page is no longer inert.
+    await waitUntil(
+      () => document.activeElement === opener,
+      'focus did not return to the opener',
+    );
   });
 
   it('names the dialog by label, else the default string', async () => {
