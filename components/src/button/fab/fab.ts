@@ -39,6 +39,7 @@ import { ARIAMixinStrict } from '@/__internal/aria/aria.js';
  * @cssprop --fab-container-color: Background color of the FAB container.
  * @cssprop --fab-label-text-color: Text and icon color of the FAB label.
  * @cssprop --fab-container-shape: Corner radius of the FAB. Defaults to var(--shape-corner-large).
+ * @cssprop --fab-container-pressed-shape: Corner radius while the FAB is pressed. The corners morph to it on a spring.
  * @cssprop --fab-container-elevation-level: Elevation level of the FAB. Defaults to 3.
  *
  * @fires {MouseEvent} click - Dispatched when the FAB is clicked. Not dispatched while `loading`, `soft-disabled` or `skeleton`.

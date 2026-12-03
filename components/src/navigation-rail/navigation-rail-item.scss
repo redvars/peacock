@@ -77,8 +77,24 @@
     border-radius: var(--_indicator-shape);
     overflow: hidden;
     flex-shrink: 0;
-    transition: background-color var(--duration-short4, 200ms)
-      var(--easing-standard, ease);
+
+    // The pill grows out from the centre on the default spatial spring when
+    // the item becomes current.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      background-color: var(--_indicator-color);
+      opacity: 0;
+      transform: scaleX(0.32);
+      transition:
+        transform var(--motion-spring-default-spatial-duration)
+          var(--motion-spring-default-spatial-easing),
+        opacity var(--motion-spring-fast-effects-duration)
+          var(--motion-spring-fast-effects-easing);
+    }
 
     .ripple {
       inset: 0;
@@ -166,7 +182,10 @@
     --_state-color: var(--_active-icon-color);
 
     .indicator {
-      background-color: var(--_indicator-color);
+      &::before {
+        opacity: 1;
+        transform: scaleX(1);
+      }
 
       .icon-container {
         ::slotted(*) {
@@ -221,6 +240,7 @@
 @media (prefers-reduced-motion: reduce) {
   .item {
     .indicator,
+    .indicator::before,
     .label {
       transition: none;
     }

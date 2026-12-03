@@ -31,8 +31,10 @@
   background: transparent;
   overflow: hidden;
   transition:
-    background-color 200ms ease,
-    color 200ms ease;
+    background-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
   .content {
     position: relative;
@@ -63,7 +65,8 @@
     background: var(--_segmented-button-state-layer-color);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 200ms ease;
+    transition: opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
   }
 
   /* right-side divider between segments */

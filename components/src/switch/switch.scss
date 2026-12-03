@@ -39,7 +39,11 @@
     border-radius: var(--shape-corner-full);
     cursor: pointer;
     display: flex;
-    transition: background-color var(--duration-short2) var(--easing-standard);
+    transition:
+      background-color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing),
+      border-color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     align-items: center;
 
     width: var(--_container-width);
@@ -51,7 +55,17 @@
       align-items: center;
       justify-content: center;
       border-radius: var(--shape-corner-full);
-      transition: all var(--duration-short2) var(--easing-standard);
+      // The handle slides and grows on the fast spatial spring, so it
+      // overshoots a little when toggled or pressed.
+      transition:
+        margin-inline-start var(--motion-spring-fast-spatial-duration)
+          var(--motion-spring-fast-spatial-easing),
+        width var(--motion-spring-fast-spatial-duration)
+          var(--motion-spring-fast-spatial-easing),
+        height var(--motion-spring-fast-spatial-duration)
+          var(--motion-spring-fast-spatial-easing),
+        background-color var(--motion-spring-fast-effects-duration)
+          var(--motion-spring-fast-effects-easing);
       height: var(--switch-handle-radius);
       width: var(--switch-handle-radius);
       background: var(--switch-handle-color);
@@ -112,6 +126,11 @@
   &.state-checked {
     --switch-handle-radius: 22px;
     --switch-handle-color: var(--color-surface-container-lowest);
+  }
+
+  // Pressing grows the handle, in both states.
+  &.active:not(.disabled, .readonly) {
+    --switch-handle-radius: 26px;
   }
 }
 

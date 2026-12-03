@@ -12,21 +12,23 @@
   display: inline-flex;
   min-height: var(--button-height);
 
-  --_button-container-shape-start-start: var(
-    --button-container-shape-start-start,
-    var(--button-container-shape)
+  // Corners are capped at half the height, so "full" resolves to a real radius
+  // and morphs smoothly to and from the square shapes instead of jumping.
+  --_button-container-shape-start-start: min(
+    var(--button-container-shape-start-start, var(--button-container-shape)),
+    var(--button-height, 19998px) / 2
   );
-  --_button-container-shape-start-end: var(
-    --button-container-shape-start-end,
-    var(--button-container-shape)
+  --_button-container-shape-start-end: min(
+    var(--button-container-shape-start-end, var(--button-container-shape)),
+    var(--button-height, 19998px) / 2
   );
-  --_button-container-shape-end-start: var(
-    --button-container-shape-end-start,
-    var(--button-container-shape)
+  --_button-container-shape-end-start: min(
+    var(--button-container-shape-end-start, var(--button-container-shape)),
+    var(--button-height, 19998px) / 2
   );
-  --_button-container-shape-end-end: var(
-    --button-container-shape-end-end,
-    var(--button-container-shape)
+  --_button-container-shape-end-end: min(
+    var(--button-container-shape-end-end, var(--button-container-shape)),
+    var(--button-height, 19998px) / 2
   );
   --_button-container-shape-variant: var(
     --button-container-shape-variant

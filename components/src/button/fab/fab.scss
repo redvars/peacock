@@ -2,17 +2,26 @@
 
 @include mixin.base-styles;
 
+// The corners morph on the fast spatial spring when the FAB is pressed.
+@mixin spring-shape {
+  transition: border-radius var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
+}
+
 :host {
   position: relative;
   display: inline-flex;
 
   --fab-container-shape: var(--shape-corner-large);
+  --fab-container-pressed-shape: var(--shape-corner-medium);
   --fab-container-elevation-level: 3;
 
-  --_button-container-shape-start-start: var(--fab-container-shape);
-  --_button-container-shape-start-end: var(--fab-container-shape);
-  --_button-container-shape-end-start: var(--fab-container-shape);
-  --_button-container-shape-end-end: var(--fab-container-shape);
+  --_fab-shape: var(--fab-container-shape);
+
+  --_button-container-shape-start-start: var(--_fab-shape);
+  --_button-container-shape-start-end: var(--_fab-shape);
+  --_button-container-shape-end-start: var(--_fab-shape);
+  --_button-container-shape-end-end: var(--_fab-shape);
   --_button-container-shape-variant: var(--fab-container-shape-variant);
 }
 
@@ -45,7 +54,8 @@
   justify-content: center;
   width: var(--fab-container-size);
   height: var(--fab-container-size);
-  border-radius: var(--fab-container-shape);
+  border-radius: var(--_fab-shape);
+  @include spring-shape;
   font-family: var(--font-family-sans) !important;
   z-index: 0;
 
@@ -80,7 +90,8 @@
   width: auto;
   min-width: var(--fab-extended-min-width);
   padding: 0 1rem;
-  border-radius: var(--fab-container-shape);
+  border-radius: var(--_fab-shape);
+  @include spring-shape;
 }
 
 /*
@@ -88,14 +99,15 @@
  */
 .focus-ring {
   z-index: 2;
-  --focus-ring-container-shape-start-start: var(--fab-container-shape);
-  --focus-ring-container-shape-start-end: var(--fab-container-shape);
-  --focus-ring-container-shape-end-start: var(--fab-container-shape);
-  --focus-ring-container-shape-end-end: var(--fab-container-shape);
+  --focus-ring-container-shape-start-start: var(--_fab-shape);
+  --focus-ring-container-shape-start-end: var(--_fab-shape);
+  --focus-ring-container-shape-end-start: var(--_fab-shape);
+  --focus-ring-container-shape-end-end: var(--_fab-shape);
 }
 
 .ripple {
-  border-radius: var(--fab-container-shape);
+  border-radius: var(--_fab-shape);
+  @include spring-shape;
   --ripple-state-opacity: var(--_button-container-state-opacity, 0);
   --ripple-pressed-color: var(--_button-label-text-color);
 }
@@ -106,7 +118,8 @@
   inset: 0;
   background-color: var(--_button-container-color);
   opacity: var(--_button-container-opacity, 1);
-  border-radius: var(--fab-container-shape);
+  border-radius: var(--_fab-shape);
+  @include spring-shape;
   pointer-events: none;
 }
 
@@ -116,10 +129,10 @@
     var(--fab-container-elevation-level)
   );
   transition-duration: 280ms;
-  --elevation-container-shape-start-start: var(--fab-container-shape);
-  --elevation-container-shape-start-end: var(--fab-container-shape);
-  --elevation-container-shape-end-start: var(--fab-container-shape);
-  --elevation-container-shape-end-end: var(--fab-container-shape);
+  --elevation-container-shape-start-start: var(--_fab-shape);
+  --elevation-container-shape-start-end: var(--_fab-shape);
+  --elevation-container-shape-end-start: var(--_fab-shape);
+  --elevation-container-shape-end-end: var(--_fab-shape);
 }
 
 /* State management */
@@ -129,6 +142,7 @@
 }
 
 :host(:active):not([disabled]) {
+  --_fab-shape: var(--fab-container-pressed-shape);
   --_button-container-elevation-level: 3;
   --_button-container-state-opacity: 0.12;
 }

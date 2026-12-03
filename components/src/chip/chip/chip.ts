@@ -44,6 +44,10 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
  *
  * @fires {CustomEvent} dismiss - Dispatched when the dismiss button of a `dismissible` chip is clicked.
  *
+ * @cssprop --chip-container-shape - Corner radius at rest. Defaults to var(--shape-corner-small).
+ * @cssprop --chip-container-selected-shape - Corner radius while selected. Defaults to var(--shape-corner-medium).
+ * @cssprop --chip-container-pressed-shape - Corner radius while pressed. Defaults to var(--shape-corner-extra-small).
+ *
  * @example
  * ```html
  * <wc-chip>Chip content</wc-chip>

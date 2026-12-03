@@ -42,7 +42,8 @@
     opacity: var(--_label-text-opacity, 1);
     transition:
       color var(--duration-short4) var(--easing-standard),
-      opacity var(--duration-short4) var(--easing-standard);
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     --icon-size: var(--tab-icon-size, var(--_tab-icon-size));
     --icon-color: var(--_label-text-color);
 
@@ -69,8 +70,10 @@
     inset: auto 0px 0px;
     opacity: 0;
     transition:
-      transform var(--duration-medium2) var(--easing-standard),
-      opacity var(--duration-short4) var(--easing-standard);
+      transform var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing),
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     will-change: transform, opacity;
   }
 
@@ -83,8 +86,10 @@
     transform: scaleX(0.6);
     transform-origin: center center;
     transition:
-      transform var(--duration-medium2) var(--easing-standard),
-      opacity var(--duration-short4) var(--easing-standard),
+      transform var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing),
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing),
       background-color var(--duration-short4) var(--easing-standard);
     will-change: transform, opacity;
   }

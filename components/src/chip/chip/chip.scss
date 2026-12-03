@@ -2,6 +2,16 @@
 
 @include mixin.base-styles;
 
+// Corners morph on the fast spatial spring when the chip is pressed or
+// selected; fills fade on the effects spring.
+@mixin spring-shape {
+  transition:
+    border-radius var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    background-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
+}
+
 :host {
   position: relative;
   display: inline-flex;
@@ -9,6 +19,10 @@
   --chip-label-text-color: var(--color-on-surface);
   --chip-outline-color: var(--color-outline-variant);
   --chip-container-shape: var(--shape-corner-small);
+  --chip-container-selected-shape: var(--shape-corner-medium);
+  --chip-container-pressed-shape: var(--shape-corner-extra-small);
+
+  --_chip-shape: var(--chip-container-shape);
 
   --chip-container-padding: 1rem;
   /* 8dp */
@@ -86,8 +100,8 @@
   padding-inline: calc(var(--chip-container-padding) / 2);
   margin: 0;
   border: none;
-  border-start-end-radius: var(--chip-container-shape);
-  border-end-end-radius: var(--chip-container-shape);
+  border-start-end-radius: var(--_chip-shape);
+  border-end-end-radius: var(--_chip-shape);
   background: transparent;
   line-height: 0;
   cursor: pointer;
@@ -136,24 +150,26 @@
 .focus-ring {
   z-index: 2;
   display: block;
-  --focus-ring-container-shape: var(--chip-container-shape);
+  --focus-ring-container-shape: var(--_chip-shape);
 }
 
 .ripple {
   display: block;
-  border-radius: var(--chip-container-shape);
+  @include spring-shape;
+  border-radius: var(--_chip-shape);
   --ripple-state-opacity: var(--_chip-state-opacity, 0);
   --ripple-pressed-color: var(--_chip-state-color);
 }
 
 .background {
   display: block;
+  @include spring-shape;
   position: absolute;
   top: 0;
   inset-inline-start: 0;
   width: 100%;
   height: 100%;
-  border-radius: var(--chip-container-shape);
+  border-radius: var(--_chip-shape);
   background: var(--_chip-container-color);
   opacity: var(--_chip-container-opacity, 1);
   pointer-events: none;
@@ -162,19 +178,20 @@
 .outline {
   z-index: 0;
   display: block;
+  @include spring-shape;
   position: absolute;
   top: 0;
   inset-inline-start: 0;
   width: 100%;
   height: 100%;
-  border-radius: var(--chip-container-shape);
+  border-radius: var(--_chip-shape);
   border: 1px solid var(--chip-outline-color);
 }
 
 .elevation {
   --elevation-level: 0;
   transition-duration: 280ms;
-  --elevation-container-shape: var(--chip-container-shape);
+  --elevation-container-shape: var(--_chip-shape);
 }
 
 /* Color/state management */
@@ -188,11 +205,16 @@
   --_chip-state-opacity: 0.08;
 }
 
+:host(:active:not([disabled])) {
+  --_chip-shape: var(--chip-container-pressed-shape);
+}
+
 :host(:active) {
   --_chip-state-opacity: 0.12;
 }
 
 :host([selected]) {
+  --_chip-shape: var(--chip-container-selected-shape);
   --_chip-container-color: var(--color-secondary-container);
   --_chip-text-color: var(--color-on-secondary-container);
 }
