@@ -1,0 +1,23 @@
+---
+export const title = 'Colors and alignment';
+export const order = 200;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  <code>color</code> picks the color set: <code>primary</code> (default), <code>secondary</code> or
+  <code>tertiary</code>. With <code>align="start"</code> the items line up with the FAB's start edge,
+  for a FAB on the left.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='display: flex; justify-content: space-between; align-items: flex-end; min-height: 16rem; width: 100%'>
+    <wc-fab-menu color='tertiary' align='start' icon='edit' label='Compose'>
+      <wc-fab-menu-item icon='mail'>Email</wc-fab-menu-item>
+      <wc-fab-menu-item icon='chat'>Message</wc-fab-menu-item>
+    </wc-fab-menu>
+    <wc-fab-menu color='secondary' label='Add'>
+      <wc-fab-menu-item icon='person_add'>Contact</wc-fab-menu-item>
+      <wc-fab-menu-item icon='event'>Event</wc-fab-menu-item>
+    </wc-fab-menu>
+  </div>
+</DemoComponentCard>

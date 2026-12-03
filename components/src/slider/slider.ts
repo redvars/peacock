@@ -3,12 +3,18 @@ import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { FormRestoreState } from '@/__internal/mixins/form-associated.js';
-import type { Size } from '@/__internal/utils/size.js';
+import type { ScaleSize } from '@/__internal/utils/size.js';
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import sliderStyles from './slider.scss';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 let sliderCount = 0;
+
+/** Handle half-width plus the gap on each side of it, in px (matches `--_handle-space`). */
+const HANDLE_SPACE_PX = 8;
+
+/** Room the inset icon needs on the active track: icon plus inset on both sides, in px. */
+const ICON_ROOM = { md: 40, lg: 48, xl: 64 } as const;
 
 /** Where the slider shows its value: on the thumb while it is used, after the track, or not. */
 export type SliderValueLabel = 'thumb' | 'end' | 'none';
@@ -29,6 +35,8 @@ export type SliderValueLabel = 'thumb' | 'end' | 'none';
  * <code>v =&gt; `${v}%`</code>.</p>
  * <p><code>required</code> does not apply: a slider always has a value. <code>readonly</code> keeps
  * it focusable but its value cannot change.</p>
+ * <p>The look follows Material 3 Expressive: a thick track split around a slim handle, a stop
+ * dot at the end, five <code>size</code>s, and an optional <code>icon</code> inside the track.</p>
  * <p>Keyboard: the arrows move one step (ten with Shift), Page Up and Page Down move ten steps,
  * Home and End go to <code>min</code> and <code>max</code>.</p>
  *
@@ -93,8 +101,17 @@ export class Slider extends InputBase {
   /** Error message shown below the slider while `error` is set; replaces the help text. */
   @property({ type: String, attribute: 'error-text' }) errorText = '';
 
-  /** Size of the track and thumb: `sm` (default), `md` or `lg`. */
-  @property({ type: String, reflect: true }) size: Size = 'sm';
+  /**
+   * Size of the track and handle, from the M3 Expressive scale: `xs` (16px track, the default),
+   * `sm` (24px), `md` (40px), `lg` (56px) or `xl` (96px).
+   */
+  @property({ type: String, reflect: true }) size: ScaleSize = 'xs';
+
+  /**
+   * Name of an icon shown inside the track, at its start (`md` and larger). It sits on the active
+   * part while it fits there, else just after the handle.
+   */
+  @property({ type: String }) icon?: string;
 
   /**
    * Where the value shows: `thumb` (on the thumb while it is used; the default), `end` (after the
@@ -111,6 +128,11 @@ export class Slider extends InputBase {
 
   /** True while the user is actively dragging the thumb. */
   @state() private isDragging = false;
+
+  /** Width of the track in px, for placing the inset icon. */
+  @state() private trackWidth = 0;
+
+  private resizeObserver?: ResizeObserver;
 
   // ── Queries ──────────────────────────────────────────────────────────────
 
@@ -136,6 +158,19 @@ export class Slider extends InputBase {
   override connectedCallback() {
     this.startedWithValue ??= this.explicitValue !== undefined;
     super.connectedCallback();
+  }
+
+  override firstUpdated() {
+    this.resizeObserver = new ResizeObserver(([entry]) => {
+      this.trackWidth = entry.contentRect.width;
+    });
+    this.resizeObserver.observe(this.container);
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
   }
 
   // ── Public methods ───────────────────────────────────────────────────────
@@ -319,6 +354,27 @@ export class Slider extends InputBase {
 
   // ── Render ───────────────────────────────────────────────────────────────
 
+  /**
+   * The inset icon: on the active part of the track while it fits there, else on the inactive part
+   * just after the handle. Shown from `md` up, where the track is tall enough.
+   */
+  private renderIcon(percentage: number) {
+    if (!this.icon || !['md', 'lg', 'xl'].includes(this.size)) return nothing;
+    const iconSpace = ICON_ROOM[this.size as 'md' | 'lg' | 'xl'];
+    const activeWidth = (percentage / 100) * this.trackWidth - HANDLE_SPACE_PX;
+    const onActive = activeWidth >= iconSpace;
+    return html`<wc-icon
+      class=${classMap({ 'track-icon': true, 'on-active': onActive })}
+      name=${this.icon}
+      aria-hidden="true"
+      style=${styleMap({
+        left: onActive
+          ? 'var(--_icon-inset)'
+          : `calc(${percentage}% + var(--_handle-space) + var(--_icon-inset))`,
+      })}
+    ></wc-icon>`;
+  }
+
   render() {
     const { value } = this;
     const range = this.max - this.min;
@@ -352,12 +408,21 @@ export class Slider extends InputBase {
             @mousedown=${this.onMouseDown}
             @touchstart=${this.onMouseDown}
           >
-            <div class="track">
-              <div
-                class="track-active"
-                style=${styleMap({ width: `${percentage}%` })}
-              ></div>
+            <div
+              class="track track-active"
+              style=${styleMap({
+                width: `max(0px, calc(${percentage}% - var(--_handle-space)))`,
+              })}
+            ></div>
+            <div
+              class="track track-inactive"
+              style=${styleMap({
+                left: `calc(${percentage}% + var(--_handle-space))`,
+              })}
+            >
+              ${percentage < 100 ? html`<span class="stop"></span>` : nothing}
             </div>
+            ${this.renderIcon(percentage)}
 
             <div
               class="thumb"
@@ -374,7 +439,7 @@ export class Slider extends InputBase {
               aria-readonly=${this.readonly ? 'true' : nothing}
               aria-invalid=${invalid ? 'true' : nothing}
               style=${styleMap({
-                left: `calc(${percentage}% - var(--thumb-half))`,
+                left: `calc(${percentage}% - var(--_handle-width) / 2)`,
               })}
               @keydown=${this.handleKeyDown}
             >

@@ -11,6 +11,8 @@ export { default as ButtonGroup } from './button/button-group/button-group.js';
 export { SegmentedButton } from './segmented-button/segmented-button.js';
 export { SegmentedButtonGroup } from './segmented-button/segmented-button-group.js';
 export { SplitButton } from './split-button/split-button.js';
+export { FabMenu } from './fab-menu/fab-menu.js';
+export { FabMenuItem } from './fab-menu/fab-menu-item.js';
 export { DropdownButton } from './dropdown-button/dropdown-button.js';
 export { Divider } from './divider/divider.js';
 export { Elevation } from './elevation/elevation.js';

@@ -1,14 +1,21 @@
 @use '../../scss/mixin';
 
+// M3 Expressive slider: a thick track split around a slim handle.
 :host {
-  --_track-height: 0.25rem;
-  --_thumb-size: 1.25rem;
-  --thumb-half: calc(var(--_thumb-size) / 2);
+  --_track-height: 1rem;
+  --_track-shape: var(--shape-corner-small);
+  --_handle-height: 2.75rem;
+  --_handle-width: 0.25rem;
+  // Half the handle plus the gap that separates it from the track on each side.
+  --_handle-space: 0.5rem;
+  --_inner-shape: var(--shape-corner-extra-small);
+  --_icon-size: 1.5rem;
+  --_icon-inset: 0.5rem;
   --_active-track-color: var(--color-primary);
   --_inactive-track-color: var(--color-secondary-container);
   --_thumb-color: var(--color-primary);
-  --_label-color: var(--color-primary);
-  --_label-text-color: var(--color-on-primary);
+  --_label-color: var(--color-inverse-surface);
+  --_label-text-color: var(--color-inverse-on-surface);
 
   display: inline-block;
   width: 100%;
@@ -17,14 +24,29 @@
   touch-action: none; // Prevent scrolling while dragging
 }
 
+:host([size='sm']) {
+  --_track-height: 1.5rem;
+}
+
 :host([size='md']) {
-  --_track-height: 0.5rem;
-  --_thumb-size: 1.5rem;
+  --_track-height: 2.5rem;
+  --_track-shape: var(--shape-corner-medium);
+  --_handle-height: 3.25rem;
 }
 
 :host([size='lg']) {
-  --_track-height: 0.75rem;
-  --_thumb-size: 1.75rem;
+  --_track-height: 3.5rem;
+  --_track-shape: var(--shape-corner-large);
+  --_handle-height: 4.25rem;
+  --_icon-inset: 0.75rem;
+}
+
+:host([size='xl']) {
+  --_track-height: 6rem;
+  --_track-shape: var(--shape-corner-extra-large);
+  --_handle-height: 6.75rem;
+  --_icon-size: 2rem;
+  --_icon-inset: 1rem;
 }
 
 .wrapper {
@@ -80,7 +102,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: 48px; // Touch target size
+  height: max(3rem, var(--_handle-height)); // Touch target size
   cursor: pointer;
 
   &.disabled {
@@ -99,33 +121,85 @@
 
 .track {
   position: absolute;
-  width: 100%;
+  top: 50%;
+  translate: 0 -50%;
   height: var(--_track-height);
-  background-color: var(--_inactive-track-color);
-  border-radius: var(--_track-height);
-  overflow: hidden;
   pointer-events: none;
+  transition:
+    width var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    left var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
+}
 
-  .track-active {
+// Outer ends follow the track shape; the ends beside the handle are nearly square.
+.track-active {
+  // stylelint-disable-next-line property-disallowed-list
+  left: 0;
+  background-color: var(--_active-track-color);
+  border-radius: var(--_track-shape) var(--_inner-shape) var(--_inner-shape)
+    var(--_track-shape);
+}
+
+.track-inactive {
+  // stylelint-disable-next-line property-disallowed-list
+  right: 0;
+  background-color: var(--_inactive-track-color);
+  border-radius: var(--_inner-shape) var(--_track-shape) var(--_track-shape)
+    var(--_inner-shape);
+
+  // Stop indicator at the end of the track.
+  .stop {
     position: absolute;
-    height: 100%;
+    top: 50%;
+    // stylelint-disable-next-line property-disallowed-list
+    right: calc(var(--_track-height) / 2 - 0.125rem);
+    translate: 0 -50%;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: var(--shape-corner-full);
     background-color: var(--_active-track-color);
-    will-change: width;
   }
 }
 
+.track-icon {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  --icon-size: var(--_icon-size);
+  --icon-color: var(--color-on-secondary-container);
+  transition: left var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
+
+  &.on-active {
+    --icon-color: var(--color-on-primary);
+  }
+}
+
+.slider-container.dragging .track,
+.slider-container.dragging .track-icon {
+  transition: none;
+}
+
+// The handle: a slim rounded bar taller than the track. It narrows while pressed.
 .thumb {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
-  width: var(--_thumb-size);
-  height: var(--_thumb-size);
+  translate: 0 -50%;
+  width: var(--_handle-width);
+  height: var(--_handle-height);
   background-color: var(--_thumb-color);
-  border-radius: 50%;
-  box-shadow: var(--elevation-level1);
+  border-radius: var(--shape-corner-full);
   outline: none;
   cursor: grab;
-  transition: left 0.05s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s ease;
+  transition:
+    left var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    width var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    margin var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
   will-change: left;
   z-index: 2;
 
@@ -133,70 +207,59 @@
   align-items: center;
   justify-content: center;
 
-  // State Layer (Hover/Focus halo)
-  &::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    // Centering: physical on purpose, paired with the physical translate.
-    // stylelint-disable-next-line property-disallowed-list
-    left: 50%;
-    width: 40px;
-    height: 40px;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background-color: var(--_thumb-color);
-    opacity: 0;
-    transition: opacity 0.2s;
+  &:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
   }
 
-  &:hover::before { opacity: 0.08; }
-  &:focus-visible::before { opacity: 0.12; }
-  &:active {
-    cursor: grabbing;
-    box-shadow: var(--elevation-level5);
-  }
-
-  // Disable transition while dragging
+  &:active,
   &.dragging {
-    transition: none;
+    cursor: grabbing;
+    width: calc(var(--_handle-width) / 2);
+    margin-inline-start: calc(var(--_handle-width) / 4);
+  }
+
+  // Follow the pointer exactly while dragging.
+  &.dragging {
+    transition:
+      width var(--motion-spring-fast-spatial-duration)
+        var(--motion-spring-fast-spatial-easing),
+      margin var(--motion-spring-fast-spatial-duration)
+        var(--motion-spring-fast-spatial-easing);
   }
 }
 
-// Value Label (Tooltip)
+// Value label: a pill above the handle while it is used.
 .value-label {
   position: absolute;
   bottom: 100%;
-  margin-bottom: 8px;
-  padding: 4px 8px;
+  // stylelint-disable-next-line property-disallowed-list
+  left: 50%;
+  margin-bottom: 0.25rem;
+  min-width: 3rem;
+  padding: 0.75rem 1rem;
   background-color: var(--_label-color);
   color: var(--_label-text-color);
-  border-radius: var(--shape-corner-extra-small);
-  font-size: 12px;
+  border-radius: var(--shape-corner-full);
+  @include mixin.get-typography(label-large);
+  text-align: center;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.1s, transform 0.1s;
+  transform: translate(-50%, 0.5rem) scale(0.6);
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    transform var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
   pointer-events: none;
-
-  // Tooltip triangle
-  &::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    // stylelint-disable-next-line property-disallowed-list
-    left: 50%;
-    transform: translateX(-50%);
-    border: 6px solid transparent;
-    border-top-color: var(--_label-color);
-  }
 }
 
 .slider-container.dragging .value-label,
 .slider-container:active .value-label,
 .thumb:focus-visible .value-label {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0) scale(1);
 }
 // The label with the Suggested badge beside it (ADR-030002).
 .label-row {

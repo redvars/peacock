@@ -13,6 +13,8 @@ import ButtonGroup from '@/button/button-group/button-group.js';
 import { SegmentedButton } from '@/segmented-button/segmented-button.js';
 import { SegmentedButtonGroup } from '@/segmented-button/segmented-button-group.js';
 import { SplitButton } from '@/split-button/split-button.js';
+import { FabMenu } from '@/fab-menu/fab-menu.js';
+import { FabMenuItem } from '@/fab-menu/fab-menu-item.js';
 import { DropdownButton } from '@/dropdown-button/dropdown-button.js';
 import { Divider } from '@/divider/divider.js';
 import { Elevation } from '@/elevation/elevation.js';
@@ -214,6 +216,12 @@ const loaderConfig: LoaderConfig = {
     },
     'wc-split-button': {
       CustomElementClass: SplitButton,
+    },
+    'wc-fab-menu': {
+      CustomElementClass: FabMenu,
+    },
+    'wc-fab-menu-item': {
+      CustomElementClass: FabMenuItem,
     },
     'wc-dropdown-button': {
       CustomElementClass: DropdownButton,
