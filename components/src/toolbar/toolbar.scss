@@ -94,3 +94,31 @@
 .toolbar.variant-flat {
   padding: 0;
 }
+
+/* ---- Hide on scroll (M3 Expressive) ---- */
+
+:host([hide-on-scroll]) .toolbar {
+  transition:
+    translate var(--motion-spring-default-spatial-duration)
+      var(--motion-spring-default-spatial-easing),
+    opacity var(--motion-spring-default-effects-duration)
+      var(--motion-spring-default-effects-easing),
+    visibility 0s;
+}
+
+.toolbar.scrolled-away {
+  translate: 0 var(--toolbar-hide-distance, 150%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  // Hide once the slide has finished; show again at once.
+  transition-delay: 0s, 0s, var(--motion-spring-default-spatial-duration);
+
+  &.orientation-vertical {
+    translate: var(--toolbar-hide-distance, 150%) 0;
+  }
+
+  &.orientation-vertical:dir(rtl) {
+    translate: calc(-1 * var(--toolbar-hide-distance, 150%)) 0;
+  }
+}

@@ -65,6 +65,39 @@
 
 // The `carousel-hero` keyframes live in carousel.ts: Sass cannot parse timeline-range selectors.
 
+// ── Multi-browse layout (M3 Expressive) ──────────────────────────────────
+// carousel.ts sets the large item's width, the scroll step and the keyframes that move and clip
+// each slide onto the large, medium and small keylines as it scrolls.
+
+:host([layout='multi-browse']) {
+  .track {
+    --_mb-shape: var(--carousel-slide-shape, var(--shape-corner-extra-large));
+
+    // Room after the last slide, so it can scroll to the start like the others.
+    &::after {
+      content: '';
+      flex: 0 0 calc(var(--_mb-width, 100%) - var(--_mb-step, 0px));
+    }
+  }
+
+  ::slotted(*) {
+    flex: 0 0 var(--_mb-large, 60%);
+    clip-path: inset(0 round var(--_mb-shape));
+    scroll-snap-align: start;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  :host([layout='multi-browse']) ::slotted(*) {
+    // Each box overlaps the next, so one scroll step is shorter than a large item.
+    margin-inline-end: calc(
+      var(--_mb-step, 0px) - var(--_mb-large, 0px) - var(--_gap)
+    );
+    animation: carousel-multi-browse linear both;
+    animation-timeline: view(inline);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :host([layout='hero']) ::slotted(*) {
     animation: none;

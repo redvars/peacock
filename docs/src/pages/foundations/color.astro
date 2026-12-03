@@ -140,4 +140,15 @@ const palettes: { title: string; id: string; intro: string; items: Palette[] }[]
       <code class='text-code-block'>data-theme="light"</code> to keep a page light on a dark system.
     </p>
   </section>
+
+  <section class='foundation-section' aria-labelledby='contrast-title'>
+    <h2 class='text-headline-small' id='contrast-title'>High contrast</h2>
+    <p class='text-body-large'>
+      When the system asks for more contrast (<code class='text-code-block'>prefers-contrast: more</code>), the
+      color roles switch to Material's high-contrast tones, in light and dark. Set
+      <code class='text-code-block'>data-contrast="high"</code> on <code class='text-code-block'>&lt;html&gt;</code>
+      or any element to turn them on yourself, or <code class='text-code-block'>data-contrast="standard"</code> to
+      keep the standard tones. A theme built with high contrast always uses high-contrast tones.
+    </p>
+  </section>
 </Layout>

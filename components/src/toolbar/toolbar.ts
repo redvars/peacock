@@ -1,9 +1,12 @@
 import { LitElement, html, nothing } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import styles from './toolbar.scss';
 import colorStyles from './toolbar-colors.scss';
+
+/** How far the page must scroll in one direction before a `hide-on-scroll` toolbar reacts, in pixels. */
+const SCROLL_THRESHOLD = 8;
 
 /** Slotted elements that separate groups and never take focus. */
 const SEPARATOR_SELECTOR = 'wc-divider, hr, [role="separator"]';
@@ -29,12 +32,17 @@ const SEPARATOR_SELECTOR = 'wc-divider, hr, [role="separator"]';
  * disabled or hidden, the next enabled action (else the previous one) takes it over. Give the
  * toolbar an <code>aria-label</code>.</p>
  *
+ * <p>With <code>hide-on-scroll</code>, a floating toolbar slides away while the page scrolls down
+ * and comes back as soon as it scrolls up, the M3 Expressive behavior for a toolbar docked over
+ * long content. It stays while focus is inside it.</p>
+ *
  * @cssprop --toolbar-container-color - Background color of the toolbar.
  * @cssprop --toolbar-container-shape - Border radius of the floating toolbar.
  * @cssprop --toolbar-padding - Padding of the floating toolbar.
  * @cssprop --toolbar-gap - Gap between toolbar actions.
  * @cssprop --toolbar-icon-color - Color of icons inside the toolbar.
  * @cssprop --toolbar-content-color - Color of text inside the toolbar.
+ * @cssprop --toolbar-hide-distance - How far a `hide-on-scroll` toolbar travels as it slides away. Defaults to 150% of its size; set it to clear a gap below a docked toolbar.
  * @cssprop --toolbar-wrap - `wrap` lets actions flow onto more lines when the toolbar is narrow. Defaults to `nowrap`.
  *
  * @example
@@ -103,6 +111,18 @@ export class Toolbar extends LitElement {
   @property({ type: Boolean, reflect: true })
   elevated: boolean = false;
 
+  /**
+   * Slides the toolbar away while the page, or any scroll container in it, scrolls down, and back
+   * when it scrolls up. A horizontal toolbar moves down, a vertical one towards the end edge.
+   */
+  @property({ type: Boolean, attribute: 'hide-on-scroll', reflect: true })
+  hideOnScroll = false;
+
+  // ── State
+
+  /** Whether `hide-on-scroll` has slid the toolbar away. */
+  @state() private scrolledAway = false;
+
   // ── Private fields
 
   /** The toolbar's single tab stop, moved with the arrow keys along its orientation. */
@@ -118,6 +138,12 @@ export class Toolbar extends LitElement {
   private readonly __actionStateObserver = new MutationObserver(() => {
     this.roving.sync();
   });
+
+  /** Last scroll offset seen per scroll container, and where the current run of scrolling began. */
+  private readonly __scrollOffsets = new WeakMap<
+    EventTarget,
+    { last: number; anchor: number }
+  >();
 
   // ── Lifecycle
 
@@ -135,11 +161,24 @@ export class Toolbar extends LitElement {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.__actionStateObserver.disconnect();
+    document.removeEventListener('scroll', this.__handleScroll, true);
   }
 
   override updated(changed: Map<string, unknown>) {
     if (changed.has('orientation')) {
       this.setAttribute('aria-orientation', this.orientation);
+    }
+    if (changed.has('hideOnScroll')) {
+      // Capture catches scrolls of any container on the page, not only the document.
+      if (this.hideOnScroll) {
+        document.addEventListener('scroll', this.__handleScroll, {
+          capture: true,
+          passive: true,
+        });
+      } else {
+        document.removeEventListener('scroll', this.__handleScroll, true);
+        this.scrolledAway = false;
+      }
     }
   }
 
@@ -164,6 +203,32 @@ export class Toolbar extends LitElement {
     this.roving.sync();
   };
 
+  private __handleScroll = (event: Event) => {
+    const target = event.target as Element | Document;
+    // A scroll inside the toolbar itself, such as a wrapped overflow, is not page scrolling.
+    if (target instanceof Node && this.contains(target)) return;
+    const offset =
+      target instanceof Document
+        ? (target.scrollingElement?.scrollTop ?? 0)
+        : target.scrollTop;
+    // Before the first event there is no earlier offset: count from the top.
+    const seen = this.__scrollOffsets.get(target) ?? { last: 0, anchor: 0 };
+    // Start a new run whenever the direction flips, so a small reversal brings the toolbar back.
+    const down = offset > seen.last;
+    if (down !== seen.anchor < seen.last || offset === seen.last) {
+      seen.anchor = seen.last;
+    }
+    seen.last = offset;
+    this.__scrollOffsets.set(target, seen);
+
+    const travelled = offset - seen.anchor;
+    if (travelled > SCROLL_THRESHOLD && !this.matches(':focus-within')) {
+      this.scrolledAway = true;
+    } else if (travelled < -SCROLL_THRESHOLD || offset <= 0) {
+      this.scrolledAway = false;
+    }
+  };
+
   // ── Render
 
   override render() {
@@ -173,6 +238,7 @@ export class Toolbar extends LitElement {
       [`variant-${this.variant}`]: true,
       [`orientation-${this.orientation}`]: true,
       elevated: floating && this.elevated,
+      'scrolled-away': this.hideOnScroll && this.scrolledAway,
     };
 
     return html`

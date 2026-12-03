@@ -11,8 +11,9 @@ Peacock now follows Material 3 Expressive by default. Most of it changes only th
 - **Shape morphing:** buttons, FABs (`--fab-container-pressed-shape`) and chips (`--chip-container-selected-shape`, `--chip-container-pressed-shape`) change shape when pressed or selected.
 - **Slider sizes:** `wc-slider` has a thick track split around a slim handle, and `size` now runs `xs` (16px track, the new default), `sm`, `md`, `lg`, `xl`. The old `sm`/`md`/`lg` were 4/8/12px tracks; pick the new size that suits your layout. New `icon` shows an icon inside the track from `md` up.
 - **New components:** `wc-loading-indicator` (a shape-morphing spinner), `wc-fab-menu` with `wc-fab-menu-item`.
-- **New options:** `wavy` on `wc-linear-progress` and `wc-circular-progress`; `layout="hero"` on `wc-carousel`; `color="vibrant"` on `wc-toolbar`. In `wc-button-group`, the pressed button widens while its neighbours make room.
+- **New options:** `wavy` on `wc-linear-progress` and `wc-circular-progress`; `layout="hero"` and `layout="multi-browse"` on `wc-carousel`; `color="vibrant"` and `hide-on-scroll` on `wc-toolbar`. In `wc-button-group`, the pressed button widens while its neighbours make room.
 - **Emphasized labels:** the selected tab, segmented button and chip use the emphasized type style (semi-bold), so their labels get slightly wider when selected.
+- **High contrast:** themes built at standard or medium contrast now switch to high-contrast color roles when the system asks for more contrast (`prefers-contrast: more`). Set `data-contrast="standard"` on `<html>` to opt out, or `data-contrast="high"` to turn them on yourself.
 
 ## New in 4.7
 

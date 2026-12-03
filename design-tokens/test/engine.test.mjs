@@ -118,3 +118,26 @@ test('paletteVariables lists every palette tone as a CSS variable', () => {
   assert.equal(variables['--color-primary-40'], '#6341d5');
   assert.ok(variables['--color-neutral-variant-50']);
 });
+
+test('standard themes follow prefers-contrast: more with high-contrast roles', async () => {
+  const css = await buildThemeCss(defaultThemeConfig);
+  assert.match(css, /@media \(prefers-contrast: more\) \{\n {2}:root:not\(\[data-contrast='standard'\]\):not\(\[data-theme='dark'\]\) \{/);
+  assert.match(css, /^\[data-contrast='high'\]\[data-theme='dark'\] \{/m);
+  // Every palette tone a high-contrast role points at is declared.
+  for (const [, name] of css.matchAll(/--color-[a-z-]+: var\((--color-[a-z-]+-\d+)\)/g)) {
+    assert.match(css, new RegExp(`${name}: #`), `${name} is declared`);
+  }
+  const block = css.slice(css.indexOf("[data-contrast='high']:not([data-theme='dark']) {"));
+  const onSurfaceVariant = block.match(/--color-on-surface-variant: var\(--color-neutral-variant-(\d+)\)/);
+  assert.ok(Number(onSurfaceVariant?.[1]) < 30, 'on-surface-variant is darker than standard');
+});
+
+test('a high-contrast theme has no extra contrast overrides', async () => {
+  const css = await buildThemeCss({ ...defaultThemeConfig, contrast: 'high' });
+  assert.doesNotMatch(css, /prefers-contrast/);
+});
+
+test('scope also rewrites the contrast selectors', async () => {
+  const scoped = await buildThemeCss(defaultThemeConfig, { scope: '.preview' });
+  assert.match(scoped, /^\.preview\[data-contrast='high'\]:not\(\[data-theme='dark'\]\) \{/m);
+});

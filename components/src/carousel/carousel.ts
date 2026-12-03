@@ -30,6 +30,22 @@ const heroKeyframes = css`
   }
 `;
 
+/** Width of the small items at the end of a multi-browse carousel, in pixels. */
+const SMALL_ITEM = 56;
+
+/** Below this width a multi-browse carousel shows a large and a small item, without a medium one. */
+const MULTI_BROWSE_THREE_ITEMS = 480;
+
+/** Share of the room left after the small item that the large item takes. */
+const LARGE_SHARE = 0.65;
+
+interface Keyline {
+  /** Where the slide is drawn, from the start edge, in pixels. */
+  at: number;
+  /** How wide it is drawn. */
+  width: number;
+}
+
 /** A slide is never drawn narrower than this, so `per-view` drops on narrow screens. */
 const MIN_SLIDE_WIDTH = 240;
 
@@ -69,7 +85,7 @@ const OWN_LABEL = 'data-carousel-label';
  *
  * @cssprop --carousel-gap - Space between slides. Defaults to `--spacing-200`.
  * @cssprop --carousel-peek - With `layout="hero"`, how much of the next slide shows. Defaults to 25%.
- * @cssprop --carousel-slide-shape - With `layout="hero"`, the slides' corner radius. Defaults to var(--shape-corner-extra-large).
+ * @cssprop --carousel-slide-shape - With `layout="hero"` or `layout="multi-browse"`, the slides' corner radius. Defaults to var(--shape-corner-extra-large).
  *
  * @fires {CustomEvent<CarouselChangeDetail>} change - Dispatched when the slides in view change because the person used a control or scrolled, or autoplay moved on.
  *
@@ -124,10 +140,13 @@ export class Carousel extends LitElement {
   /**
    * `default` lays out `per-view` equal slides. `hero` is the M3 Expressive hero layout: one large
    * slide with the next one peeking in at the end, rounded corners, and slides that grow as they
-   * scroll into place. `hero` shows one slide at a time and ignores `per-view`.
+   * scroll into place. `multi-browse` is the M3 Expressive multi-browse layout: a large slide, then a
+   * medium and a small one, and slides grow and shrink as they scroll through those places. Both
+   * page one slide at a time and ignore `per-view`. Browsers without scroll-driven animations show
+   * `multi-browse` slides at the large size.
    */
   @property({ type: String, reflect: true })
-  layout: 'default' | 'hero' = 'default';
+  layout: 'default' | 'hero' | 'multi-browse' = 'default';
 
   // ── State ────────────────────────────────────────────────────────────────
 
@@ -165,6 +184,12 @@ export class Carousel extends LitElement {
   private smoothScroll = false;
 
   private timer?: ReturnType<typeof setInterval>;
+
+  /** Holds the multi-browse keyframes, which depend on the carousel's width. */
+  private multiBrowseStyle?: HTMLStyleElement;
+
+  /** Scroll distance from one multi-browse slide to the next, in pixels. 0 in other layouts. */
+  private multiBrowseStep = 0;
 
   private settleTimer?: ReturnType<typeof setTimeout>;
 
@@ -304,10 +329,94 @@ export class Carousel extends LitElement {
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     const fit = Math.floor((track.clientWidth + gap) / (MIN_SLIDE_WIDTH + gap));
     const visible =
-      this.layout === 'hero'
-        ? 1
-        : Math.max(1, Math.min(Math.floor(this.perView) || 1, fit));
+      this.layout === 'default'
+        ? Math.max(1, Math.min(Math.floor(this.perView) || 1, fit))
+        : 1;
     if (visible !== this.visible) this.visible = visible;
+    this.syncMultiBrowse(track, gap);
+  }
+
+  /**
+   * Lays out `multi-browse`. Every slide is as wide as the large item, and slides overlap so one
+   * scroll step is a third (or half) of the carousel. A scroll-driven animation then moves and
+   * clips each slide onto the keylines: large at the start, then medium, then small. Neighbours
+   * pass between the same pair of keylines at the same time, so they stay a gap apart.
+   */
+  private syncMultiBrowse(track: HTMLElement, gap: number) {
+    const supported = CSS.supports('animation-timeline', 'view()');
+    if (this.layout !== 'multi-browse') {
+      this.multiBrowseStep = 0;
+      if (this.multiBrowseStyle) this.multiBrowseStyle.textContent = '';
+      return;
+    }
+    const width = track.clientWidth;
+    const small = Math.min(SMALL_ITEM, width / 4);
+    const three = width >= MULTI_BROWSE_THREE_ITEMS;
+    const room = width - small - (three ? 2 : 1) * gap;
+    const large = three ? room * LARGE_SHARE : room;
+    const medium = room - large;
+    const count = three ? 3 : 2;
+    const step = supported ? (width + gap) / count : large + gap;
+    this.multiBrowseStep = step;
+
+    track.style.setProperty('--_mb-large', `${large}px`);
+    track.style.setProperty('--_mb-step', `${step}px`);
+    track.style.setProperty('--_mb-width', `${width}px`);
+    if (!supported) return;
+
+    // Keyline k is where a slide is drawn when its box starts k steps from the start edge.
+    const keylines: Keyline[] = [
+      { at: -(small + gap), width: small },
+      { at: 0, width: large },
+      ...(three ? [{ at: large + gap, width: medium }] : []),
+      { at: width - small, width: small },
+      { at: width + gap, width: small },
+    ];
+    // The `cover` range runs from the box's start at the end edge to its end at the start edge.
+    const range = width + large;
+    const points = keylines.map((keyline, i) => ({
+      ...keyline,
+      box: (i - 1) * step,
+    }));
+    const frame = (box: number) => {
+      // Before the first keyline or after the last, slides keep their offset and size.
+      const after = points.findIndex(point => point.box >= box);
+      let line: Keyline;
+      if (after <= 0) {
+        const edge = after === 0 ? points[0] : points[points.length - 1];
+        line = { at: edge.at - edge.box + box, width: edge.width };
+      } else {
+        const [a, b] = [points[after - 1], points[after]];
+        const t = (box - a.box) / (b.box - a.box);
+        line = {
+          at: a.at + (b.at - a.at) * t,
+          width: a.width + (b.width - a.width) * t,
+        };
+      }
+      return { shift: line.at - box, clip: large - line.width };
+    };
+    const rtl = isRtl(this);
+    const boxes = [
+      width,
+      ...points
+        .map(point => point.box)
+        .filter(box => box < width && box > -large),
+      -large,
+    ];
+    const rules = boxes
+      .map(box => {
+        const { shift, clip } = frame(box);
+        const progress = ((width - box) / range) * 100;
+        const inset = rtl ? `0 0 0 ${clip}px` : `0 ${clip}px 0 0`;
+        return `${progress.toFixed(3)}% { translate: ${(rtl ? -shift : shift).toFixed(2)}px 0; clip-path: inset(${inset} round var(--_mb-shape)); }`;
+      })
+      .join('\n');
+
+    if (!this.multiBrowseStyle) {
+      this.multiBrowseStyle = document.createElement('style');
+      this.renderRoot.append(this.multiBrowseStyle);
+    }
+    this.multiBrowseStyle.textContent = `@keyframes carousel-multi-browse {\n${rules}\n}`;
   }
 
   /** Names each slide and makes the ones out of view inert. */
@@ -336,22 +445,31 @@ export class Carousel extends LitElement {
     const { track } = this;
     const slide = this.slides[this.index];
     if (!track || !slide) return;
+    const behavior =
+      smooth && !this.reducedMotion.matches ? 'smooth' : 'instant';
+    // Multi-browse slides are drawn away from their boxes, so their place comes from the step.
+    if (this.multiBrowseStep) {
+      const left = this.index * this.multiBrowseStep * (isRtl(this) ? -1 : 1);
+      if (Math.abs(track.scrollLeft - left) >= 1)
+        track.scrollTo({ left, behavior });
+      return;
+    }
     const trackBox = track.getBoundingClientRect();
     const slideBox = slide.getBoundingClientRect();
     const delta = isRtl(this)
       ? slideBox.right - trackBox.right
       : slideBox.left - trackBox.left;
     if (Math.abs(delta) < 1) return;
-    track.scrollBy({
-      left: delta,
-      behavior: smooth && !this.reducedMotion.matches ? 'smooth' : 'instant',
-    });
+    track.scrollBy({ left: delta, behavior });
   }
 
   /** The slide nearest the start edge of the track. */
   private nearestIndex() {
     const { track } = this;
     if (!track || !this.slides.length) return 0;
+    if (this.multiBrowseStep) {
+      return Math.round(Math.abs(track.scrollLeft) / this.multiBrowseStep);
+    }
     const trackBox = track.getBoundingClientRect();
     const rtl = isRtl(this);
     let nearest = 0;

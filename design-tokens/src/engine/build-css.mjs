@@ -12,7 +12,7 @@ const ROOT = new URL('file:///peacock/');
  * returns the CSS. Works in Node and in the browser.
  *
  * @param {[string, object][]} generated [name, DTCG document] pairs
- * @param {{ scope?: string }} [options]
+ * @param {{ scope?: string, highContrast?: [string, string, number, number][] }} [options]
  * @returns {Promise<string>}
  */
 export async function buildCss(generated, options = {}) {

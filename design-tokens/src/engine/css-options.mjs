@@ -46,11 +46,53 @@ export function cssOptions({ scope } = {}) {
  * @param {{ scope?: string }} [options]
  * @returns {string}
  */
-export function finishCss(css, { scope } = {}) {
+export function finishCss(css, { scope, highContrast = [] } = {}) {
   return (
     css.replace(
       `${SYSTEM_DARK_QUERY} {\n  :root {`,
       `${SYSTEM_DARK_QUERY} {\n  ${systemDarkSelector(scope)} {`,
-    ) + reducedMotionCss(scope ?? ':root')
+    ) +
+    contrastCss(scope ?? ':root', highContrast) +
+    reducedMotionCss(scope ?? ':root')
   );
+}
+
+const CONTRAST_QUERY = '@media (prefers-contrast: more)';
+const kebab = name => name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
+
+/**
+ * High-contrast color roles. They apply when the OS asks for more contrast
+ * (unless the page sets data-contrast='standard'), or when the page sets
+ * data-contrast='high' (on any element, for tokens declared on :root). Dark rules come after light ones with the same
+ * specificity, so they win whenever the dark theme is active.
+ *
+ * @param {string} scope
+ * @param {[string, string, number, number][]} roles [role, palette, light, dark]
+ * @param {{ anyElement?: boolean }} [options]
+ * @returns {string}
+ */
+export function contrastCss(scope, roles, { anyElement = scope === ':root' } = {}) {
+  if (roles.length === 0) return '';
+  const declarations = (isDark, indent) =>
+    roles
+      .map(([role, palette, light, dark]) => {
+        const tone = isDark ? dark : light;
+        return `${indent}--color-${kebab(role)}: var(--color-${kebab(palette)}-${tone});`;
+      })
+      .join('\n');
+  const rule = (selector, isDark) => `${selector} {\n${declarations(isDark, '  ')}\n}\n`;
+  const nested = (query, selector, isDark) =>
+    `${query} {\n  ${selector} {\n${declarations(isDark, '    ')}\n  }\n}\n`;
+
+  const followsOs = `${scope}:not([data-contrast='standard'])`;
+  // Like data-theme, data-contrast='high' works on any element when the tokens live on :root.
+  const forced = anyElement ? "[data-contrast='high']" : `${scope}[data-contrast='high']`;
+  return `\n${[
+    nested(CONTRAST_QUERY, `${followsOs}:not([data-theme='dark'])`, false),
+    rule(`${forced}:not([data-theme='dark'])`, false),
+    nested(CONTRAST_QUERY, `${scope}[data-theme='dark']:not([data-contrast='standard'])`, true),
+    nested(`${CONTRAST_QUERY} and (prefers-color-scheme: dark)`, `${followsOs}:not([data-theme='light'])`, true),
+    rule(`${forced}[data-theme='dark']`, true),
+    nested(SYSTEM_DARK_QUERY, `${forced}:not([data-theme='light'])`, true),
+  ].join('\n')}`;
 }

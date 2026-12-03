@@ -1,0 +1,30 @@
+---
+export const title = 'Hide on scroll';
+export const order = 260;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  With <code>hide-on-scroll</code>, the toolbar slides away while the page, or any scroll area in it,
+  scrolls down, and springs back as soon as it scrolls up. It stays while focus is inside it. Use it
+  for a toolbar docked over long content. A horizontal toolbar moves down and a vertical one towards
+  the end edge; <code>--toolbar-hide-distance</code> sets how far.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='position: relative; width: 100%; max-width: 420px; height: 240px;'>
+    <div style='height: 100%; overflow: auto; padding: 1rem; box-sizing: border-box;'>
+      <p class='text-body-medium' style='height: 900px; margin: 0;'>Scroll this area down, then up.</p>
+    </div>
+    <wc-toolbar
+      hide-on-scroll
+      aria-label='Formatting'
+      style='position: absolute; inset-block-end: 1rem; inset-inline-start: 50%; transform: translateX(-50%);'
+    >
+      <wc-icon-button variant='text' color='surface' aria-label='Undo'><wc-icon name='undo'></wc-icon></wc-icon-button>
+      <wc-icon-button variant='text' color='surface' aria-label='Redo'><wc-icon name='redo'></wc-icon></wc-icon-button>
+      <wc-divider orientation='vertical'></wc-divider>
+      <wc-icon-button variant='tonal' aria-label='Bold'><wc-icon name='format_bold'></wc-icon></wc-icon-button>
+    </wc-toolbar>
+  </div>
+</DemoComponentCard>

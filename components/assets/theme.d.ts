@@ -54,6 +54,8 @@ export function createThemeTokens(config: Partial<ThemeConfig>): {
   config: ThemeConfig;
   documents: [string, object][];
   palettes: ThemePalettes;
+  /** High-contrast tones per role, [role, palette, light, dark]. Empty for a high-contrast theme. */
+  highContrast: [string, string, number, number][];
 };
 export function createTheme(config: Partial<ThemeConfig>, options?: ThemeCssOptions): Promise<Theme>;
 export function buildThemeCss(config: Partial<ThemeConfig>, options?: ThemeCssOptions): Promise<string>;

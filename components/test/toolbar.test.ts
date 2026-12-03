@@ -259,3 +259,56 @@ describe('Toolbar color', () => {
     );
   });
 });
+
+describe('Toolbar hide-on-scroll', () => {
+  // Dispatches the scroll event right away: background test pages may not run rendering steps,
+  // where browsers normally fire it.
+  function scrollTo(scroller: HTMLElement, top: number) {
+    // eslint-disable-next-line no-param-reassign
+    scroller.scrollTop = top;
+    scroller.dispatchEvent(new Event('scroll'));
+  }
+
+  it('slides away while content scrolls down and returns when it scrolls up', async () => {
+    const wrapper = await fixture<HTMLElement>(html`
+      <div>
+        <div class="scroller" style="height: 100px; overflow: auto">
+          <div style="height: 1000px"></div>
+        </div>
+        <wc-toolbar hide-on-scroll aria-label="Actions"></wc-toolbar>
+      </div>
+    `);
+    const scroller = wrapper.querySelector<HTMLElement>('.scroller')!;
+    const el = wrapper.querySelector<Toolbar>('wc-toolbar')!;
+    await el.updateComplete;
+    const toolbar = () => el.shadowRoot!.querySelector('.toolbar')!;
+
+    scrollTo(scroller, 200);
+    await el.updateComplete;
+    expect(toolbar().classList.contains('scrolled-away')).to.be.true;
+
+    scrollTo(scroller, 150);
+    await el.updateComplete;
+    expect(toolbar().classList.contains('scrolled-away')).to.be.false;
+  });
+
+  it('ignores scrolling without the attribute', async () => {
+    const wrapper = await fixture<HTMLElement>(html`
+      <div>
+        <div class="scroller" style="height: 100px; overflow: auto">
+          <div style="height: 1000px"></div>
+        </div>
+        <wc-toolbar aria-label="Actions"></wc-toolbar>
+      </div>
+    `);
+    const scroller = wrapper.querySelector<HTMLElement>('.scroller')!;
+    const el = wrapper.querySelector<Toolbar>('wc-toolbar')!;
+    scrollTo(scroller, 300);
+    await el.updateComplete;
+    expect(
+      el
+        .shadowRoot!.querySelector('.toolbar')!
+        .classList.contains('scrolled-away'),
+    ).to.be.false;
+  });
+});

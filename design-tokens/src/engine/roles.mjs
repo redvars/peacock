@@ -90,6 +90,10 @@ function dynamicScheme(palettes, config, isDark, contrastLevel) {
 function contrastShifter(palettes, config) {
   const level =
     CONTRAST_LEVELS.find(contrast => contrast.value === config.contrast)?.level ?? 0;
+  return shifterForLevel(palettes, config, level);
+}
+
+function shifterForLevel(palettes, config, level) {
   if (level === 0) return (role, isDark, tone) => tone;
 
   const schemes = {
@@ -108,9 +112,14 @@ function contrastShifter(palettes, config) {
 /**
  * Builds the color-role tokens and lists the palette tones they point at.
  *
+ * Unless the theme is already high contrast, it also returns `highContrast`:
+ * each role's tones at high contrast, as [role, palette, light, dark]. Those
+ * become the overrides for `prefers-contrast: more` and `data-contrast='high'`
+ * (see contrastCss), and their tones are added to `usedTones`.
+ *
  * @param {Record<string, import('@material/material-color-utilities').TonalPalette>} palettes
  * @param {import('./index.mjs').ThemeConfig} config
- * @returns {{ roles: Record<string, object>, usedTones: Record<string, Set<number>> }}
+ * @returns {{ roles: Record<string, object>, usedTones: Record<string, Set<number>>, highContrast: [string, string, number, number][] }}
  */
 export function createRoleTokens(palettes, config) {
   const shift = contrastShifter(palettes, config);
@@ -127,5 +136,16 @@ export function createRoleTokens(palettes, config) {
     };
   }
 
-  return { roles, usedTones };
+  const highContrast = [];
+  if (config.contrast !== 'high') {
+    const high = shifterForLevel(palettes, config, 1);
+    for (const [role, palette, light, dark] of ROLES) {
+      const lightTone = high(role, false, light);
+      const darkTone = high(role, true, dark);
+      usedTones[palette].add(lightTone).add(darkTone);
+      highContrast.push([role, palette, lightTone, darkTone]);
+    }
+  }
+
+  return { roles, usedTones, highContrast };
 }
