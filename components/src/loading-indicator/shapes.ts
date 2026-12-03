@@ -47,33 +47,40 @@ function sample(shape: PolarShape): Float32Array {
 /** Every shape as normalised radii, in the order they morph. */
 export const SHAPE_RADII: readonly Float32Array[] = SHAPES.map(sample);
 
-/** Mean radius of a shape: its "circle". What sits on top of it is the shape's outline detail. */
-function meanRadius(radii: Float32Array): number {
-  let sum = 0;
-  for (let i = 0; i < radii.length; i += 1) sum += radii[i];
-  return sum / radii.length;
-}
-
-const smoothstep = (edge0: number, edge1: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-};
+/**
+ * For each shape, the turn (in samples) that best lines the next shape up with it, so matching
+ * lobes travel the shortest way during the morph. `PAIR_OFFSETS[i]` is for shape i to shape i + 1.
+ */
+export const PAIR_OFFSETS: readonly number[] = SHAPE_RADII.map((from, i) => {
+  const to = SHAPE_RADII[(i + 1) % SHAPE_RADII.length];
+  let best = 0;
+  let bestError = Infinity;
+  for (let k = 0; k < SHAPE_POINTS; k += 1) {
+    let error = 0;
+    for (let j = 0; j < SHAPE_POINTS; j += 1) {
+      const d = from[j] - to[(j + k) % SHAPE_POINTS];
+      error += d * d;
+    }
+    if (error < bestError) {
+      bestError = error;
+      best = k;
+    }
+  }
+  // The shorter way round.
+  return best > SHAPE_POINTS / 2 ? best - SHAPE_POINTS : best;
+});
 
 /**
- * An SVG path for a shape on its way from `from` to `to`.
- *
- * Blending radii point by point mixes two outlines with different numbers of lobes, and halfway
- * through they beat against each other into a lumpy, wobbling shape. Instead each shape is split
- * into its mean radius and the detail around it: the mean blends straight across, the old
- * detail fades out over the first 60% and the new detail fades in over the last 60%. The two
- * outlines overlap only briefly and at low strength, so the shape smooths over and then grows
- * its new lobes.
+ * An SVG path for a shape on its way from `from` to `to`: a per-point blend of radii, so the
+ * outline stays a recognisable shape the whole way through.
  *
  * @param from Radii of the shape being left.
  * @param to Radii of the shape being reached.
- * @param progress 0 at `from`, 1 at `to`; may overshoot slightly on a spring.
+ * @param progress 0 at `from`, 1 at `to`.
  * @param size Radius in viewBox units of a point whose normalised radius is 1.
  * @param center Centre of the shape in viewBox units.
+ * @param offset Samples to turn `to` by before blending (see PAIR_OFFSETS). At 1 the path is
+ *   `to` turned back by `offset` samples, which the caller makes up with its rotation.
  */
 export function blendPath(
   from: Float32Array,
@@ -81,17 +88,13 @@ export function blendPath(
   progress: number,
   size: number,
   center: number,
+  offset = 0,
 ): string {
-  const fromMean = meanRadius(from);
-  const toMean = meanRadius(to);
-  const mean = fromMean + (toMean - fromMean) * progress;
-  const fromWeight = 1 - smoothstep(0, 0.6, progress);
-  const toWeight = smoothstep(0.4, 1, progress);
   let d = '';
   for (let i = 0; i < SHAPE_POINTS; i += 1) {
-    const r =
-      (mean + (from[i] - fromMean) * fromWeight + (to[i] - toMean) * toWeight) *
-      size;
+    const target =
+      to[(((i + offset) % SHAPE_POINTS) + SHAPE_POINTS) % SHAPE_POINTS];
+    const r = (from[i] + (target - from[i]) * progress) * size;
     const theta = (i / SHAPE_POINTS) * Math.PI * 2;
     const x = (center + r * Math.cos(theta)).toFixed(2);
     const y = (center + r * Math.sin(theta)).toFixed(2);

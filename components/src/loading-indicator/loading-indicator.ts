@@ -5,7 +5,12 @@ import styles from './loading-indicator.scss';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import type { ARIAMixinStrict } from '@/__internal/aria/aria.js';
-import { blendPath, SHAPE_RADII } from './shapes.js';
+import {
+  blendPath,
+  PAIR_OFFSETS,
+  SHAPE_POINTS,
+  SHAPE_RADII,
+} from './shapes.js';
 
 // One shape change every STEP_MS. Each morph eases in and out over the whole step, so the shape
 // never snaps and never stops.
@@ -17,6 +22,20 @@ const STEP_TURN_DEG = 45;
 
 /** Ease in and out over 0..1, with zero speed at both ends. */
 const easeInOut = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
+
+const DEG_PER_SAMPLE = 360 / SHAPE_POINTS;
+const CYCLE_OFFSET = PAIR_OFFSETS.reduce((sum, k) => sum + k, 0);
+
+/**
+ * Degrees to turn the drawing by at the start of `step`: the morphs before it each ended on the
+ * next shape turned back by its pair offset, and this keeps the next morph starting from there.
+ */
+function offsetTurn(step: number): number {
+  const count = PAIR_OFFSETS.length;
+  let samples = Math.floor(step / count) * CYCLE_OFFSET;
+  for (let i = 0; i < step % count; i += 1) samples += PAIR_OFFSETS[i];
+  return -samples * DEG_PER_SAMPLE;
+}
 
 const VIEWBOX = 100;
 const CENTER = VIEWBOX / 2;
@@ -105,12 +124,20 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
 
     shape.setAttribute(
       'd',
-      blendPath(from, to, progress, SHAPE_RADIUS, CENTER),
+      blendPath(
+        from,
+        to,
+        progress,
+        SHAPE_RADIUS,
+        CENTER,
+        PAIR_OFFSETS[step % count],
+      ),
     );
-    const turn = reduced
+    const base = reduced
       ? (elapsed / 1000) * REDUCED_DEG_PER_S
       : (elapsed / 1000) * BASE_DEG_PER_S + (step + progress) * STEP_TURN_DEG;
-    shape.style.transform = `rotate(${turn % 360}deg)`;
+    const turn = base + offsetTurn(step);
+    shape.style.transform = `rotate(${((turn % 360) + 360) % 360}deg)`;
   }
 
   override firstUpdated() {
