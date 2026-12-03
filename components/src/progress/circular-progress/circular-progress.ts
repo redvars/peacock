@@ -1,8 +1,28 @@
-import { html, nothing } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import styles from './circular-progress.scss';
 import { ProgressBase } from '../progress-base.js';
+
+/**
+ * The ring for `wavy`: radius 6 around (8, 8), rippling by WAVE_AMPLITUDE with WAVE_COUNT waves.
+ * Its `pathLength` is set to the plain circle's circumference, so the dash maths (and the
+ * indeterminate keyframes) are the same for both.
+ */
+const WAVE_COUNT = 8;
+const WAVE_AMPLITUDE = 0.4;
+const WAVY_RING = (() => {
+  const points = 240;
+  let d = '';
+  for (let i = 0; i <= points; i += 1) {
+    const theta = (i / points) * Math.PI * 2;
+    const r = 6 + WAVE_AMPLITUDE * Math.sin(WAVE_COUNT * theta);
+    const x = (8 + r * Math.cos(theta)).toFixed(3);
+    const y = (8 + r * Math.sin(theta)).toFixed(3);
+    d += `${i === 0 ? 'M' : 'L'}${x} ${y}`;
+  }
+  return d;
+})();
 
 /**
  * @label Circular Progress
@@ -14,7 +34,9 @@ import { ProgressBase } from '../progress-base.js';
  * range. The visible <code>label</code> names the indicator through
  * <code>aria-labelledby</code>; without one, an <code>aria-label</code> on the element names it,
  * else it is named "Loading". With
- * <code>indeterminate</code> it spins, for a wait of unknown length.</p>
+ * <code>indeterminate</code> it spins, for a wait of unknown length. <code>wavy</code> draws the
+ * indicator as a rippling ring, the M3 Expressive style; for short waits also consider
+ * <code>wc-loading-indicator</code>.</p>
  * @tags display
  *
  * @example
@@ -32,6 +54,10 @@ export class CircularProgress extends ProgressBase {
     const radius = 6;
     const circumference = 2 * Math.PI * radius;
     const offset = circumference - (percentage / 100) * circumference;
+    const indicatorStyle = {
+      strokeDasharray: `${circumference}`,
+      strokeDashoffset: this.indeterminate ? undefined : `${offset}`,
+    };
 
     return html`
       <div
@@ -39,6 +65,7 @@ export class CircularProgress extends ProgressBase {
           'circular-progress': true,
           indeterminate: this.indeterminate,
           inline: this.inline,
+          wavy: this.wavy,
         })}"
         role="progressbar"
         aria-labelledby=${this.label ? 'label' : nothing}
@@ -52,16 +79,20 @@ export class CircularProgress extends ProgressBase {
         <div class="circular-progress-container">
           <svg viewBox="0 0 16 16">
             <circle class="track" cx="8" cy="8" r="6"></circle>
-            <circle
-              class="active-indicator"
-              cx="8"
-              cy="8"
-              r="6"
-              style="${styleMap({
-                strokeDasharray: `${circumference}`,
-                strokeDashoffset: this.indeterminate ? undefined : `${offset}`,
-              })}"
-            ></circle>
+            ${this.wavy && !this.__complete
+              ? svg`<path
+                  class="active-indicator"
+                  d=${WAVY_RING}
+                  pathLength=${circumference}
+                  style="${styleMap(indicatorStyle)}"
+                ></path>`
+              : svg`<circle
+                  class="active-indicator"
+                  cx="8"
+                  cy="8"
+                  r="6"
+                  style="${styleMap(indicatorStyle)}"
+                ></circle>`}
           </svg>
         </div>
 

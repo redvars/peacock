@@ -1,0 +1,15 @@
+---
+export const title = 'Wavy';
+export const order = 150;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  <code>wavy</code> draws the indicator as a rippling ring, the Material 3 Expressive style. It
+  reads best at larger sizes and turns back into a plain ring when the task is complete. For short
+  waits of unknown length, also consider <a href='/components/loading-indicator'>Loading Indicator</a>.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-circular-progress wavy value='65' style='--progress-height: 3rem'></wc-circular-progress>
+  <wc-circular-progress wavy indeterminate style='--progress-height: 3rem'></wc-circular-progress>
+</DemoComponentCard>

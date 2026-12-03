@@ -97,3 +97,28 @@ describe('CircularProgress', () => {
     );
   });
 });
+
+describe('wavy progress', () => {
+  it('waves the linear bar until it is complete', async () => {
+    const el = await fixture<LinearProgress>(
+      html`<wc-linear-progress wavy value="40"></wc-linear-progress>`,
+    );
+    const root = el.shadowRoot!.querySelector('.linear-progress')!;
+    expect(root.classList.contains('wavy')).to.be.true;
+    expect(root.classList.contains('complete')).to.be.false;
+    el.value = 100;
+    await el.updateComplete;
+    expect(root.classList.contains('complete')).to.be.true;
+  });
+
+  it('draws a wavy ring that flattens to a circle when complete', async () => {
+    const el = await fixture<CircularProgress>(
+      html`<wc-circular-progress wavy value="40"></wc-circular-progress>`,
+    );
+    const indicator = () => el.shadowRoot!.querySelector('.active-indicator')!;
+    expect(indicator().tagName.toLowerCase()).to.equal('path');
+    el.value = 100;
+    await el.updateComplete;
+    expect(indicator().tagName.toLowerCase()).to.equal('circle');
+  });
+});

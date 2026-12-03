@@ -10,6 +10,12 @@ $border-width: 0.0625rem;
   gap: var(--button-group-spacing, var(--_button-group-spacing));
 }
 
+// Press feedback: the widths set while a button is pressed move on the fast spatial spring.
+slot::slotted(*) {
+  transition: width var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
+}
+
 // Size-specific rules (can be overridden by variant rules below)
 :host([size='xs']) {
   --_button-group-spacing: var(--spacing-200);

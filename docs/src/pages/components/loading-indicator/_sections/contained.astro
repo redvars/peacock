@@ -1,0 +1,13 @@
+---
+export const title = 'Contained';
+export const order = 200;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  <code>contained</code> draws the indicator on a round container, so it stays visible over
+  content, for example while pulling to refresh.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-loading-indicator contained></wc-loading-indicator>
+</DemoComponentCard>

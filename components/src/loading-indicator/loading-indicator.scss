@@ -1,0 +1,52 @@
+@use '../../scss/mixin';
+
+@include mixin.base-styles;
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+  --loading-indicator-size: 3rem;
+}
+
+.loading-indicator {
+  display: block;
+  width: var(--loading-indicator-size);
+  height: var(--loading-indicator-size);
+  border-radius: var(--shape-corner-full);
+  --_color: var(--loading-indicator-color, var(--color-primary));
+
+  &.contained {
+    background: var(
+      --loading-indicator-container-color,
+      var(--color-primary-container)
+    );
+    --_color: var(
+      --loading-indicator-color,
+      var(--color-on-primary-container)
+    );
+
+    // Keep some room between the shape and the container's edge.
+    svg {
+      scale: 0.84;
+    }
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .shape {
+    fill: var(--_color);
+    transform-origin: 50% 50%;
+    transform-box: view-box;
+  }
+}
+
+@media (forced-colors: active) {
+  .loading-indicator .shape {
+    fill: CanvasText;
+  }
+}

@@ -146,3 +146,71 @@
 }
 
 
+
+// ── Wavy (M3 Expressive) ──────────────────────────────────────────────
+// The filled part is masked with a repeating sine stroke that travels forward. The track stays
+// flat. Once the task is complete the mask goes and the bar settles back to a flat line.
+$wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10'%3E%3Cpath d='M0 5Q10 1 20 5T40 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+
+.linear-progress.wavy {
+  --_wave-height: calc(var(--progress-height) * 2.5);
+  --_wave-length: calc(var(--progress-height) * 10);
+
+  .progress-body .linear-progress-container {
+    align-items: center;
+    min-height: var(--_wave-height);
+
+    .track:after {
+      top: calc(var(--progress-height) / -2);
+    }
+
+    .active-indicator {
+      height: var(--_wave-height);
+      border-radius: 0;
+      mask-image: $wave;
+      mask-size: var(--_wave-length) var(--_wave-height);
+      mask-repeat: repeat-x;
+      mask-position: 0 50%;
+      animation: wave-travel 1s linear infinite;
+      transition:
+        width var(--duration-medium2) var(--easing-standard),
+        height var(--motion-spring-default-spatial-duration)
+          var(--motion-spring-default-spatial-easing);
+    }
+  }
+
+  &.indeterminate .progress-body .linear-progress-container .active-indicator {
+    animation:
+      active-indicator-indeterminate 3s var(--easing-linear) infinite,
+      wave-travel 1s linear infinite;
+  }
+
+  &.complete .progress-body .linear-progress-container .active-indicator {
+    height: var(--progress-height);
+    border-radius: var(--shape-corner-full);
+    mask-image: none;
+    animation: none;
+  }
+}
+
+@keyframes wave-travel {
+  to {
+    mask-position: var(--_wave-length) 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linear-progress.wavy:not(.indeterminate)
+    .progress-body
+    .linear-progress-container
+    .active-indicator {
+    animation: none;
+  }
+
+  .linear-progress.wavy.indeterminate
+    .progress-body
+    .linear-progress-container
+    .active-indicator {
+    animation: active-indicator-indeterminate 3s var(--easing-linear) infinite;
+  }
+}

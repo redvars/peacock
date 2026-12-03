@@ -1,0 +1,23 @@
+---
+export const title = 'Usage';
+export const order = 100;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  The loading indicator morphs between rounded shapes while it turns. Use it for waits of a few
+  seconds whose length is unknown, such as loading a page or refreshing content. For longer work,
+  or when progress is known, use <a href='/components/circular-progress'>Circular Progress</a> or
+  <a href='/components/linear-progress'>Linear Progress</a>.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-loading-indicator></wc-loading-indicator>
+</DemoComponentCard>
+
+<p>
+  It is named "Loading"; set <code>aria-label</code> to say what is loading.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-loading-indicator aria-label='Refreshing messages'></wc-loading-indicator>
+</DemoComponentCard>

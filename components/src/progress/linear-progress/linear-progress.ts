@@ -13,7 +13,8 @@ import { ProgressBase } from '../progress-base.js';
  * <p><code>value</code> runs from 0 to <code>max</code> (default 100) and is clamped into that
  * range. The visible <code>label</code> names the bar through <code>aria-labelledby</code>; without
  * one, an <code>aria-label</code> on the element names it, else it is named "Loading". Use <code>indeterminate</code> when the amount of work is not
- * known.</p>
+ * known. <code>wavy</code> draws the filled part as a moving wave, the M3 Expressive style; it
+ * flattens once the task is complete.</p>
  * @tags display
  *
  * @example
@@ -33,6 +34,8 @@ export class LinearProgress extends ProgressBase {
           'linear-progress': true,
           indeterminate: this.indeterminate,
           inline: this.inline,
+          wavy: this.wavy,
+          complete: this.__complete,
         })}"
       >
         ${this.label

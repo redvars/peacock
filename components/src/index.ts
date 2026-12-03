@@ -30,6 +30,7 @@ export { NotificationManager } from './notification-manager/notification-manager
 export { Tag } from './chip/tag/tag.js';
 export { LinearProgress } from './progress/linear-progress/linear-progress.js';
 export { CircularProgress } from './progress/circular-progress/circular-progress.js';
+export { LoadingIndicator } from './loading-indicator/loading-indicator.js';
 export { Skeleton } from './skeleton/skeleton.js';
 export { Field } from './field/field.js';
 export { Input } from './input/input.js';
