@@ -37,6 +37,40 @@
   scroll-snap-align: start;
 }
 
+// ── Hero layout (M3 Expressive) ──────────────────────────────────────────
+// One large slide with the next peeking in at the end. Slides are rounded and grow from a smaller
+// size as they scroll into place, then shrink a little as they leave, on a scroll-driven timeline.
+
+:host([layout='hero']) {
+  .track {
+    --_peek: var(--carousel-peek, 25%);
+
+    // Room after the last slide, so it can scroll to the start like the others.
+    &::after {
+      content: '';
+      flex: 0 0 calc(var(--_peek) - var(--_gap));
+    }
+  }
+
+  ::slotted(*) {
+    flex: 0 0 calc(100% - var(--_peek) - var(--_gap));
+    clip-path: inset(
+      0 round var(--carousel-slide-shape, var(--shape-corner-extra-large))
+    );
+    transform-origin: 0% 50%;
+    animation: carousel-hero linear both;
+    animation-timeline: view(inline);
+  }
+}
+
+// The `carousel-hero` keyframes live in carousel.ts: Sass cannot parse timeline-range selectors.
+
+@media (prefers-reduced-motion: reduce) {
+  :host([layout='hero']) ::slotted(*) {
+    animation: none;
+  }
+}
+
 // ── Controls ──────────────────────────────────────────────────────────────
 
 .controls {

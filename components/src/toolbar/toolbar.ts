@@ -91,6 +91,13 @@ export class Toolbar extends LitElement {
   orientation: 'horizontal' | 'vertical' = 'horizontal';
 
   /**
+   * Color scheme of a floating toolbar: `standard` (surface container, the default) or `vibrant`
+   * (primary container), the M3 Expressive scheme for a toolbar that should stand out.
+   */
+  @property({ type: String, reflect: true })
+  color: 'standard' | 'vibrant' = 'standard';
+
+  /**
    * Raises the floating toolbar to a higher elevation. Has no effect on the flat variant.
    */
   @property({ type: Boolean, reflect: true })

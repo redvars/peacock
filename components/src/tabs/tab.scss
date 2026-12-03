@@ -189,6 +189,10 @@
 
   
   &.active {
+    // M3 Expressive: the active label is emphasized.
+    .tab-content {
+      @include mixin.get-typography('title-small-emphasized');
+    }
 
     .indicator {
       opacity: 1;
@@ -251,6 +255,10 @@
 
 
   &.active {
+    // M3 Expressive: the active label is emphasized.
+    .tab-content {
+      @include mixin.get-typography('title-small-emphasized');
+    }
 
     .indicator {
       opacity: 1;

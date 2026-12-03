@@ -139,6 +139,11 @@
     padding-inline-start: 0;
   }
 
+  // M3 Expressive: a selected chip's label is emphasized.
+  &.selected .tag-content {
+    @include mixin.get-typography(label-large-emphasized);
+  }
+
   &.icon-slot-has-content .icon-slot-container, &.selected .icon-slot-container {
     padding-inline: calc(var(--chip-container-padding) / 2);
   }

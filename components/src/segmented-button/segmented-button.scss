@@ -98,6 +98,8 @@
 
     .content {
       color: var(--segmented-button-selected-label-text-color, var(--_segmented-button-selected-label-text-color));
+      // M3 Expressive: the selected label is emphasized.
+      @include mixin.get-typography(label-large-emphasized);
     }
 
     .state-layer {

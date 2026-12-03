@@ -13,3 +13,14 @@
 :host([variant='flat']) {
   --toolbar-container-color: transparent;
 }
+
+/* Vibrant: the M3 Expressive scheme for a toolbar that should stand out. */
+:host([color='vibrant']) {
+  --toolbar-container-color: var(--color-primary-container);
+  --toolbar-content-color: var(--color-on-primary-container);
+  --toolbar-icon-color: var(--color-on-primary-container);
+}
+
+:host([color='vibrant']) ::slotted(*) {
+  --text-button-label-text-color: var(--color-on-primary-container);
+}

@@ -243,3 +243,19 @@ describe('Toolbar', () => {
     });
   });
 });
+
+describe('Toolbar color', () => {
+  it('reflects the vibrant scheme and uses the primary container', async () => {
+    const el = await fixture<Toolbar>(
+      html`<wc-toolbar
+        color="vibrant"
+        style="--color-primary-container: rgb(1, 2, 3)"
+      ></wc-toolbar>`,
+    );
+    expect(el.getAttribute('color')).to.equal('vibrant');
+    const background = el.shadowRoot!.querySelector('.background')!;
+    expect(getComputedStyle(background).backgroundColor).to.equal(
+      'rgb(1, 2, 3)',
+    );
+  });
+});
