@@ -14,6 +14,8 @@ Peacock now follows Material 3 Expressive by default. Most of it changes only th
 - **New options:** `wavy` on `wc-linear-progress` and `wc-circular-progress`; `layout="hero"` and `layout="multi-browse"` on `wc-carousel`; `color="vibrant"` and `hide-on-scroll` on `wc-toolbar`. In `wc-button-group`, the pressed button widens while its neighbours make room.
 - **Emphasized labels:** the selected tab, segmented button and chip use the emphasized type style (semi-bold), so their labels get slightly wider when selected.
 - **High contrast:** themes built at standard or medium contrast now switch to high-contrast color roles when the system asks for more contrast (`prefers-contrast: more`). Set `data-contrast="standard"` on `<html>` to opt out, or `data-contrast="high"` to turn them on yourself.
+- **Spring motion everywhere:** controls, menus, tooltips, popovers, dialogs, snackbars, sheets and the drawer now move on the `--motion-spring-*` tokens, so some take a little longer (a dialog opens in about 410ms instead of 300ms). Sheets and the drawer use a spring that does not overshoot. `--modal-transition-duration` and `--modal-transition-easing` now set only the dialog's entrance.
+- **Tab panels:** in `wc-tab-group`, a newly shown panel slides in from the side of the tab that was picked.
 
 ## New in 4.7
 

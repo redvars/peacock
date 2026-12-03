@@ -137,9 +137,19 @@ export class TabGroup extends LitElement {
       tab.classList.toggle('next-tab', index >= 0 && i === index + 1);
     });
 
-    this.getTabPanels().forEach((panel, i) => {
+    const panels = this.getTabPanels();
+    const shown = panels.findIndex(panel => panel.active);
+    panels.forEach((panel, i) => {
+      const active = keyed ? panel.getAttribute('value') === key : i === index;
+      // M3 Expressive: a newly shown panel slides in from the side it sits on relative to the
+      // panel it replaces. The first panel shown does not move.
+      if (active && !panel.active && shown >= 0) {
+        panel.setAttribute('data-enter', i > shown ? 'end' : 'start');
+      } else if (!active) {
+        panel.removeAttribute('data-enter');
+      }
       // eslint-disable-next-line no-param-reassign
-      panel.active = keyed ? panel.getAttribute('value') === key : i === index;
+      panel.active = active;
     });
   }
 
