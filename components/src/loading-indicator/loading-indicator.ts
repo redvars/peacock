@@ -23,14 +23,10 @@ const CENTER = VIEWBOX / 2;
 // The shape fills about 38/48 of the box, as in M3.
 const SHAPE_RADIUS = VIEWBOX * 0.395;
 
+// Reduced motion keeps the morph, since the changing shape is what says "still loading", but
+// slower and with a slow steady turn instead of the swelling spin.
+const REDUCED_STEP_MS = 1200;
 const REDUCED_DEG_PER_S = 30;
-const REDUCED_MOTION_PATH = blendPath(
-  SHAPE_RADII[0],
-  SHAPE_RADII[0],
-  0,
-  SHAPE_RADIUS,
-  CENTER,
-);
 
 const REDUCED_MOTION =
   typeof window !== 'undefined' && window.matchMedia
@@ -49,7 +45,7 @@ const REDUCED_MOTION =
  * <p><code>contained</code> draws it on a round container, for use over content such as
  * pull-to-refresh. Set the size with <code>--loading-indicator-size</code> (48px by default).</p>
  * <p>It is named "Loading" unless an <code>aria-label</code> on the element names it. With
- * reduced motion the shape stops morphing and only turns slowly.</p>
+ * reduced motion it morphs more slowly and turns at a slow, steady speed.</p>
  * @tags display
  *
  * @cssprop --loading-indicator-size - Width and height. Defaults to 3rem.
@@ -76,9 +72,6 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
 
   private _start = 0;
 
-  /** Whether the reduced-motion shape is drawn, so later frames only turn it. */
-  private _still = false;
-
   override connectedCallback() {
     super.connectedCallback();
     this._start = performance.now();
@@ -102,31 +95,21 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
     const shape = this._shape;
     if (!shape) return;
 
-    // Reduced motion: one shape that only turns slowly. Switching shapes without the morph
-    // would jump every step.
-    if (REDUCED_MOTION?.matches) {
-      if (!this._still) {
-        shape.setAttribute('d', REDUCED_MOTION_PATH);
-        this._still = true;
-      }
-      shape.style.transform = `rotate(${((elapsed / 1000) * REDUCED_DEG_PER_S) % 360}deg)`;
-      return;
-    }
-    this._still = false;
-
+    const reduced = REDUCED_MOTION?.matches ?? false;
+    const stepMs = reduced ? REDUCED_STEP_MS : STEP_MS;
     const count = SHAPE_RADII.length;
-    const step = Math.floor(elapsed / STEP_MS);
+    const step = Math.floor(elapsed / stepMs);
     const from = SHAPE_RADII[step % count];
-
     const to = SHAPE_RADII[(step + 1) % count];
-    const progress = easeInOut((elapsed - step * STEP_MS) / STEP_MS);
+    const progress = easeInOut((elapsed - step * stepMs) / stepMs);
 
     shape.setAttribute(
       'd',
       blendPath(from, to, progress, SHAPE_RADIUS, CENTER),
     );
-    const turn =
-      (elapsed / 1000) * BASE_DEG_PER_S + (step + progress) * STEP_TURN_DEG;
+    const turn = reduced
+      ? (elapsed / 1000) * REDUCED_DEG_PER_S
+      : (elapsed / 1000) * BASE_DEG_PER_S + (step + progress) * STEP_TURN_DEG;
     shape.style.transform = `rotate(${turn % 360}deg)`;
   }
 

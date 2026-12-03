@@ -50,7 +50,7 @@ describe('LoadingIndicator', () => {
     expect(shape.getAttribute('d')).to.not.equal(first);
   });
 
-  it('holds one shape and only turns with reduced motion', async () => {
+  it('still morphs, more slowly, with reduced motion', async () => {
     await emulateMedia({ reducedMotion: 'reduce' });
     const el = await fixture<LoadingIndicator>(
       html`<wc-loading-indicator></wc-loading-indicator>`,
@@ -59,8 +59,8 @@ describe('LoadingIndicator', () => {
     await aTimeout(50);
     const first = shape.getAttribute('d');
     const turn = shape.style.transform;
-    await aTimeout(800);
-    expect(shape.getAttribute('d')).to.equal(first);
+    await aTimeout(400);
+    expect(shape.getAttribute('d')).to.not.equal(first);
     expect(shape.style.transform).to.not.equal(turn);
   });
 
