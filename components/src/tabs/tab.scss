@@ -41,7 +41,8 @@
     color: var(--_label-text-color);
     opacity: var(--_label-text-opacity, 1);
     transition:
-      color var(--duration-short4) var(--easing-standard),
+      color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing),
       opacity var(--motion-spring-fast-effects-duration)
         var(--motion-spring-fast-effects-easing);
     --icon-size: var(--tab-icon-size, var(--_tab-icon-size));
@@ -90,7 +91,8 @@
         var(--motion-spring-default-spatial-easing),
       opacity var(--motion-spring-fast-effects-duration)
         var(--motion-spring-fast-effects-easing),
-      background-color var(--duration-short4) var(--easing-standard);
+      background-color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     will-change: transform, opacity;
   }
 
@@ -111,11 +113,15 @@
    */
   .focus-ring {
     z-index: 2;
-    --focus-ring-container-shape-start-start: var(--_container-shape-start-start);
+    --focus-ring-container-shape-start-start: var(
+      --_container-shape-start-start
+    );
     --focus-ring-container-shape-start-end: var(--_container-shape-start-end);
     --focus-ring-container-shape-end-start: var(--_container-shape-end-start);
     --focus-ring-container-shape-end-end: var(--_container-shape-end-end);
-    --focus-ring-container-shape-variant: var(--_container-corner-shape-variant);
+    --focus-ring-container-shape-variant: var(
+      --_container-corner-shape-variant
+    );
   }
 
   .ripple {
@@ -139,8 +145,6 @@
   }
 }
 
-
-
 :host-context([variant='primary']) .tab {
   --_container-padding: 1rem;
   --_tab-icon-size: 1.5rem;
@@ -163,9 +167,7 @@
     inset: 3px 3px 4px 3px;
   }
 
-
   .tab-content {
-
     flex-direction: column;
 
     .icon-section {
@@ -185,9 +187,6 @@
     }
   }
 
-    
-
-  
   &.active {
     // M3 Expressive: the active label is emphasized.
     .tab-content {
@@ -252,7 +251,6 @@
       margin-inline-start: var(--_tab-badge-label-spacing);
     }
   }
-
 
   &.active {
     // M3 Expressive: the active label is emphasized.

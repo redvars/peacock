@@ -1,7 +1,13 @@
 ---
 import Layout from '../../layouts/Foundations.astro';
 import Highlighter from '../../components/Highlighter.astro';
-import { DURATIONS, EASINGS, LONGEST_DURATION } from '../../_data/foundations.ts';
+import { DURATIONS, EASINGS, LONGEST_DURATION, SPRINGS_LIST } from '../../_data/foundations.ts';
+
+const springUsage = `.chip {
+  transition:
+    border-radius var(--motion-spring-fast-spatial-duration) var(--motion-spring-fast-spatial-easing),
+    background-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
+}`;
 
 const usage = `.panel {
   transition: transform var(--duration-medium2) var(--easing-emphasized-decelerate);
@@ -16,8 +22,51 @@ const usage = `.panel {
 
 <Layout
   title='Motion'
-  description='Duration and easing tokens from Material 3. Short durations suit small changes such as a checkbox, long ones suit large movements such as a sheet sliding in. Hover or focus a track to see a token in action.'
+  description='Spring, duration and easing tokens from Material 3 Expressive. Components move on springs; the duration and easing tokens remain for your own transitions. Hover or focus a track to see a token in action.'
 >
+  <section class='foundation-section' aria-labelledby='springs-title'>
+    <h2 class='text-headline-small' id='springs-title'>Springs</h2>
+    <p class='text-body-large'>
+      Material 3 Expressive moves components with springs instead of fixed curves. CSS has no spring
+      timing function, so each spring is simulated when the tokens are built and stored as a
+      <code class='text-code-block'>linear()</code> easing plus the time it takes to settle. Always use
+      the pair together. <strong>Spatial</strong> springs, for position, size and shape, overshoot a
+      little. <strong>Effects</strong> springs, for color and opacity, never overshoot.
+    </p>
+    <ul class='motion-list'>
+      {SPRINGS_LIST.map(spring => (
+        <li class='motion-row'>
+          <div class='motion-meta'>
+            <code class='text-code-small'>{spring.easingVariable}</code>
+            <code class='text-code-small'>{spring.durationVariable}</code>
+            <span class='text-label-medium foundation-muted'>
+              {spring.ms}ms · stiffness {spring.stiffness}, damping ratio {spring.damping}
+            </span>
+            <span class='text-body-small foundation-muted'>{spring.description}</span>
+          </div>
+          <div class='easing-demo'>
+            <svg class='easing-curve' viewBox='0 0 100 100' aria-hidden='true'>
+              <path class='easing-axis' d='M 0 20 V 100 H 100' />
+              <path class='easing-path' d={spring.path} />
+            </svg>
+            <div
+              class='motion-track'
+              tabindex='0'
+              role='img'
+              aria-label={`Dot moving with the ${spring.name} spring`}
+              style={`--motion-duration: var(${spring.durationVariable}); --motion-easing: var(${spring.easingVariable});`}
+            ></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class='text-body-medium foundation-muted'>
+      When the system asks for reduced motion, spatial springs take no time and effects become a short linear fade, so
+      components that use the tokens need no media query of their own.
+    </p>
+    <Highlighter lang='css'><Fragment set:text={springUsage} /></Highlighter>
+  </section>
+
   <section class='foundation-section' aria-labelledby='durations-title'>
     <h2 class='text-headline-small' id='durations-title'>Durations</h2>
     <ul class='motion-list'>

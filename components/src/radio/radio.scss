@@ -51,7 +51,8 @@
     inset: 0;
     border-radius: 50%;
     opacity: 0;
-    transition: opacity var(--duration-short2) var(--easing-standard);
+    transition: opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
   }
 
   .outer-circle {
@@ -61,7 +62,8 @@
     border: 2px solid var(--radio-unselected-color);
     border-radius: 50%;
     box-sizing: border-box;
-    transition: border-color var(--duration-short2) var(--easing-standard);
+    transition: border-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
   }
 
   .inner-circle {
@@ -73,8 +75,10 @@
     opacity: 0;
     transform: scale(0.5);
     transition:
-      transform var(--duration-short2) var(--easing-standard),
-      opacity var(--duration-short2) var(--easing-standard);
+      transform var(--motion-spring-fast-spatial-duration)
+        var(--motion-spring-fast-spatial-easing),
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
   }
 
   .label {

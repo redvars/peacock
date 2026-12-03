@@ -22,12 +22,13 @@
   transform: scale(0);
   opacity: 0;
 
-  --_tooltip-duration: var(--duration-short2, 0.1s);
+  --_tooltip-duration: var(--motion-spring-fast-effects-duration, 0.1s);
+  --_tooltip-easing: var(--motion-spring-fast-effects-easing, ease-in-out);
 
   /* `allow-discrete` keeps the tooltip in the top layer while it fades out. */
   transition:
-    transform var(--_tooltip-duration) ease-in-out,
-    opacity var(--_tooltip-duration) ease-in-out,
+    transform var(--_tooltip-duration) var(--_tooltip-easing),
+    opacity var(--_tooltip-duration) var(--_tooltip-easing),
     display var(--_tooltip-duration) allow-discrete,
     overlay var(--_tooltip-duration) allow-discrete;
 }
@@ -36,6 +37,11 @@
   pointer-events: auto;
   transform: none;
   opacity: 1;
+  // M3 Expressive: it pops in on the fast spatial spring and fades out without overshoot.
+  transition-duration: var(--motion-spring-fast-spatial-duration, 0.1s),
+    var(--_tooltip-duration);
+  transition-timing-function: var(--motion-spring-fast-spatial-easing, ease-out),
+    var(--_tooltip-easing);
 
   @starting-style {
     transform: scale(0);

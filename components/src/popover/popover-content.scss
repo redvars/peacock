@@ -19,8 +19,8 @@
   left: 0;
   z-index: var(--z-index-popover, 1000);
 
-  --_popover-duration: var(--duration-short2, 0.1s);
-  --_popover-easing: var(--easing-standard, ease-in-out);
+  --_popover-duration: var(--motion-spring-fast-effects-duration, 0.1s);
+  --_popover-easing: var(--motion-spring-fast-effects-easing, ease-in-out);
 
   /* Keep the panel in the top layer while it fades out. */
   transition:
@@ -71,6 +71,11 @@
 :host([open]:not([popover])) .popover-content {
   transform: none;
   opacity: 1;
+  // M3 Expressive: it grows open on the default spatial spring and fades out without overshoot.
+  transition-duration: var(--motion-spring-default-spatial-duration, 0.1s),
+    var(--_popover-duration);
+  transition-timing-function: var(--motion-spring-default-spatial-easing, ease-out),
+    var(--_popover-easing);
 
   @starting-style {
     transform: scale(0.9);

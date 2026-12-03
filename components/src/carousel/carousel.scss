@@ -142,8 +142,10 @@
     border-radius: var(--shape-corner-full);
     background-color: var(--color-outline-variant);
     transition:
-      inline-size var(--duration-short4) var(--easing-standard),
-      background-color var(--duration-short4) var(--easing-standard);
+      inline-size var(--motion-spring-fast-spatial-duration)
+        var(--motion-spring-fast-spatial-easing),
+      background-color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
   }
 
   &:hover::before {

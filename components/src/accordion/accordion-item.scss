@@ -19,8 +19,10 @@
   );
   overflow: hidden; // clip children to border-radius
   transition:
-    background-color var(--duration-medium1) var(--easing-standard),
-    border-color var(--duration-medium1) var(--easing-standard);
+    background-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    border-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
   // ─── Header ────────────────────────────────────────────────────────────────
   // Row of [button: title + description] [actions] [toggle icon]. The button stays `position: static`
@@ -63,7 +65,8 @@
       inset: 0;
       background-color: var(--color-on-surface);
       opacity: 0;
-      transition: opacity var(--duration-short4) var(--easing-standard);
+      transition: opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     }
 
     &:not(:disabled):hover::before {
@@ -130,7 +133,8 @@
     --icon-size: 1.5rem;
     --icon-color: var(--color-on-surface-variant);
     flex-shrink: 0;
-    transition: transform var(--duration-medium1) var(--easing-standard);
+    transition: transform var(--motion-spring-default-spatial-duration)
+      var(--motion-spring-default-spatial-easing);
   }
 
   // ─── Expandable Content ─────────────────────────────────────────────────────
@@ -138,8 +142,8 @@
   .panel-content {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows var(--duration-medium1)
-      var(--easing-standard);
+    transition: grid-template-rows var(--motion-spring-default-spatial-duration)
+      var(--motion-spring-default-spatial-easing);
   }
 
   .content-inner {
