@@ -65,4 +65,11 @@ jobs:
           cd ../components
           npm ci
           npm run build
-          npm publish --access public  # Added access flag for safety
+          # Publish only a new version; merges that don't bump package.json skip this.
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is already on npm; skipping publish."
+          else
+            npm publish --access public
+          fi
