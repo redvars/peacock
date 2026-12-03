@@ -46,9 +46,9 @@
   top: calc(var(--_y, 0px) - var(--tour-spotlight-padding));
   // stylelint-disable-next-line property-disallowed-list
   left: calc(var(--_x, 0px) - var(--tour-spotlight-padding));
-  transition-duration: var(--duration-medium2, 0.3s);
+  transition-duration: var(--motion-spring-default-spatial-duration);
   transition-property: top, left, inline-size, block-size;
-  transition-timing-function: var(--easing-standard, ease-in-out);
+  transition-timing-function: var(--motion-spring-default-spatial-easing);
 }
 
 // A step without a target: dim the whole page.

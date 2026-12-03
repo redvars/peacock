@@ -101,7 +101,8 @@
 }
 
 .expander-icon {
-  transition: transform var(--duration-short4) var(--easing-standard);
+  transition: transform var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
 }
 
 // The collapsed arrow points to the end side: mirrored in right-to-left.

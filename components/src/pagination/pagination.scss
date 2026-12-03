@@ -77,7 +77,8 @@
   color: var(--color-on-surface-variant);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color var(--duration-short2, 100ms) ease;
+  transition: background-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &:hover {
     background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);

@@ -36,7 +36,8 @@
   cursor: col-resize;
   touch-action: none;
   outline: none;
-  transition: background-color var(--duration-short2, 100ms) linear;
+  transition: background-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &::before {
     content: '';

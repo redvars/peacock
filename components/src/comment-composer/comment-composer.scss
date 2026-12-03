@@ -21,7 +21,8 @@
   border: 1px solid var(--color-outline-variant);
   border-radius: var(--shape-corner-medium);
   background: var(--comment-composer-background, var(--color-surface));
-  transition: border-color 0.12s ease;
+  transition: border-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 }
 
 .composer:hover .box {

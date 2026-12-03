@@ -41,7 +41,7 @@
     path {
       fill: none;
       stroke-linecap: round;
-      transition: stroke-dashoffset var(--duration-medium2) var(--easing-standard);
+      transition: stroke-dashoffset var(--motion-spring-default-effects-duration) var(--motion-spring-default-effects-easing);
     }
 
     .track {

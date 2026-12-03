@@ -56,7 +56,8 @@
       background: var(--color-on-surface);
       opacity: 0;
       pointer-events: none;
-      transition: opacity var(--duration-short4) var(--easing-standard);
+      transition: opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     }
 
     &:hover::before {

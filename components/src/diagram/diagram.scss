@@ -136,7 +136,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
-  transition: stroke-width 150ms ease;
+  transition: stroke-width var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &.variant-dashed {
     stroke-dasharray: 6 6;

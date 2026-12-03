@@ -3,8 +3,10 @@
 .slice {
   stroke: none;
   transition:
-    opacity var(--duration-short3) var(--easing-standard),
-    transform var(--duration-short4) var(--easing-emphasized-decelerate);
+    opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    transform var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
 }
 
 .slice-label {

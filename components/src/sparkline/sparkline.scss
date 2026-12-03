@@ -73,13 +73,16 @@
 @media (prefers-reduced-motion: no-preference) {
   .line,
   .area {
-    transition: d var(--duration-medium, 250ms) var(--easing-standard, ease);
+    transition: d var(--motion-spring-default-effects-duration)
+      var(--motion-spring-default-effects-easing);
   }
 
   .bar {
     transition:
-      y var(--duration-medium, 250ms) var(--easing-standard, ease),
-      height var(--duration-medium, 250ms) var(--easing-standard, ease);
+      y var(--motion-spring-default-effects-duration)
+        var(--motion-spring-default-effects-easing),
+      height var(--motion-spring-default-effects-duration)
+        var(--motion-spring-default-effects-easing);
   }
 }
 

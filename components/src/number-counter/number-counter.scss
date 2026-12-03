@@ -21,7 +21,7 @@
 .digit-content {
   display: flex;
   flex-direction: column;
-  transition: transform var(--duration-long1) var(--easing-standard);
+  transition: transform var(--motion-spring-default-spatial-duration) var(--motion-spring-default-spatial-easing);
 }
 
 .each-digit, .digit-separator {

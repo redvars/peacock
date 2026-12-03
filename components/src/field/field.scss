@@ -229,7 +229,7 @@
     --_container-color: var(--field-container-color, transparent);
     --_outline-width: var(--field-outline-width, 0.0625rem);
     --_label-text-color: var(--field-label-text-color, var(--color-on-surface-variant));
-    --_label-motion: var(--duration-short3, 150ms) var(--easing-emphasized, cubic-bezier(0.2, 0, 0, 1));
+    --_label-motion: var(--motion-spring-fast-spatial-duration) var(--motion-spring-fast-spatial-easing);
     // The notch starts 12px in and pads the label by 4px each side, so the floating label lines
     // up with the text at 16px. It is never narrower than the start corners.
     --_notch-start: max(

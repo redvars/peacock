@@ -546,7 +546,8 @@
     gap: 2px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.12s ease;
+    transition: opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
     &.visible {
       opacity: 1;

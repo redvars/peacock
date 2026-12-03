@@ -70,7 +70,7 @@
   cursor: pointer;
   outline: none;
   touch-action: none;
-  transition: box-shadow 150ms ease, border-color 150ms ease, opacity 150ms ease;
+  transition: box-shadow var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing), border-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing), opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   &:hover {
     border-color: var(--color-outline);
@@ -258,7 +258,7 @@
   display: inline-flex;
   gap: 4px;
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   button {
     @include mixin.reset-button-styles;
@@ -284,7 +284,7 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   &.is-path {
     stroke: var(--color-primary);

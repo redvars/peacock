@@ -16,7 +16,8 @@
   background: var(--prompt-input-background, var(--color-surface));
   border: 1px solid var(--color-outline);
   border-radius: calc(var(--_line) / 2 + var(--spacing-200, 1rem));
-  transition: border-color 0.12s ease;
+  transition: border-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &.focused {
     border-color: var(--color-primary);

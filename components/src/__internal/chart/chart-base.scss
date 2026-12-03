@@ -68,7 +68,8 @@
   stroke: var(--_chart-cursor-color);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration-short2) var(--easing-standard);
+  transition: opacity var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &.is-visible {
     opacity: 0.08;
@@ -80,7 +81,8 @@
 }
 
 .mark {
-  transition: opacity var(--duration-short3) var(--easing-standard);
+  transition: opacity var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &.is-dimmed {
     opacity: var(--_chart-dim-opacity);

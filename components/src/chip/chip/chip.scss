@@ -195,7 +195,8 @@
 
 .elevation {
   --elevation-level: 0;
-  transition-duration: 280ms;
+  transition-duration: var(--motion-spring-default-effects-duration);
+  transition-timing-function: var(--motion-spring-default-effects-easing);
   --elevation-container-shape: var(--_chip-shape);
 }
 

@@ -82,11 +82,11 @@
 
   &:not(.indeterminate) {
     .track-start {
-      transition: width var(--duration-medium2) var(--easing-standard);
+      transition: width var(--motion-spring-default-effects-duration) var(--motion-spring-default-effects-easing);
     }
 
     .active-indicator {
-      transition: width var(--duration-medium2) var(--easing-standard);
+      transition: width var(--motion-spring-default-effects-duration) var(--motion-spring-default-effects-easing);
     }
   }
 
@@ -173,7 +173,7 @@ $wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
       mask-position: 0 50%;
       animation: wave-travel 1s linear infinite;
       transition:
-        width var(--duration-medium2) var(--easing-standard),
+        width var(--motion-spring-default-effects-duration) var(--motion-spring-default-effects-easing),
         height var(--motion-spring-default-spatial-duration)
           var(--motion-spring-default-spatial-easing);
     }

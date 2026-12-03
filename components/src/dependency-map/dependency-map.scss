@@ -141,7 +141,8 @@
 .dm-edge {
   --_edge: var(--dependency-map-edge-color);
 
-  transition: opacity 200ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &.is-warning {
     --_edge: var(--color-warning);
@@ -224,7 +225,8 @@
   transition:
     box-shadow 150ms ease,
     border-color 150ms ease,
-    opacity 200ms ease;
+    opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
   &:hover {
     border-color: var(--color-outline);

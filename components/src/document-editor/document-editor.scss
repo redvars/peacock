@@ -185,7 +185,7 @@
   border-radius: var(--shape-corner-medium);
   background: var(--color-surface);
   box-shadow: var(--elevation-level1);
-  transition: top 0.15s ease;
+  transition: top var(--motion-spring-fast-spatial-duration) var(--motion-spring-fast-spatial-easing);
 }
 
 ::slotted([data-active]) {

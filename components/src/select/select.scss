@@ -98,7 +98,8 @@
 .dropdown-icon {
   --icon-size: 1.5rem;
   --icon-color: var(--color-on-surface-variant);
-  transition: transform 200ms ease;
+  transition: transform var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
   flex-shrink: 0;
 
   &.dropdown-icon--open {

@@ -140,8 +140,8 @@
   --navigation-drawer-width: 100%;
 
   &[open] {
-    animation: app-shell-slide-in var(--duration-medium2, 300ms)
-      var(--easing-emphasized-decelerate, ease-out);
+    animation: app-shell-slide-in var(--motion-spring-slow-effects-duration)
+      var(--motion-spring-slow-effects-easing);
   }
 
   &:dir(rtl)[open] {

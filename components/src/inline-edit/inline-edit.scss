@@ -42,8 +42,8 @@
 
 .editable .text {
   cursor: text;
-  transition: background-color var(--duration-short2, 100ms)
-    var(--easing-standard, ease);
+  transition: background-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &:hover {
     background-color: var(--_hover-color);

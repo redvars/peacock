@@ -77,7 +77,8 @@
 .erd-relation {
   --_line: var(--erd-relation-color);
 
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &.is-lit,
   &.is-selected {
@@ -169,7 +170,8 @@
   transition:
     box-shadow 150ms ease,
     border-color 150ms ease,
-    opacity 150ms ease;
+    opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
   &:hover {
     border-color: var(--color-outline);
@@ -413,7 +415,8 @@
 
 .erd-remove {
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   .erd-row:hover &,
   &:focus-within {
@@ -436,7 +439,8 @@
   cursor: crosshair;
   opacity: 0;
   transition:
-    opacity 120ms ease,
+    opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
     transform 120ms ease;
 
   .erd-row:hover &,
