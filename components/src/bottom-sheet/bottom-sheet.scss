@@ -10,8 +10,10 @@
   --bottom-sheet-shape: var(--shape-corner-extra-large, 28px);
   --bottom-sheet-max-height: 90dvh;
   --bottom-sheet-handle-color: var(--color-on-surface-variant, #49454f);
-  --bottom-sheet-transition-duration: var(--duration-medium2, 300ms);
-  --bottom-sheet-transition-easing: var(--easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  // M3 Expressive: the sheet slides on the slow effects spring. It is critically damped, because an
+  // overshoot would open a gap at the edge the sheet is attached to.
+  --bottom-sheet-transition-duration: var(--motion-spring-slow-effects-duration, 300ms);
+  --bottom-sheet-transition-easing: var(--motion-spring-slow-effects-easing, cubic-bezier(0.2, 0, 0, 1));
 }
 
 /* The native dialog: reset its UA box; the scrim and the sheet are drawn inside it. */

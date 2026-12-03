@@ -73,13 +73,16 @@
 }
 
 .snackbar.open {
-  animation: snackbar-enter var(--duration-medium1, 300ms) var(--easing-standard, cubic-bezier(0.2, 0, 0, 1)) both;
+  // M3 Expressive: it rises in on the default spatial spring and fades out without overshoot.
+  animation: snackbar-enter var(--motion-spring-default-spatial-duration, 300ms)
+    var(--motion-spring-default-spatial-easing, cubic-bezier(0.2, 0, 0, 1)) both;
   display: inline-flex;
   pointer-events: auto;
 }
 
 .snackbar.open.dismissing {
-  animation: snackbar-exit var(--duration-short2, 150ms) var(--easing-standard, cubic-bezier(0.2, 0, 0, 1)) forwards;
+  animation: snackbar-exit var(--motion-spring-fast-effects-duration, 150ms)
+    var(--motion-spring-fast-effects-easing, cubic-bezier(0.2, 0, 0, 1)) forwards;
   pointer-events: none;
 }
 

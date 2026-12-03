@@ -149,8 +149,10 @@
     pointer-events: none;
     z-index: 1;
     transition:
-      color var(--duration-short4, 200ms) var(--easing-standard, ease),
-      font-weight var(--duration-short4, 200ms) var(--easing-standard, ease);
+      color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing),
+      font-weight var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
   }
 
   /* Hide label when collapsed via class */

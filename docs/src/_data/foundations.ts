@@ -8,6 +8,7 @@ import {
   type ThemeConfig,
 } from '../../../design-tokens/src/engine/index.mjs';
 import { ROLES } from '../../../design-tokens/src/engine/roles.mjs';
+import { settleTime, springPosition, SPRINGS } from '../../../design-tokens/src/engine/motion.mjs';
 import { createShapeTokens, SHAPE_PRESETS } from '../../../design-tokens/src/engine/shape.mjs';
 // Same import attributes as the engine's static-tokens.mjs, which Vite requires.
 import accents from '../../../design-tokens/src/tokens/primitive/colors/accents.json' with { type: 'json' };
@@ -370,6 +371,49 @@ export const EASINGS: Easing[] = tokenEntries<DtcgToken>(motion.easing).map(([na
     value: `cubic-bezier(${[x1, y1, x2, y2].join(', ')})`,
     path: `M ${point(0, 0)} C ${point(x1, y1)}, ${point(x2, y2)}, ${point(1, 1)}`,
     description: EASING_USES[name] ?? token.$description ?? '',
+  };
+});
+
+export interface Spring {
+  name: string;
+  durationVariable: string;
+  easingVariable: string;
+  ms: number;
+  stiffness: number;
+  damping: number;
+  /** SVG path of position over time, in a 100 × 100 box with room above for overshoot. */
+  path: string;
+  description: string;
+}
+
+const SPRING_USES: Record<string, string> = {
+  'fast-spatial': 'Small components moving or changing shape: switch handles, checkboxes, pressed buttons.',
+  'default-spatial': 'Medium movements: menus, dialogs, carousels and toolbars.',
+  'slow-spatial': 'Large or full-screen movements.',
+  'fast-effects': 'Quick color and opacity changes, such as hover and selection.',
+  'default-effects': 'Fades of medium elements, such as a scrim.',
+  'slow-effects': 'Slow fades, and slides from an edge where an overshoot would open a gap, such as sheets.',
+};
+
+export const SPRINGS_LIST: Spring[] = Object.entries(
+  SPRINGS as Record<string, { stiffness: number; damping: number }>,
+).map(([name, spring]) => {
+  const duration = settleTime(spring);
+  const points: string[] = [];
+  for (let i = 0; i <= 50; i++) {
+    const t = i / 50;
+    const y = springPosition(t * duration, spring);
+    points.push(`${Math.round(t * 1000) / 10} ${Math.round((100 - y * 80) * 10) / 10}`);
+  }
+  return {
+    name,
+    durationVariable: `--motion-spring-${name}-duration`,
+    easingVariable: `--motion-spring-${name}-easing`,
+    ms: Math.round(duration * 1000),
+    stiffness: spring.stiffness,
+    damping: spring.damping,
+    path: `M ${points.join(' L ')}`,
+    description: SPRING_USES[name] ?? '',
   };
 });
 

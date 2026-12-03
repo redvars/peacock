@@ -11,8 +11,12 @@
   --modal-min-width: 280px;
   --modal-max-width: 560px;
   --modal-max-height: 90dvh;
-  --modal-transition-duration: var(--duration-medium2);
-  --modal-transition-easing: var(--easing-emphasized);
+  // M3 Expressive: the dialog grows in on the default spatial spring; the scrim and the exit use
+  // the effects spring, which never overshoots.
+  --modal-transition-duration: var(--motion-spring-default-spatial-duration);
+  --modal-transition-easing: var(--motion-spring-default-spatial-easing);
+  --_modal-fade-duration: var(--motion-spring-default-effects-duration);
+  --_modal-fade-easing: var(--motion-spring-default-effects-easing);
   --modal-heading-color: var(--color-on-surface);
   --modal-subheading-color: var(--color-on-surface-variant);
   --modal-content-color: var(--color-on-surface-variant);
@@ -50,7 +54,7 @@
   inset: 0;
   opacity: 0;
   position: absolute;
-  transition: opacity var(--modal-transition-duration) var(--modal-transition-easing);
+  transition: opacity var(--_modal-fade-duration) var(--_modal-fade-easing);
 }
 
 .scrim.visible {
@@ -93,7 +97,7 @@
   }
 
   &:not(.open) {
-    animation: modal-exit var(--modal-transition-duration) var(--modal-transition-easing) forwards;
+    animation: modal-exit var(--_modal-fade-duration) var(--_modal-fade-easing) forwards;
   }
 }
 

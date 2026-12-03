@@ -67,8 +67,10 @@
   );
   translate: var(--_optical-offset) 0;
   transition:
-    transform 200ms var(--easing-standard),
-    translate 200ms var(--easing-standard);
+    transform var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    translate var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
 }
 
 :host(:dir(rtl)) .dropdown-icon {

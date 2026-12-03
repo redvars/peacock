@@ -64,7 +64,8 @@
     border: 2px solid var(--checkbox-unselected-color);
     border-radius: var(--checkbox-border-radius);
     box-sizing: border-box;
-    transition: border-color var(--duration-short2) var(--easing-standard);
+    transition: border-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
   }
 
   .background {
@@ -76,8 +77,10 @@
     opacity: 0;
     transform: scale(0);
     transition:
-      transform var(--duration-short2) var(--easing-standard),
-      opacity var(--duration-short2) var(--easing-standard);
+      transform var(--motion-spring-fast-spatial-duration)
+        var(--motion-spring-fast-spatial-easing),
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
   }
 
   .icon {
@@ -90,19 +93,22 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     opacity: 0;
-    transition: opacity var(--duration-short1) var(--easing-standard);
+    transition: opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
     .checkmark {
       stroke-dasharray: 14;
       stroke-dashoffset: 14;
-      transition: stroke-dashoffset var(--duration-short4)
-        var(--easing-emphasized);
+      transition: stroke-dashoffset
+        var(--motion-spring-default-effects-duration)
+        var(--motion-spring-default-effects-easing);
     }
 
     .indeterminate {
       transform-origin: center;
       opacity: 0;
-      transition: opacity var(--duration-short1) var(--easing-standard);
+      transition: opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
     }
   }
 

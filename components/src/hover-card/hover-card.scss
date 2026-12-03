@@ -20,8 +20,8 @@
    */
   --hover-card-width: 20rem;
 
-  --_hover-card-duration: var(--duration-short2, 0.1s);
-  --_hover-card-easing: var(--easing-standard, ease-in-out);
+  --_hover-card-duration: var(--motion-spring-fast-effects-duration, 0.1s);
+  --_hover-card-easing: var(--motion-spring-fast-effects-easing, ease-in-out);
 }
 
 .card {
@@ -58,6 +58,13 @@
 .card:popover-open {
   opacity: 1;
   transform: none;
+  // M3 Expressive: it grows open on the default spatial spring and fades out without overshoot.
+  transition-duration: var(--_hover-card-duration),
+    var(--motion-spring-default-spatial-duration, 0.1s), var(--_hover-card-duration),
+    var(--_hover-card-duration);
+  transition-timing-function: var(--_hover-card-easing),
+    var(--motion-spring-default-spatial-easing, ease-out), var(--_hover-card-easing),
+    var(--_hover-card-easing);
 
   @starting-style {
     opacity: 0;

@@ -54,10 +54,14 @@
   );
   transform-origin: top center;
 
-  --_menu-enter-duration: var(--duration-medium1);
-  --_menu-exit-duration: var(--duration-short4);
-  --_menu-enter-easing: var(--easing-emphasized-decelerate);
-  --_menu-exit-easing: var(--easing-standard);
+  // M3 Expressive: the menu grows open on the default spatial spring and fades away on the
+  // effects spring, which never overshoots. Lists follow `transition-property`.
+  --_menu-enter-duration: var(--motion-spring-fast-effects-duration),
+    var(--motion-spring-default-spatial-duration);
+  --_menu-exit-duration: var(--motion-spring-fast-effects-duration);
+  --_menu-enter-easing: var(--motion-spring-fast-effects-easing),
+    var(--motion-spring-default-spatial-easing);
+  --_menu-exit-easing: var(--motion-spring-fast-effects-easing);
 
   transition-property: opacity, transform;
   transition-duration: var(--_menu-exit-duration);
@@ -66,7 +70,7 @@
   &.closed {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-4px) scale(0.97);
+    transform: translateY(-4px) scale(0.92);
   }
 
   &.open {
@@ -77,7 +81,7 @@
 
     @starting-style {
       opacity: 0;
-      transform: translateY(-4px) scale(0.97);
+      transform: translateY(-4px) scale(0.92);
     }
   }
 
