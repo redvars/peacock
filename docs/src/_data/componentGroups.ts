@@ -56,6 +56,7 @@ const GROUPS: { name: string; components: string[] }[] = [
       'icon-button',
       'link-button',
       'fab',
+      'fab-menu',
       'button-group',
       'dropdown-button',
       'split-button',

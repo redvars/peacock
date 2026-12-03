@@ -1,0 +1,119 @@
+@use '../../scss/mixin';
+
+@include mixin.base-styles;
+
+:host {
+  display: inline-block;
+  --_fab-container-color: var(--color-primary-container);
+  --_fab-icon-color: var(--color-on-primary-container);
+  --_fab-open-color: var(--color-primary);
+  --_fab-open-icon-color: var(--color-on-primary);
+}
+
+:host([color='secondary']) {
+  --_fab-container-color: var(--color-secondary-container);
+  --_fab-icon-color: var(--color-on-secondary-container);
+  --_fab-open-color: var(--color-secondary);
+  --_fab-open-icon-color: var(--color-on-secondary);
+}
+
+:host([color='tertiary']) {
+  --_fab-container-color: var(--color-tertiary-container);
+  --_fab-icon-color: var(--color-on-tertiary-container);
+  --_fab-open-color: var(--color-tertiary);
+  --_fab-open-icon-color: var(--color-on-tertiary);
+}
+
+.fab-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-100);
+}
+
+:host([align='start']) .fab-menu {
+  align-items: flex-start;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--spacing-050);
+}
+
+// Closed: an ordinary FAB. Open: it shrinks into a round close button.
+.fab {
+  @include mixin.reset-button-styles;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-inline: 0;
+  border-radius: var(--shape-corner-large);
+  background-color: var(--_fab-container-color);
+  box-shadow: var(--elevation-level3);
+  cursor: pointer;
+  transition:
+    width var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    height var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    margin var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    border-radius var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    background-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
+
+  &:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+
+  .icon {
+    position: absolute;
+    --icon-size: 1.5rem;
+    transition:
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing),
+      rotate var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing);
+  }
+
+  .icon-open {
+    --icon-color: var(--_fab-icon-color);
+  }
+
+  .icon-close {
+    --icon-color: var(--_fab-open-icon-color);
+    --icon-size: 1.25rem;
+    opacity: 0;
+    rotate: -90deg;
+  }
+}
+
+.fab-menu.open .fab {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--shape-corner-full);
+  background-color: var(--_fab-open-color);
+
+  .icon-open {
+    opacity: 0;
+    rotate: 90deg;
+  }
+
+  .icon-close {
+    opacity: 1;
+    rotate: 0deg;
+  }
+}
+
+@media (forced-colors: active) {
+  .fab {
+    border: 1px solid ButtonText;
+  }
+}

@@ -2,6 +2,17 @@
 
 Peacock 4.0 cleans up the component APIs so that every component follows the same conventions ([ADR-030001](adr/030001-component-api-conventions.md)): one event contract, one vocabulary, one size scale and logical placements. It also adds more than 50 components. This guide lists everything you may need to change when you upgrade from 3.17.
 
+## Next release: Material 3 Expressive
+
+Peacock now follows Material 3 Expressive by default. Most of it changes only the look and the motion; two changes may need yours: see "Slider sizes" and "Shape tokens".
+
+- **Motion:** components move on springs. New tokens `--motion-spring-{fast,default,slow}-{spatial,effects}-easing` and `-duration`; with `prefers-reduced-motion: reduce`, spatial springs run instantly.
+- **Shape tokens:** new `--shape-corner-extra-large-increased` (32px) and `--shape-corner-extra-extra-large` (48px). Button corners are capped at half the height.
+- **Shape morphing:** buttons, FABs (`--fab-container-pressed-shape`) and chips (`--chip-container-selected-shape`, `--chip-container-pressed-shape`) change shape when pressed or selected.
+- **Slider sizes:** `wc-slider` has a thick track split around a slim handle, and `size` now runs `xs` (16px track, the new default), `sm`, `md`, `lg`, `xl`. The old `sm`/`md`/`lg` were 4/8/12px tracks; pick the new size that suits your layout. New `icon` shows an icon inside the track from `md` up.
+- **New components:** `wc-loading-indicator` (a shape-morphing spinner), `wc-fab-menu` with `wc-fab-menu-item`.
+- **New options:** `wavy` on `wc-linear-progress` and `wc-circular-progress`. In `wc-button-group`, the pressed button widens while its neighbours make room.
+
 ## New in 4.7
 
 4.7 lets agents use Peacock components through an agent bridge ([ADR-030004](adr/030004-agent-bridge.md)) and changes nothing you must migrate: `npm install @redvars/peacock@4.7`, or change the CDN URLs to `@4.7.0`.

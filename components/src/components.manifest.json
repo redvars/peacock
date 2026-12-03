@@ -85,6 +85,20 @@
       "dependencies": []
     },
     {
+      "tag": "wc-fab-menu",
+      "source": "fab-menu/fab-menu",
+      "load": "eager",
+      "export": "FabMenu",
+      "dependencies": []
+    },
+    {
+      "tag": "wc-fab-menu-item",
+      "source": "fab-menu/fab-menu-item",
+      "load": "eager",
+      "export": "FabMenuItem",
+      "dependencies": []
+    },
+    {
       "tag": "wc-dropdown-button",
       "source": "dropdown-button/dropdown-button",
       "load": "eager",

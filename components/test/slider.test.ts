@@ -222,4 +222,39 @@ describe('Slider', () => {
     expect(el.shadowRoot!.querySelector('.value-label')).to.be.null;
     expect(el.shadowRoot!.querySelector('.value-display')).to.be.null;
   });
+  it('defaults to the xs size and splits the track around the handle', async () => {
+    const el = await fixture<Slider>(html`<wc-slider value="30"></wc-slider>`);
+    expect(el.size).to.equal('xs');
+    const root = el.shadowRoot!;
+    const active = root.querySelector<HTMLElement>('.track-active')!;
+    const inactive = root.querySelector<HTMLElement>('.track-inactive')!;
+    expect(active.style.width).to.contain('30%');
+    expect(inactive.style.left).to.contain('30%');
+    expect(root.querySelector('.stop')).to.exist;
+    el.value = 100;
+    await el.updateComplete;
+    expect(root.querySelector('.stop')).to.be.null;
+  });
+
+  it('shows the inset icon from md up, on the active track when it fits', async () => {
+    const el = await fixture<Slider>(
+      html`<wc-slider
+        size="md"
+        icon="volume_up"
+        value="80"
+        style="width: 400px"
+      ></wc-slider>`,
+    );
+    // Wait for the ResizeObserver to report the track width.
+    await new Promise(r => setTimeout(r, 100));
+    await el.updateComplete;
+    const icon = () => el.shadowRoot!.querySelector('.track-icon');
+    expect(icon()?.classList.contains('on-active')).to.be.true;
+    el.value = 2;
+    await el.updateComplete;
+    expect(icon()?.classList.contains('on-active')).to.be.false;
+    el.size = 'xs';
+    await el.updateComplete;
+    expect(icon()).to.be.null;
+  });
 });

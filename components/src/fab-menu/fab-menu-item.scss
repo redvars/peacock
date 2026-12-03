@@ -1,0 +1,99 @@
+@use '../../scss/mixin';
+
+@include mixin.base-styles;
+
+:host {
+  display: inline-flex;
+  --_item-color: var(--color-primary-container);
+  --_item-text-color: var(--color-on-primary-container);
+  --_fab-menu-delay: 0ms;
+
+  // Hidden until the menu opens; springs up towards the FAB as it appears.
+  opacity: 0;
+  transform: translateY(1rem) scale(0.8);
+  transform-origin: 100% 100%;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    transform var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
+}
+
+:host([shown]) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: var(--_fab-menu-delay);
+}
+
+:host([color='secondary']) {
+  --_item-color: var(--color-secondary-container);
+  --_item-text-color: var(--color-on-secondary-container);
+}
+
+:host([color='tertiary']) {
+  --_item-color: var(--color-tertiary-container);
+  --_item-text-color: var(--color-on-tertiary-container);
+}
+
+.item {
+  @include mixin.reset-button-styles;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  height: 3.5rem;
+  padding-inline: var(--spacing-300);
+  border-radius: var(--shape-corner-full);
+  background-color: var(--_item-color);
+  color: var(--_item-text-color);
+  cursor: pointer;
+  @include mixin.get-typography(title-medium);
+  transition: border-radius var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: currentColor;
+    opacity: 0;
+    transition: opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
+  }
+
+  &:hover::after {
+    opacity: 0.08;
+  }
+
+  &:active {
+    border-radius: var(--shape-corner-large);
+  }
+
+  &:active::after {
+    opacity: 0.12;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.38;
+  }
+
+  .icon {
+    --icon-size: 1.5rem;
+    --icon-color: currentColor;
+  }
+}
+
+@media (forced-colors: active) {
+  .item {
+    border: 1px solid ButtonText;
+  }
+}

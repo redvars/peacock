@@ -1,0 +1,20 @@
+---
+export const title = 'Usage';
+export const order = 100;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  A FAB menu opens a floating action button into two to six related actions. The FAB morphs into a
+  close button and the items spring in, nearest first. Choosing an item, pressing Escape or clicking
+  outside closes it.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='display: flex; justify-content: flex-end; align-items: flex-end; min-height: 18rem; width: 100%'>
+    <wc-fab-menu label='Create'>
+      <wc-fab-menu-item icon='edit'>Note</wc-fab-menu-item>
+      <wc-fab-menu-item icon='checklist'>List</wc-fab-menu-item>
+      <wc-fab-menu-item icon='image'>Image</wc-fab-menu-item>
+    </wc-fab-menu>
+  </div>
+</DemoComponentCard>

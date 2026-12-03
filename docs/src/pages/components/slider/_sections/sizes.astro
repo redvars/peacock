@@ -1,0 +1,27 @@
+---
+export const title = 'Sizes and icons';
+export const order = 200;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  The slider follows Material 3 Expressive: a thick track split around a slim handle, with a stop
+  dot at the end. <code>size</code> runs from <code>xs</code> (the default) to <code>xl</code>.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-slider size='xs' value='30'></wc-slider>
+  <wc-slider size='sm' value='45'></wc-slider>
+  <wc-slider size='md' value='60'></wc-slider>
+  <wc-slider size='lg' value='75'></wc-slider>
+  <wc-slider size='xl' value='90'></wc-slider>
+</DemoComponentCard>
+
+<p>
+  From <code>md</code> up, <code>icon</code> puts an icon inside the track. It sits on the filled part
+  while it fits there, else just after the handle.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-slider size='md' icon='volume_up' value='70'></wc-slider>
+  <wc-slider size='lg' icon='light_mode' value='10'></wc-slider>
+</DemoComponentCard>
