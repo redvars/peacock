@@ -1,0 +1,21 @@
+---
+export const title = 'Colors';
+export const order = 250;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  A floating toolbar uses the surface container by default. <code>color="vibrant"</code> switches to
+  the primary container, the Material 3 Expressive scheme for a toolbar that should stand out, for
+  example over a photo or a map.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-toolbar color='vibrant' aria-label='Formatting'>
+    <wc-icon-button variant='text' color='surface' aria-label='Undo'><wc-icon name='undo'></wc-icon></wc-icon-button>
+    <wc-icon-button variant='text' color='surface' aria-label='Redo'><wc-icon name='redo'></wc-icon></wc-icon-button>
+    <wc-divider orientation='vertical'></wc-divider>
+    <wc-icon-button variant='tonal' aria-label='Bold'><wc-icon name='format_bold'></wc-icon></wc-icon-button>
+    <wc-icon-button variant='text' color='surface' aria-label='Italic'><wc-icon name='format_italic'></wc-icon></wc-icon-button>
+  </wc-toolbar>
+</DemoComponentCard>

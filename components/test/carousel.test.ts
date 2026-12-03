@@ -278,3 +278,26 @@ describe('Carousel', () => {
     });
   });
 });
+
+describe('Carousel hero layout', () => {
+  it('shows one slide at a time, whatever per-view says, with the next peeking in', async () => {
+    const el = await fixture<Carousel>(html`
+      <wc-carousel
+        layout="hero"
+        per-view="3"
+        style="width: 600px; --carousel-slide-shape: 28px"
+      >
+        <div style="height: 100px">One</div>
+        <div style="height: 100px">Two</div>
+        <div style="height: 100px">Three</div>
+      </wc-carousel>
+    `);
+    await waitUntil(() => el.hasAttribute('layout'));
+    const [one, two] = Array.from(el.children) as HTMLElement[];
+    const width = one.getBoundingClientRect().width;
+    expect(width).to.be.lessThan(600 * 0.8);
+    expect(width).to.be.greaterThan(600 * 0.6);
+    expect(two.hasAttribute('inert')).to.be.true;
+    expect(getComputedStyle(one).clipPath).to.contain('round');
+  });
+});

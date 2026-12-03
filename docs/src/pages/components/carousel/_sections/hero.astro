@@ -1,0 +1,29 @@
+---
+export const title = 'Hero layout';
+export const order = 150;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+
+const shots = [
+  { src: '/assets/img/flow-designer.webp', alt: 'The flow designer' },
+  { src: '/assets/img/code-editor.webp', alt: 'The script editor' },
+  { src: '/assets/img/calendar.webp', alt: 'The team calendar' },
+  { src: '/assets/img/html-editor.webp', alt: 'The page editor' },
+];
+---
+
+<p>
+  <code>layout="hero"</code> is the Material 3 Expressive hero carousel: one large slide with the next
+  one peeking in at the end. Slides have rounded corners and grow as they scroll into place, then
+  shrink a little as they leave. It shows one slide at a time and ignores <code>per-view</code>.
+  Set how much of the next slide shows with <code>--carousel-peek</code> (25% by default).
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; max-width: 560px;'>
+    <wc-carousel label='Product screenshots' layout='hero'>
+      {shots.map(shot => (
+        <img src={shot.src} alt={shot.alt} style='display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;' />
+      ))}
+    </wc-carousel>
+  </div>
+</DemoComponentCard>

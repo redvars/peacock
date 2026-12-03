@@ -1,4 +1,4 @@
-import { html, LitElement, nothing, type PropertyValues } from 'lit';
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
@@ -11,6 +11,24 @@ export interface CarouselChangeDetail {
   /** The first slide in view, from 0. */
   index: number;
 }
+
+/**
+ * Hero slides: small while they peek in at the end, full size once they reach the start, then a
+ * little smaller as they leave. Written here because Sass cannot parse timeline-range selectors.
+ */
+const heroKeyframes = css`
+  @keyframes carousel-hero {
+    entry 0% {
+      scale: 0.82;
+    }
+    contain 100% {
+      scale: 1;
+    }
+    exit 100% {
+      scale: 0.9;
+    }
+  }
+`;
 
 /** A slide is never drawn narrower than this, so `per-view` drops on narrow screens. */
 const MIN_SLIDE_WIDTH = 240;
@@ -50,6 +68,8 @@ const OWN_LABEL = 'data-carousel-label';
  * @csspart controls - The row of buttons under the slides.
  *
  * @cssprop --carousel-gap - Space between slides. Defaults to `--spacing-200`.
+ * @cssprop --carousel-peek - With `layout="hero"`, how much of the next slide shows. Defaults to 25%.
+ * @cssprop --carousel-slide-shape - With `layout="hero"`, the slides' corner radius. Defaults to var(--shape-corner-extra-large).
  *
  * @fires {CustomEvent<CarouselChangeDetail>} change - Dispatched when the slides in view change because the person used a control or scrolled, or autoplay moved on.
  *
@@ -73,7 +93,7 @@ const OWN_LABEL = 'data-carousel-label';
 export class Carousel extends LitElement {
   // ── Static ───────────────────────────────────────────────────────────────
 
-  static styles = [styles];
+  static styles = [styles, heroKeyframes];
 
   // ── Properties ───────────────────────────────────────────────────────────
 
@@ -100,6 +120,14 @@ export class Carousel extends LitElement {
   /** How long each page shows while `autoplay` runs, in milliseconds. */
   @property({ type: Number })
   interval = 5000;
+
+  /**
+   * `default` lays out `per-view` equal slides. `hero` is the M3 Expressive hero layout: one large
+   * slide with the next one peeking in at the end, rounded corners, and slides that grow as they
+   * scroll into place. `hero` shows one slide at a time and ignores `per-view`.
+   */
+  @property({ type: String, reflect: true })
+  layout: 'default' | 'hero' = 'default';
 
   // ── State ────────────────────────────────────────────────────────────────
 
@@ -186,6 +214,9 @@ export class Carousel extends LitElement {
   // Untyped, because it reads private state.
   protected override updated(changed: PropertyValues) {
     super.updated(changed);
+    if (changed.has('layout') && changed.get('layout') !== undefined) {
+      this.syncVisible();
+    }
     if (
       changed.has('index') ||
       changed.has('visible') ||
@@ -272,7 +303,10 @@ export class Carousel extends LitElement {
     if (!track) return;
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     const fit = Math.floor((track.clientWidth + gap) / (MIN_SLIDE_WIDTH + gap));
-    const visible = Math.max(1, Math.min(Math.floor(this.perView) || 1, fit));
+    const visible =
+      this.layout === 'hero'
+        ? 1
+        : Math.max(1, Math.min(Math.floor(this.perView) || 1, fit));
     if (visible !== this.visible) this.visible = visible;
   }
 
