@@ -10,3 +10,34 @@
 :host([active]) {
   display: block;
 }
+
+// M3 Expressive: when the selected tab changes, the new panel slides in from the side of the tab
+// that was picked (`data-enter`, set by wc-tab-group) on the default spatial spring and fades in
+// on the effects spring. The spring tokens drop the movement for reduced motion.
+@keyframes tab-panel-enter {
+  from {
+    translate: var(--_tab-panel-enter-offset) 0;
+    opacity: 0;
+  }
+}
+
+:host([active][data-enter]) {
+  --_tab-panel-enter-offset: 2rem;
+
+  animation-name: tab-panel-enter;
+  animation-duration: var(--motion-spring-default-spatial-duration);
+  animation-timing-function: var(--motion-spring-default-spatial-easing);
+  animation-fill-mode: backwards;
+}
+
+:host([active][data-enter='start']) {
+  --_tab-panel-enter-offset: -2rem;
+}
+
+:host([active][data-enter='end']:dir(rtl)) {
+  --_tab-panel-enter-offset: -2rem;
+}
+
+:host([active][data-enter='start']:dir(rtl)) {
+  --_tab-panel-enter-offset: 2rem;
+}

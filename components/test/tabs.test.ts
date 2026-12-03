@@ -214,6 +214,35 @@ describe('Tabs', () => {
 });
 
 describe('TabGroup', () => {
+  it('slides a newly shown panel in from the side of the picked tab', async () => {
+    const el = await fixture<TabGroup>(html`
+      <wc-tab-group>
+        <wc-tabs>
+          <wc-tab>One</wc-tab>
+          <wc-tab selected>Two</wc-tab>
+          <wc-tab>Three</wc-tab>
+        </wc-tabs>
+        <wc-tab-panel>Panel 1</wc-tab-panel>
+        <wc-tab-panel>Panel 2</wc-tab-panel>
+        <wc-tab-panel>Panel 3</wc-tab-panel>
+      </wc-tab-group>
+    `);
+    const [one, two, three] = Array.from(
+      el.querySelectorAll<TabPanel>('wc-tab-panel'),
+    );
+    expect(two.hasAttribute('data-enter')).to.be.false;
+
+    el.selectTabByIndex(2);
+    await three.updateComplete;
+    expect(three.getAttribute('data-enter')).to.equal('end');
+    expect(getComputedStyle(three).animationName).to.equal('tab-panel-enter');
+
+    el.selectTabByIndex(0);
+    await one.updateComplete;
+    expect(one.getAttribute('data-enter')).to.equal('start');
+    expect(three.hasAttribute('data-enter')).to.be.false;
+  });
+
   it('links tabs to panels by value', async () => {
     const el = await fixture<TabGroup>(html`
       <wc-tab-group>

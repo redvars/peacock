@@ -7,7 +7,7 @@
  */
 
 /** Points per shape. Enough to look smooth at large sizes, cheap enough to blend every frame. */
-export const SHAPE_POINTS = 120;
+export const SHAPE_POINTS = 180;
 
 type PolarShape = (theta: number) => number;
 
@@ -48,13 +48,39 @@ function sample(shape: PolarShape): Float32Array {
 export const SHAPE_RADII: readonly Float32Array[] = SHAPES.map(sample);
 
 /**
- * An SVG path for radii blended between two shapes.
+ * For each shape, the turn (in samples) that best lines the next shape up with it, so matching
+ * lobes travel the shortest way during the morph. `PAIR_OFFSETS[i]` is for shape i to shape i + 1.
+ */
+export const PAIR_OFFSETS: readonly number[] = SHAPE_RADII.map((from, i) => {
+  const to = SHAPE_RADII[(i + 1) % SHAPE_RADII.length];
+  let best = 0;
+  let bestError = Infinity;
+  for (let k = 0; k < SHAPE_POINTS; k += 1) {
+    let error = 0;
+    for (let j = 0; j < SHAPE_POINTS; j += 1) {
+      const d = from[j] - to[(j + k) % SHAPE_POINTS];
+      error += d * d;
+    }
+    if (error < bestError) {
+      bestError = error;
+      best = k;
+    }
+  }
+  // The shorter way round.
+  return best > SHAPE_POINTS / 2 ? best - SHAPE_POINTS : best;
+});
+
+/**
+ * An SVG path for a shape on its way from `from` to `to`: a per-point blend of radii, so the
+ * outline stays a recognisable shape the whole way through.
  *
  * @param from Radii of the shape being left.
  * @param to Radii of the shape being reached.
- * @param progress 0 at `from`, 1 at `to`; may overshoot slightly on a spring.
+ * @param progress 0 at `from`, 1 at `to`.
  * @param size Radius in viewBox units of a point whose normalised radius is 1.
  * @param center Centre of the shape in viewBox units.
+ * @param offset Samples to turn `to` by before blending (see PAIR_OFFSETS). At 1 the path is
+ *   `to` turned back by `offset` samples, which the caller makes up with its rotation.
  */
 export function blendPath(
   from: Float32Array,
@@ -62,33 +88,17 @@ export function blendPath(
   progress: number,
   size: number,
   center: number,
+  offset = 0,
 ): string {
   let d = '';
   for (let i = 0; i < SHAPE_POINTS; i += 1) {
-    const r = (from[i] + (to[i] - from[i]) * progress) * size;
+    const target =
+      to[(((i + offset) % SHAPE_POINTS) + SHAPE_POINTS) % SHAPE_POINTS];
+    const r = (from[i] + (target - from[i]) * progress) * size;
     const theta = (i / SHAPE_POINTS) * Math.PI * 2;
     const x = (center + r * Math.cos(theta)).toFixed(2);
     const y = (center + r * Math.sin(theta)).toFixed(2);
     d += `${i === 0 ? 'M' : 'L'}${x} ${y}`;
   }
   return `${d}Z`;
-}
-
-/**
- * Position of a spring released from 0 towards 1 (unit mass), as used by the motion tokens.
- *
- * @param t Seconds since release.
- */
-export function springProgress(
-  t: number,
-  stiffness = 380,
-  damping = 0.8,
-): number {
-  const w0 = Math.sqrt(stiffness);
-  const wd = w0 * Math.sqrt(1 - damping * damping);
-  return (
-    1 -
-    Math.exp(-damping * w0 * t) *
-      (Math.cos(wd * t) + ((damping * w0) / wd) * Math.sin(wd * t))
-  );
 }
