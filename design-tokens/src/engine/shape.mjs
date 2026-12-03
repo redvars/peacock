@@ -5,19 +5,21 @@ const CORNERS = [
   'large',
   'large-increased',
   'extra-large',
+  'extra-large-increased',
+  'extra-extra-large',
   'full',
 ];
 
 /**
  * Corner radius presets in px, in the order of CORNERS. `default` is the M3
- * shape scale. Circles drawn with 50% (radio, spinner) stay round in every
+ * Expressive shape scale. Circles drawn with 50% (radio, spinner) stay round in every
  * preset.
  */
 export const SHAPE_PRESETS = [
-  { value: 'sharp', label: 'Sharp', corners: [0, 0, 0, 0, 0, 0, 0] },
-  { value: 'subtle', label: 'Subtle', corners: [2, 4, 6, 8, 10, 14, 9999] },
-  { value: 'default', label: 'Default', corners: [4, 8, 12, 16, 20, 28, 9999] },
-  { value: 'rounded', label: 'Rounded', corners: [6, 12, 16, 24, 28, 36, 9999] },
+  { value: 'sharp', label: 'Sharp', corners: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+  { value: 'subtle', label: 'Subtle', corners: [2, 4, 6, 8, 10, 14, 16, 24, 9999] },
+  { value: 'default', label: 'Default', corners: [4, 8, 12, 16, 20, 28, 32, 48, 9999] },
+  { value: 'rounded', label: 'Rounded', corners: [6, 12, 16, 24, 28, 36, 40, 56, 9999] },
 ];
 
 /**

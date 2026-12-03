@@ -12,6 +12,9 @@ import {
   VARIANTS,
 } from './palettes.mjs';
 import { CONTRAST_LEVELS, createRoleTokens } from './roles.mjs';
+import { createMotionTokens, REDUCED_MOTION_QUERY } from './motion.mjs';
+
+const REDUCED_MOTION_ROOT = `${REDUCED_MOTION_QUERY} {\n  :root {`;
 import { createShapeTokens, SHAPE_PRESETS } from './shape.mjs';
 import { createFontTokens, FONT_OPTIONS, googleFontsUrl } from './typography.mjs';
 
@@ -104,6 +107,7 @@ export function createThemeTokens(config) {
       ['generated/color.theme.json', { color }],
       ['generated/font-family.json', createFontTokens(theme)],
       ['generated/shape.json', createShapeTokens(theme)],
+      ['generated/motion-spring.json', createMotionTokens()],
     ],
   };
 }
@@ -154,7 +158,8 @@ export function scopeThemeCss(css, scope) {
   return css
     .replace(/^:root \{/m, `${scope} {`)
     .replace(`  ${systemDarkSelector()} {`, `  ${systemDarkSelector(scope)} {`)
-    .replace(/^\[data-theme='dark'\] \{/m, `${scope}[data-theme='dark'] {`);
+    .replace(/^\[data-theme='dark'\] \{/m, `${scope}[data-theme='dark'] {`)
+    .replace(REDUCED_MOTION_ROOT, `${REDUCED_MOTION_QUERY} {\n  ${scope} {`);
 }
 
 /**

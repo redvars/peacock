@@ -1,12 +1,33 @@
 @use '../../../scss/mixin';
 
 // Mixin for the shared transition logic
+// Size and shape move on the fast spatial spring (with a little overshoot);
+// opacity uses the effects spring, which never overshoots.
 @mixin button-transition {
   transition-property:
-    inset, width, height, transform, opacity, border-start-start-radius,
-    border-start-end-radius, border-end-start-radius, border-end-end-radius;
-  transition-duration: 200ms;
-  transition-timing-function: var(--easing-standard);
+    inset, width, height, transform, border-start-start-radius,
+    border-start-end-radius, border-end-start-radius, border-end-end-radius,
+    opacity;
+  transition-duration:
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-spatial-duration),
+    var(--motion-spring-fast-effects-duration);
+  transition-timing-function:
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-spatial-easing),
+    var(--motion-spring-fast-effects-easing);
   will-change: inset, transform, opacity;
 }
 

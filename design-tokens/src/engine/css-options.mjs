@@ -1,3 +1,5 @@
+import { reducedMotionCss } from './motion.mjs';
+
 // Dark tokens also apply when the OS asks for dark, unless the page opts out
 // with data-theme='light'. That makes "follow the system" work without JS.
 const SYSTEM_DARK_QUERY = '@media (prefers-color-scheme: dark)';
@@ -37,7 +39,7 @@ export function cssOptions({ scope } = {}) {
 }
 
 /**
- * plugin-css always nests a bare `:root {` inside a media-query mode
+ * Appends the reduced-motion overrides. plugin-css always nests a bare `:root {` inside a media-query mode
  * selector. Narrows it to systemDarkSelector(scope).
  *
  * @param {string} css plugin-css output
@@ -45,8 +47,10 @@ export function cssOptions({ scope } = {}) {
  * @returns {string}
  */
 export function finishCss(css, { scope } = {}) {
-  return css.replace(
-    `${SYSTEM_DARK_QUERY} {\n  :root {`,
-    `${SYSTEM_DARK_QUERY} {\n  ${systemDarkSelector(scope)} {`,
+  return (
+    css.replace(
+      `${SYSTEM_DARK_QUERY} {\n  :root {`,
+      `${SYSTEM_DARK_QUERY} {\n  ${systemDarkSelector(scope)} {`,
+    ) + reducedMotionCss(scope ?? ':root')
   );
 }
