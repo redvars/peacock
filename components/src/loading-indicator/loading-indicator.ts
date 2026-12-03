@@ -23,6 +23,15 @@ const CENTER = VIEWBOX / 2;
 // The shape fills about 38/48 of the box, as in M3.
 const SHAPE_RADIUS = VIEWBOX * 0.395;
 
+const REDUCED_DEG_PER_S = 30;
+const REDUCED_MOTION_PATH = blendPath(
+  SHAPE_RADII[0],
+  SHAPE_RADII[0],
+  0,
+  SHAPE_RADIUS,
+  CENTER,
+);
+
 const REDUCED_MOTION =
   typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -67,6 +76,9 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
 
   private _start = 0;
 
+  /** Whether the reduced-motion shape is drawn, so later frames only turn it. */
+  private _still = false;
+
   override connectedCallback() {
     super.connectedCallback();
     this._start = performance.now();
@@ -90,15 +102,21 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
     const shape = this._shape;
     if (!shape) return;
 
+    // Reduced motion: one shape that only turns slowly. Switching shapes without the morph
+    // would jump every step.
+    if (REDUCED_MOTION?.matches) {
+      if (!this._still) {
+        shape.setAttribute('d', REDUCED_MOTION_PATH);
+        this._still = true;
+      }
+      shape.style.transform = `rotate(${((elapsed / 1000) * REDUCED_DEG_PER_S) % 360}deg)`;
+      return;
+    }
+    this._still = false;
+
     const count = SHAPE_RADII.length;
     const step = Math.floor(elapsed / STEP_MS);
     const from = SHAPE_RADII[step % count];
-
-    if (REDUCED_MOTION?.matches) {
-      shape.setAttribute('d', blendPath(from, from, 0, SHAPE_RADIUS, CENTER));
-      shape.style.transform = `rotate(${(elapsed / 1000) * 30}deg)`;
-      return;
-    }
 
     const to = SHAPE_RADII[(step + 1) % count];
     const progress = easeInOut((elapsed - step * STEP_MS) / STEP_MS);

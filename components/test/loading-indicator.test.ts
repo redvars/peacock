@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect, aTimeout } from '@open-wc/testing';
+import { emulateMedia } from '@web/test-runner-commands';
 import { LoadingIndicator } from '../src/loading-indicator/loading-indicator.js';
 import {
   SHAPE_POINTS,
@@ -33,7 +34,11 @@ describe('LoadingIndicator', () => {
     ).to.equal('Refreshing');
   });
 
+  // The OS setting leaks into the test browser, so each test sets the motion preference it needs.
+  afterEach(() => emulateMedia({ reducedMotion: 'no-preference' }));
+
   it('draws a shape and keeps changing it', async () => {
+    await emulateMedia({ reducedMotion: 'no-preference' });
     const el = await fixture<LoadingIndicator>(
       html`<wc-loading-indicator></wc-loading-indicator>`,
     );
@@ -43,6 +48,20 @@ describe('LoadingIndicator', () => {
     expect(first).to.match(/^M[\d.]+ [\d.]+L/);
     await aTimeout(250);
     expect(shape.getAttribute('d')).to.not.equal(first);
+  });
+
+  it('holds one shape and only turns with reduced motion', async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+    const el = await fixture<LoadingIndicator>(
+      html`<wc-loading-indicator></wc-loading-indicator>`,
+    );
+    const shape = el.shadowRoot!.querySelector<SVGPathElement>('.shape')!;
+    await aTimeout(50);
+    const first = shape.getAttribute('d');
+    const turn = shape.style.transform;
+    await aTimeout(800);
+    expect(shape.getAttribute('d')).to.equal(first);
+    expect(shape.style.transform).to.not.equal(turn);
   });
 
   it('reflects contained', async () => {
