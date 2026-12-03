@@ -5,16 +5,18 @@ import styles from './loading-indicator.scss';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { mixinDelegatesAria } from '@/__internal/aria/delegate.js';
 import type { ARIAMixinStrict } from '@/__internal/aria/aria.js';
-import { blendPath, SHAPE_RADII, springProgress } from './shapes.js';
+import { blendPath, SHAPE_RADII } from './shapes.js';
 
-// One shape change every STEP_MS. The morph runs on a softer spring that settles just as the
-// step ends, so the shape is always moving instead of snapping and then waiting.
+// One shape change every STEP_MS. Each morph eases in and out over the whole step, so the shape
+// never snaps and never stops.
 const STEP_MS = 650;
-const MORPH_STIFFNESS = 200;
-const MORPH_DAMPING = 0.8;
-// Slow steady turn, plus a quarter turn carried by each morph's spring.
-const BASE_DEG_PER_S = 60;
-const STEP_TURN_DEG = 90;
+// A steady turn carries the motion; each morph adds a little more, eased like the morph, so the
+// speed swells gently instead of jerking forward on every step.
+const BASE_DEG_PER_S = 150;
+const STEP_TURN_DEG = 45;
+
+/** Ease in and out over 0..1, with zero speed at both ends. */
+const easeInOut = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
 const VIEWBOX = 100;
 const CENTER = VIEWBOX / 2;
@@ -99,8 +101,7 @@ export class LoadingIndicator extends mixinDelegatesAria(LitElement) {
     }
 
     const to = SHAPE_RADII[(step + 1) % count];
-    const sinceStep = (elapsed - step * STEP_MS) / 1000;
-    const progress = springProgress(sinceStep, MORPH_STIFFNESS, MORPH_DAMPING);
+    const progress = easeInOut((elapsed - step * STEP_MS) / STEP_MS);
 
     shape.setAttribute(
       'd',

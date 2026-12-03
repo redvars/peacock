@@ -99,22 +99,3 @@ export function blendPath(
   }
   return `${d}Z`;
 }
-
-/**
- * Position of a spring released from 0 towards 1 (unit mass), as used by the motion tokens.
- *
- * @param t Seconds since release.
- */
-export function springProgress(
-  t: number,
-  stiffness = 380,
-  damping = 0.8,
-): number {
-  const w0 = Math.sqrt(stiffness);
-  const wd = w0 * Math.sqrt(1 - damping * damping);
-  return (
-    1 -
-    Math.exp(-damping * w0 * t) *
-      (Math.cos(wd * t) + ((damping * w0) / wd) * Math.sin(wd * t))
-  );
-}
