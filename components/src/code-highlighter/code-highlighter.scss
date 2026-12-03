@@ -174,7 +174,8 @@
 }
 
 .expand-icon {
-  transition: transform var(--duration-short4) var(--easing-standard);
+  transition: transform var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
 
   &.flipped {
     transform: rotate(180deg);

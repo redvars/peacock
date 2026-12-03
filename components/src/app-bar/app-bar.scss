@@ -28,7 +28,8 @@
   background-color: var(--_app-bar-container-color);
   pointer-events: none;
   z-index: 0;
-  transition: background-color 200ms ease;
+  transition: background-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 }
 
 /* ---- Row layout ---- */

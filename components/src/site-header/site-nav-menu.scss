@@ -44,8 +44,8 @@
   --icon-size: 1.125rem;
   --icon-color: currentColor;
 
-  transition: transform var(--duration-short4, 200ms)
-    var(--easing-standard, ease);
+  transition: transform var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
 }
 
 .open .chevron {

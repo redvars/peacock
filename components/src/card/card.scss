@@ -121,7 +121,8 @@
 
 .elevation {
   --elevation-level: var(--_container-elevation-level);
-  transition-duration: 280ms;
+  transition-duration: var(--motion-spring-default-effects-duration);
+  transition-timing-function: var(--motion-spring-default-effects-easing);
   --elevation-container-shape-start-start: var(--_container-shape-start-start);
   --elevation-container-shape-start-end: var(--_container-shape-start-end);
   --elevation-container-shape-end-start: var(--_container-shape-end-start);

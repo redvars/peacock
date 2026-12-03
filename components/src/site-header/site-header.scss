@@ -14,8 +14,8 @@
 :host([sticky]) {
   position: sticky;
   inset-block-start: 0;
-  transition: transform var(--duration-medium2, 300ms)
-    var(--easing-standard, ease);
+  transition: transform var(--motion-spring-default-spatial-duration)
+    var(--motion-spring-default-spatial-easing);
 }
 
 :host([data-scrolled-away]) {
@@ -158,8 +158,8 @@
 
   &[open] {
     display: flex;
-    animation: site-header-slide-in var(--duration-medium2, 300ms)
-      var(--easing-emphasized-decelerate, ease-out);
+    animation: site-header-slide-in var(--motion-spring-slow-effects-duration)
+      var(--motion-spring-slow-effects-easing);
   }
 
   &:dir(rtl)[open] {

@@ -153,7 +153,7 @@
   transform: translate(-50%, -50%);
   cursor: grab;
   outline: none;
-  transition: box-shadow 0.15s ease;
+  transition: box-shadow var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   &:focus-visible {
     box-shadow:

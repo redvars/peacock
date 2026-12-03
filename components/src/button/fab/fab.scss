@@ -128,7 +128,8 @@
     --_button-container-elevation-level,
     var(--fab-container-elevation-level)
   );
-  transition-duration: 280ms;
+  transition-duration: var(--motion-spring-default-effects-duration);
+  transition-timing-function: var(--motion-spring-default-effects-easing);
   --elevation-container-shape-start-start: var(--_fab-shape);
   --elevation-container-shape-start-end: var(--_fab-shape);
   --elevation-container-shape-end-start: var(--_fab-shape);

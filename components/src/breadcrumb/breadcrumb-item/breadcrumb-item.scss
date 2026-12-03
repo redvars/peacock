@@ -25,8 +25,10 @@
   text-decoration: none;
   border-radius: var(--border-radius-050);
   transition:
-    color 0.2s ease,
-    text-decoration 0.2s ease;
+    color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    text-decoration var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
 
   &:hover {
     color: var(--color-primary);

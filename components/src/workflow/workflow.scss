@@ -73,7 +73,7 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 150ms ease, stroke-width 150ms ease;
+  transition: stroke var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing), stroke-width var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   &.is-hover {
     stroke: var(--color-primary);
@@ -168,7 +168,7 @@
   cursor: pointer;
   --icon-size: 0.875rem;
   --icon-color: var(--color-on-surface-variant);
-  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease, border-color 150ms ease;
+  transition: transform var(--motion-spring-fast-spatial-duration) var(--motion-spring-fast-spatial-easing), background-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing), border-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   &:hover,
   &:focus-visible {
@@ -195,7 +195,7 @@
   box-shadow: var(--elevation-level1);
   cursor: pointer;
   outline: none;
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  transition: box-shadow var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing), border-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
   touch-action: none;
 
   .density-compact & {
@@ -332,7 +332,7 @@
 
 .wf-more {
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 }
 
 .wf-card-body {
@@ -1000,7 +1000,7 @@
   background: transparent;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   .wf-card:hover &,
   .wf-card:focus-within &,

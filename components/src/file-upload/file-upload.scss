@@ -88,8 +88,8 @@
   cursor: pointer;
   outline: none;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing),
+    border-color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   @include mixin.get-typography-not-important(body-medium);
 

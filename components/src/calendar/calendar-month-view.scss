@@ -124,7 +124,7 @@
                 color: inherit;
                 font: inherit;
                 cursor: pointer;
-                transition: background 200ms ease;
+                transition: background var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
                 &:hover {
                   background: var(--color-surface-container-highest);
@@ -204,7 +204,7 @@
   border-inline-start: 0.25rem solid var(--calendar-event-border-color);
   border-radius: var(--shape-corner-extra-small);
   color: var(--calendar-event-text-color);
-  transition: background 150ms ease;
+  transition: background var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   &.clickable {
     &:hover {
@@ -301,7 +301,7 @@
     border-radius: var(--shape-corner-full);
     background: currentColor;
     opacity: 0;
-    transition: opacity 150ms ease;
+    transition: opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
   }
 }
 

@@ -273,7 +273,8 @@
   wc-icon {
     --icon-size: 1.25rem;
     font-size: 1.25rem;
-    transition: transform var(--duration-short4, 200ms) ease;
+    transition: transform var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
   }
 
   &[aria-expanded='true'] wc-icon {
@@ -399,7 +400,8 @@
   font-size: 0.75rem;
   color: var(--calendar-timeline-event-text-color);
   white-space: nowrap;
-  transition: background 150ms ease;
+  transition: background var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
   container-type: inline-size;
 
   .event-title {
@@ -505,7 +507,8 @@
     border-radius: var(--shape-corner-full);
     background: currentColor;
     opacity: 0;
-    transition: opacity 150ms ease;
+    transition: opacity var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
   }
 }
 

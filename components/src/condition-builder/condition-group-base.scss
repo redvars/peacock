@@ -70,7 +70,7 @@
     border-radius: inherit;
     background: currentcolor;
     opacity: 0;
-    transition: opacity var(--duration-short2, 100ms) linear;
+    transition: opacity var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
   }
 
   &:hover::before {

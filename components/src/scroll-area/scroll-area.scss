@@ -94,7 +94,8 @@
   z-index: 1;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 150ms ease;
+  transition: opacity var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 }
 
 .top,

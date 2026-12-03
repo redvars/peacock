@@ -189,7 +189,8 @@
   color: var(--_icon-color);
   --icon-color: var(--_icon-color);
   outline: none;
-  transition: background-color 150ms;
+  transition: background-color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
 
   &:hover:not([disabled]) {
     background-color: color-mix(in srgb, var(--_icon-color) 8%, transparent);

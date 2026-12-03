@@ -127,7 +127,8 @@
   background-color: var(--color-surface-bright);
   color: var(--color-primary);
   box-shadow: var(--elevation-level2);
-  transition: transform var(--duration-short4) var(--easing-standard);
+  transition: transform var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
 
   wc-icon {
     --icon-size: 2.5rem;
