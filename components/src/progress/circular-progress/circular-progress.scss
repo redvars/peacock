@@ -37,7 +37,8 @@
       height: 100%;
     }
 
-    circle {
+    circle,
+    path {
       fill: none;
       stroke-linecap: round;
       transition: stroke-dashoffset var(--duration-medium2) var(--easing-standard);

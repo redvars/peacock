@@ -234,6 +234,13 @@
       "dependencies": []
     },
     {
+      "tag": "wc-loading-indicator",
+      "source": "loading-indicator/loading-indicator",
+      "load": "eager",
+      "export": "LoadingIndicator",
+      "dependencies": []
+    },
+    {
       "tag": "wc-skeleton",
       "source": "skeleton/skeleton",
       "load": "eager",

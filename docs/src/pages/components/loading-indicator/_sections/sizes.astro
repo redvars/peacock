@@ -1,0 +1,15 @@
+---
+export const title = 'Sizes and colors';
+export const order = 300;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  Set the size with <code>--loading-indicator-size</code> (48px by default) and the colors with
+  <code>--loading-indicator-color</code> and <code>--loading-indicator-container-color</code>.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-loading-indicator style='--loading-indicator-size: 2rem'></wc-loading-indicator>
+  <wc-loading-indicator style='--loading-indicator-size: 4.5rem; --loading-indicator-color: var(--color-tertiary)'></wc-loading-indicator>
+  <wc-loading-indicator contained style='--loading-indicator-container-color: var(--color-tertiary-container); --loading-indicator-color: var(--color-on-tertiary-container)'></wc-loading-indicator>
+</DemoComponentCard>

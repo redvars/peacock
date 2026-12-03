@@ -33,6 +33,7 @@ import { NotificationManager } from '@/notification-manager/notification-manager
 import { Tag } from '@/chip/tag/tag.js';
 import { LinearProgress } from '@/progress/linear-progress/linear-progress.js';
 import { CircularProgress } from '@/progress/circular-progress/circular-progress.js';
+import { LoadingIndicator } from '@/loading-indicator/loading-indicator.js';
 import { Skeleton } from '@/skeleton/skeleton.js';
 import { Field } from '@/field/field.js';
 import { Input } from '@/input/input.js';
@@ -276,6 +277,9 @@ const loaderConfig: LoaderConfig = {
     },
     'wc-circular-progress': {
       CustomElementClass: CircularProgress,
+    },
+    'wc-loading-indicator': {
+      CustomElementClass: LoadingIndicator,
     },
     'wc-skeleton': {
       CustomElementClass: Skeleton,

@@ -30,6 +30,12 @@ export class ProgressBase extends mixinDelegatesAria(LitElement) {
   /** Lays out the label and the indicator on one line instead of stacking them. */
   @property({ type: Boolean }) inline = false;
 
+  /**
+   * Draws the active indicator as a wave, the M3 Expressive style. The wave flattens out once the
+   * task is complete, and stops moving with reduced motion.
+   */
+  @property({ type: Boolean, reflect: true }) wavy = false;
+
   /** Peacock's strings, for the fallback accessible name. */
   protected readonly i18n = new I18nController(this);
 
@@ -48,6 +54,11 @@ export class ProgressBase extends mixinDelegatesAria(LitElement) {
     const value = Number(this.value);
     if (!Number.isFinite(value)) return 0;
     return Math.min(this.__max, Math.max(0, value));
+  }
+
+  /** Whether a determinate task has reached `max`. */
+  protected get __complete(): boolean {
+    return !this.indeterminate && this.__clampedValue >= this.__max;
   }
 
   /** The clamped value as a percentage of `max`. */

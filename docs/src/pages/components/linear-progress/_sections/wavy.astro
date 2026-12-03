@@ -1,0 +1,15 @@
+---
+export const title = 'Wavy';
+export const order = 150;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  <code>wavy</code> draws the filled part as a moving wave, the Material 3 Expressive style. It
+  flattens once the task is complete, and stops moving with reduced motion.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-linear-progress wavy value='60' label='Downloading'></wc-linear-progress>
+  <wc-linear-progress wavy indeterminate label='Preparing'></wc-linear-progress>
+  <wc-linear-progress wavy value='100' label='Done'></wc-linear-progress>
+</DemoComponentCard>

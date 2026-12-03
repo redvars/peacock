@@ -205,7 +205,7 @@ const GROUPS: { name: string; components: string[] }[] = [
   },
   {
     name: 'Loading & Progress',
-    components: ['circular-progress', 'linear-progress', 'redvars-loader'],
+    components: ['circular-progress', 'linear-progress', 'loading-indicator', 'redvars-loader'],
   },
   {
     name: 'Editors',
