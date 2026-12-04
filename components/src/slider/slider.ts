@@ -7,6 +7,7 @@ import type { ScaleSize } from '@/__internal/utils/size.js';
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import sliderStyles from './slider.scss';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
+import { haptic } from '../__internal/utils/haptics.js';
 
 let sliderCount = 0;
 
@@ -255,7 +256,11 @@ export class Slider extends InputBase {
     const oldValue = this.value;
     this.value = Math.max(this.min, Math.min(this.max, steppedValue));
 
-    if (oldValue !== this.value) this.emit('input');
+    if (oldValue !== this.value) {
+      // A tick per step on a stepped slider; a near-continuous one stays quiet.
+      if ((this.max - this.min) / this.step <= 20) haptic('tick');
+      this.emit('input');
+    }
   }
 
   private onMouseDown(e: MouseEvent | TouchEvent) {

@@ -4,6 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import styles from './fab-menu.scss';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { FabMenuItem } from './fab-menu-item.js';
+import { haptic } from '../__internal/utils/haptics.js';
 
 let fabMenuCount = 0;
 
@@ -91,6 +92,7 @@ export class FabMenu extends LitElement {
   private _setOpen(open: boolean) {
     if (this.open === open) return;
     this.open = open;
+    if (open) haptic('confirm');
     this.dispatchEvent(
       new CustomEvent('toggle', {
         detail: { open },

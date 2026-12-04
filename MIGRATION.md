@@ -2,6 +2,13 @@
 
 Peacock 4.0 cleans up the component APIs so that every component follows the same conventions ([ADR-030001](adr/030001-component-api-conventions.md)): one event contract, one vocabulary, one size scale and logical placements. It also adds more than 50 components. This guide lists everything you may need to change when you upgrade from 3.17.
 
+## Next release
+
+Nothing to migrate.
+
+- **Haptics:** on phones that support it (Chrome on Android), switches, checkboxes and radios give a short vibration when a person changes them, a stepped slider ticks at each step (up to 20 steps), and `wc-fab-menu` pulses when it opens. Changes from script stay silent. Set `data-haptics="off"` on `<html>` to turn them off.
+- **Date picker:** the next or previous month slides in from the side it comes from.
+
 ## New in 4.8: Material 3 Expressive
 
 4.8 makes Material 3 Expressive the default look: `npm install @redvars/peacock@4.8`, or change the CDN URLs to `@4.8.0`. Peacock now follows Material 3 Expressive by default. Most of it changes only the look and the motion; two changes may need yours: see "Slider sizes" and "Shape tokens".

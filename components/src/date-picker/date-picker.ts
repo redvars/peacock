@@ -146,7 +146,8 @@ export class DatePicker extends LitElement {
     }
   }
 
-  protected override updated() {
+  protected override updated(changed: Map<PropertyKey, unknown>) {
+    this.slideMonths(changed);
     if (this.focusAfterRender) {
       this.focusAfterRender = false;
       this.focusActive();
@@ -265,6 +266,31 @@ export class DatePicker extends LitElement {
     } else {
       this.viewYear += step * (this.view === 'month' ? 1 : 10);
     }
+  }
+
+  /**
+   * M3 Expressive: when the shown month changes in the day view, the new month slides in from the
+   * side it comes from (`data-enter` on `.months`), like a tab panel.
+   */
+  private slideMonths(changed: Map<PropertyKey, unknown>) {
+    if (this.view !== 'day' || changed.has('view')) return;
+    if (!changed.has('viewYear') && !changed.has('viewMonth')) return;
+    const oldYear = changed.has('viewYear')
+      ? (changed.get('viewYear') as number | undefined)
+      : this.viewYear;
+    const oldMonth = changed.has('viewMonth')
+      ? (changed.get('viewMonth') as number | undefined)
+      : this.viewMonth;
+    if (!oldYear || !oldMonth) return;
+    const before = oldYear * 12 + oldMonth;
+    const now = this.viewYear * 12 + this.viewMonth;
+    if (before === now) return;
+    const months = this.renderRoot.querySelector<HTMLElement>('.months');
+    if (!months) return;
+    // Restart the animation when months change faster than it plays.
+    months.removeAttribute('data-enter');
+    months.getBoundingClientRect();
+    months.dataset.enter = now > before ? 'end' : 'start';
   }
 
   private cycleView() {

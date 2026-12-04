@@ -244,3 +244,19 @@ describe('DatePicker', () => {
     expect(el.hasAttribute('value')).to.be.false;
   });
 });
+
+describe('DatePicker month slide', () => {
+  it('slides the next month in from the end and the previous from the start', async () => {
+    const el = await fixture<DatePicker>(
+      html`<wc-date-picker value="2026-11-06" locale="en-US"></wc-date-picker>`,
+    );
+    const months = () => el.shadowRoot!.querySelector<HTMLElement>('.months')!;
+    expect(months().hasAttribute('data-enter')).to.be.false;
+    el.shadowRoot!.querySelector<HTMLElement>('.next')!.click();
+    await el.updateComplete;
+    expect(months().dataset.enter).to.equal('end');
+    el.shadowRoot!.querySelector<HTMLElement>('.prev')!.click();
+    await el.updateComplete;
+    expect(months().dataset.enter).to.equal('start');
+  });
+});
