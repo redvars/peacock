@@ -1,6 +1,9 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
+// Ships with @web/test-runner, which registers these commands by default.
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { emulateMedia } from '@web/test-runner-commands';
 import { DatePicker } from '../src/date-picker/index.js';
 
 if (!customElements.get('wc-date-picker')) {
@@ -245,18 +248,64 @@ describe('DatePicker', () => {
   });
 });
 
-describe('DatePicker month slide', () => {
-  it('slides the next month in from the end and the previous from the start', async () => {
+describe('DatePicker month transition', () => {
+  afterEach(() => emulateMedia({ reducedMotion: 'no-preference' }));
+
+  const shown = (el: DatePicker) =>
+    el.shadowRoot!.querySelector<HTMLElement>('.months:not(.months-ghost)')!;
+  const ghost = (el: DatePicker) =>
+    el.shadowRoot!.querySelector<HTMLElement>('.months-ghost');
+  const moves = (target: Element) =>
+    target
+      .getAnimations()
+      .flatMap(a => (a.effect as KeyframeEffect).getKeyframes() ?? [])
+      .map(frame => frame.translate)
+      .filter(Boolean);
+
+  it('moves the old month out and the new one in from the side it comes from', async () => {
+    await emulateMedia({ reducedMotion: 'no-preference' });
     const el = await fixture<DatePicker>(
       html`<wc-date-picker value="2026-11-06" locale="en-US"></wc-date-picker>`,
     );
-    const months = () => el.shadowRoot!.querySelector<HTMLElement>('.months')!;
-    expect(months().hasAttribute('data-enter')).to.be.false;
+    expect(ghost(el)).to.be.null;
+
     el.shadowRoot!.querySelector<HTMLElement>('.next')!.click();
     await el.updateComplete;
-    expect(months().dataset.enter).to.equal('end');
+    const old = ghost(el)!;
+    expect(old.getAttribute('aria-hidden')).to.equal('true');
+    expect(old.querySelector('table')!.getAttribute('aria-label')).to.equal(
+      'November 2026',
+    );
+    expect(
+      shown(el).querySelector('table')!.getAttribute('aria-label'),
+    ).to.equal('December 2026');
+    // Next: the new month comes in from the end side, the old one leaves toward the start.
+    expect(moves(shown(el))[0]).to.equal('32px');
+    expect(moves(old)[1]).to.equal('-32px');
+
+    ghost(el)!
+      .getAnimations()
+      .forEach(animation => animation.finish());
+    await waitUntil(() => !ghost(el), 'the old month stayed');
+
     el.shadowRoot!.querySelector<HTMLElement>('.prev')!.click();
     await el.updateComplete;
-    expect(months().dataset.enter).to.equal('start');
+    expect(moves(shown(el))[0]).to.equal('-32px');
+  });
+
+  it('cross-fades without moving under reduced motion', async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+    const el = await fixture<DatePicker>(
+      html`<wc-date-picker value="2026-11-06" locale="en-US"></wc-date-picker>`,
+    );
+    el.shadowRoot!.querySelector<HTMLElement>('.next')!.click();
+    await el.updateComplete;
+    expect(ghost(el)).to.exist;
+    expect(shown(el).getAnimations().length).to.equal(1);
+    expect(moves(shown(el))).to.deep.equal([]);
+    ghost(el)!
+      .getAnimations()
+      .forEach(animation => animation.finish());
+    await waitUntil(() => !ghost(el), 'the old month stayed');
   });
 });
