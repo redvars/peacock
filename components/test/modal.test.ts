@@ -142,9 +142,25 @@ describe('Modal', () => {
     expect(el.open).to.equal(true);
 
     el.noLightDismiss = false;
-    setTimeout(() => wrapper.click());
+    setTimeout(() => {
+      wrapper.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+      wrapper.click();
+    });
     const event = await oneEvent(el, 'close');
     expect(event.detail.reason).to.equal('light-dismiss');
+  });
+
+  it('stays open when a press starts in the content and ends on the scrim', async () => {
+    const el = await fixture<Modal>(html`<wc-modal open>Body</wc-modal>`);
+    await el.updateComplete;
+    const wrapper =
+      el.shadowRoot?.querySelector<HTMLElement>('.dialog-wrapper');
+    if (!wrapper) throw new Error('missing wrapper');
+
+    // A text-selection drag: pointerdown in the panel, click lands on the common ancestor (the scrim).
+    panel(el).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+    wrapper.click();
+    expect(el.open).to.equal(true);
   });
 
   it('shows a loader and marks the dialog busy while loading', async () => {

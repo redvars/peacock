@@ -94,6 +94,9 @@ export class Modal extends LitElement {
   /** Peacock's strings for the close button label. */
   private readonly i18n = new I18nController(this);
 
+  /** Whether the current press began on the scrim, so a drag that ends there is not a scrim click. */
+  private _pressStartedOnScrim = false;
+
   private readonly overlay = new OverlayController(this, {
     surface: () => this._dialog,
     modal: true,
@@ -166,10 +169,19 @@ export class Modal extends LitElement {
     if (this.open) this._close('escape');
   }
 
+  /** Records where a press starts: a drag that begins in the content and ends on the scrim must not close. */
+  private _handleDialogPointerDown(event: PointerEvent) {
+    const target = event.target as Element;
+    this._pressStartedOnScrim = !!target.classList?.contains('dialog-wrapper');
+  }
+
   /** A click that lands outside the dialog container, not on its content, is a scrim click. */
   private _handleDialogClick(event: MouseEvent) {
     const target = event.target as Element;
-    if (!target.classList?.contains('dialog-wrapper')) return;
+    const onScrim = !!target.classList?.contains('dialog-wrapper');
+    const pressStartedOnScrim = this._pressStartedOnScrim;
+    this._pressStartedOnScrim = false;
+    if (!onScrim || !pressStartedOnScrim) return;
     if (!this.noLightDismiss) this._close('light-dismiss');
   }
 
@@ -228,6 +240,7 @@ export class Modal extends LitElement {
           aria-busy=${this.loading ? 'true' : nothing}
           @cancel=${this._handleCancel}
           @close=${this._handleNativeClose}
+          @pointerdown=${this._handleDialogPointerDown}
           @click=${this._handleDialogClick}
         >
           <div
