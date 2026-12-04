@@ -85,6 +85,9 @@ jobs:
             VERSION=$(node -p "require('./$DIR/package.json').version")
             if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
               echo "$NAME@$VERSION is already on npm; skipping publish."
+            elif ! npm view "$NAME" name >/dev/null 2>&1; then
+              # Trusted publishing cannot create a package, so the first release is done by hand.
+              echo "::warning::$NAME is not on npm yet; publish it once manually (npm publish --access public), then add trusted publishing."
             else
               (cd "$DIR" && npm publish --access public)
             fi
