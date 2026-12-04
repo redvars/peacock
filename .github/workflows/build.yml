@@ -7,6 +7,7 @@ on:
       - "v*"
     paths:
       - "components/**"
+      - "frameworks/**"
 
 permissions:
   id-token: write  # Required for OIDC
@@ -73,3 +74,18 @@ jobs:
           else
             npm publish --access public
           fi
+
+      - name: Build and publish framework wrappers
+        run: |
+          # The wrappers are versioned in step with the core package and resolve it through the workspace.
+          npm ci
+          npm run build -w @redvars/peacock-react -w @redvars/peacock-vue -w @redvars/peacock-angular
+          for DIR in frameworks/react frameworks/vue frameworks/angular/dist; do
+            NAME=$(node -p "require('./$DIR/package.json').name")
+            VERSION=$(node -p "require('./$DIR/package.json').version")
+            if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+              echo "$NAME@$VERSION is already on npm; skipping publish."
+            else
+              (cd "$DIR" && npm publish --access public)
+            fi
+          done
