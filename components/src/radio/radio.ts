@@ -10,6 +10,7 @@ import ToggleBase from '@/__internal/toggle-base.js';
 import type { ControlValidity } from '@/__internal/input-base.js';
 
 import styles from './radio.scss';
+import { haptic } from '../__internal/utils/haptics.js';
 
 type RadioDirection = 1 | -1;
 
@@ -138,6 +139,7 @@ export class Radio extends ToggleBase {
     if (!this.checked) {
       this.checked = true;
       this.uncheckSiblings();
+      haptic('toggle');
       this.dispatchChange(event);
     }
 

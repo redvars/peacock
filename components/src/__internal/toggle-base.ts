@@ -8,6 +8,7 @@ import {
   getFormValue,
 } from '@/__internal/mixins/form-associated.js';
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
+import { haptic } from './utils/haptics.js';
 
 let toggleCount = 0;
 
@@ -191,6 +192,7 @@ export default abstract class ToggleBase extends InputBase {
   protected toggleChecked(originalEvent?: Event) {
     if (this.disabled || this.readonly) return;
     this.checked = !this.checked;
+    haptic('toggle');
     this.afterToggle();
     this.dispatchChange(originalEvent);
     this.containerElement?.focus();

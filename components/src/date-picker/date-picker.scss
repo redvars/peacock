@@ -80,6 +80,33 @@
   gap: var(--spacing-300);
 }
 
+// M3 Expressive: a new month slides in from the side it comes from (`data-enter`) on the default
+// spatial spring and fades in on the effects spring. The spring tokens drop the movement for
+// reduced motion.
+@keyframes date-picker-month-enter {
+  from {
+    translate: var(--_month-enter-offset) 0;
+    opacity: 0;
+  }
+}
+
+.months[data-enter] {
+  --_month-enter-offset: 2rem;
+
+  animation: date-picker-month-enter
+    var(--motion-spring-default-spatial-duration)
+    var(--motion-spring-default-spatial-easing) backwards;
+}
+
+.months[data-enter='start'],
+:host(:dir(rtl)) .months[data-enter='end'] {
+  --_month-enter-offset: -2rem;
+}
+
+:host(:dir(rtl)) .months[data-enter='start'] {
+  --_month-enter-offset: 2rem;
+}
+
 .month {
   border-collapse: collapse;
   border-spacing: 0;
