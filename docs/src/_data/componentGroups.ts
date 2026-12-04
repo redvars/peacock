@@ -225,6 +225,7 @@ const GROUPS: { name: string; components: string[] }[] = [
       'generative-view',
       'chat-thread',
       'chat-message',
+      'chat-event',
       'prompt-input',
       'assistant-steps',
       'draft-card',

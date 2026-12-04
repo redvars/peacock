@@ -175,6 +175,7 @@ export const V41_PREVIEWS = [
   'generative-view',
   'chat-thread',
   'chat-message',
+  'chat-event',
   'prompt-input',
   'assistant-steps',
   'draft-card',

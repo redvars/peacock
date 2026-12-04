@@ -1,0 +1,27 @@
+---
+export const title = 'Usage';
+export const order = 100;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  <code>wc-chat-event</code> is a line in a conversation for something that happened rather than
+  something said: a person confirmed a draft, a record changed state, someone joined. It goes in
+  <code>wc-chat-thread</code> between <code>wc-chat-message</code>s. The content is the sentence,
+  <code>icon</code> sets the glyph before it, and <code>datetime</code> adds the time after it.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='display: flex; flex-direction: column; gap: 1rem; inline-size: 100%; max-inline-size: 30rem;'>
+    <wc-chat-message from='user' value='Confirm the rollback for policy NET-04.'></wc-chat-message>
+    <wc-chat-event icon='verified' datetime='2026-11-08T10:07:00'>
+      <strong>Alan Kay</strong> confirmed the rollback · policy NET-04
+    </wc-chat-event>
+  </div>
+</DemoComponentCard>
+
+<h3>Messages or events</h3>
+<p>
+  Use a message for anything someone wrote, and an event for anything the platform recorded. Events
+  are not announced as they arrive; the record they describe is what changed.
+</p>

@@ -1,0 +1,75 @@
+# Peacock
+
+> Peacock is an open-source (Apache-2.0) design system of pre-styled web components built with Lit. It is the foundation for beautiful, accessible user interfaces, and teams use it as the base for their own component library. The components are custom elements, so they work in plain HTML and in React, Vue and Angular.
+
+Current version: 4.8.0 (`@redvars/peacock`). Documentation: https://peacock.redvars.com
+
+## Install
+
+- npm: `npm install @redvars/peacock`
+- Framework packages with typed props, events and two-way binding:
+  - `@redvars/peacock-react` (React 18 and 19), binds `value` / `checked` with `onInput` / `onChange`
+  - `@redvars/peacock-vue` (Vue 3.3+), supports `v-model`
+  - `@redvars/peacock-angular` (Angular 17+), supports `ngModel`, `formControl`, `formControlName`
+- CDN: load `dist/assets/styles.css` and `dist/loader.js` from jsdelivr, then use `<wc-button>` and other `wc-*` tags.
+- Self-hosted: serve the package `dist/` folder and load `loader-full.js` instead of `loader.js`. It fetches icons from the bundled copy in `dist/icons/material-symbols/` and does not call the CDN. Use it when the page's CSP allows only `connect-src 'self'`.
+
+## Key facts for working with Peacock
+
+- Every element uses the `wc-` prefix, for example `<wc-button>`, `<wc-input>`, `<wc-table>`.
+- Framework components are generated from `custom-elements.json`, so props and events match the web components.
+- Accessibility: components use semantic HTML and ARIA attributes.
+- Components are responsive by default and are themed through design tokens (`design-tokens/theme.config.json`).
+- Default font: Noto Sans and Noto Sans Mono.
+
+## Documentation sections
+
+- [Components](https://peacock.redvars.com/components/): one page per component, with usage, variants, sizes, states, events and accessibility notes
+- [Charts](https://peacock.redvars.com/charts/): bar, line, pie, doughnut and area charts
+- [Diagrams](https://peacock.redvars.com/diagrams/): diagram, ERD, dependency map, tree chart and workflow
+- [Blocks](https://peacock.redvars.com/blocks/): ready-made page templates such as dashboard, data table, login, settings, pricing, landing, kanban, calendar and onboarding
+- [Foundations](https://peacock.redvars.com/foundations/): design tokens for color, shape, elevation, motion, spacing, state layers and typography, plus the theme builder
+- [Frameworks](https://peacock.redvars.com/frameworks/): React, Vue and Angular setup
+- [AI](https://peacock.redvars.com/ai/): `setPeacockAi` for AI-assisted text completion, transform and structured parse in components such as the markdown editor and prompt input
+- [Blog](https://peacock.redvars.com/blog/): release notes and articles
+
+## Components
+
+Layout and structure: app-shell, app-bar, navigation-bar, navigation-drawer, navigation-rail, page-header, site-header, site-footer, container, stack, grid, divider, elevation, resizable-panels, scroll-area, toolbar, workspace-switcher
+
+Actions and navigation: button, dropdown-button, split-button, copy-button, segmented-button, link, breadcrumb, pagination, tabs, anchor-nav, menu, command-palette, user-menu, stepper, tour
+
+Inputs and forms: input, textarea, password-field, password-rules, number-field, currency-field, date-field, date-range-field, datetime-field, time-field, time-picker, date-picker, phone-field, url-field, color-field, color-picker, checkbox, checkbox-group, radio, switch, select, listbox, slider, rating, pin-input, file-upload, signature-pad, field, fieldset, form, inline-edit, search, mention-input, prompt-input, markdown-editor, comment-composer, condition-builder
+
+Data display: table, grid, list, item, tree, description-list, json-viewer, stat, number-counter, sparkline, timeline, workflow-timeline, virtual-list, skeleton, calendar, calendar-timeline
+
+Feedback and status: alert, banner, snackbar, notification-center, notification-manager, progress, status-indicator, presence-indicator, typing-indicator, redvars-loader, badge, chip, avatar, avatar-group, kbd, tooltip, popover, hover-card, modal, side-sheet, bottom-sheet, confirm-dialog
+
+Content: card, carousel, accordion, citation, chat-message, chat-thread, discussion, draft-card, document-editor, markdown, highlight, code-editor, code-highlighter, diff-viewer, html-editor, image, video, icon, illustration, svg, clock, relative-time, filter-bar, text
+
+AI: ai-badge, ai-summary, assistant-panel, assistant-steps, generative-view, prompt-input
+
+Charts and diagrams: chart-area, chart-bar, chart-line, chart-pie, chart-doughnut, diagram, diagram-controls, diagram-minimap, erd, dependency-map, tree-chart, workflow, kanban
+
+## Example
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@redvars/peacock@4.6.1/dist/assets/styles.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@redvars/peacock@4.6.1/dist/loader.js"></script>
+
+<wc-button>Save</wc-button>
+```
+
+```tsx
+import '@redvars/peacock/styles.css';
+import { Button, Input } from '@redvars/peacock-react';
+
+<Input label="Name" value={name} onInput={event => setName(event.detail.value)} />
+```
+
+## Links
+
+- Source: https://github.com/redvars/peacock
+- npm: https://www.npmjs.com/package/@redvars/peacock
+- Architecture decisions: `adr/` in the repository (for example component API conventions, AI-native components, calendar timeline, agent bridge)
+- Migration guide: https://github.com/redvars/peacock/blob/main/MIGRATION.md
