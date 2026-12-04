@@ -162,7 +162,7 @@ describe('MentionInput', () => {
       inserted.push((event as CustomEvent).detail.mention),
     );
     el.addEventListener('input', event =>
-      inputs.push((event as CustomEvent).detail),
+      inputs.push((event as unknown as CustomEvent).detail),
     );
     type(el, 'hi @');
     await el.updateComplete;

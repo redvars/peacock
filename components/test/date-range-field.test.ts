@@ -155,7 +155,7 @@ describe('DateRangeField', () => {
 
     const events: string[] = [];
     el.addEventListener('input', e =>
-      events.push(`input:${(e as CustomEvent).detail.value}`),
+      events.push(`input:${(e as unknown as CustomEvent).detail.value}`),
     );
     setTimeout(() => buttons[1].click());
     const change = (await oneEvent(el, 'change')) as CustomEvent<{
