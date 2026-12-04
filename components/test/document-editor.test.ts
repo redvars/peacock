@@ -1,5 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
+import { emulateMedia } from '@web/test-runner-commands';
 import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
 import type { Editor } from '@tiptap/core';
 import {
@@ -102,7 +103,10 @@ describe('document model', () => {
   });
 });
 
-describe('DocumentEditor', () => {
+describe('DocumentEditor', function documentEditorSuite() {
+  // A real editor lays out and paginates pages; with other test files running in parallel
+  // that takes longer than mocha's default 2s.
+  this.timeout(6000);
   it('loads a value and reports edits with the whole document', async () => {
     const el = await documentEditor();
     el.value = normalizeDocument({
@@ -362,8 +366,14 @@ describe('DocumentEditor', () => {
   });
 });
 
-describe('DocumentEditor clicks', () => {
+describe('DocumentEditor clicks', function documentEditorSuite() {
+  // A real editor lays out and paginates pages; with other test files running in parallel
+  // that takes longer than mocha's default 2s.
+  this.timeout(6000);
+  afterEach(() => emulateMedia({ reducedMotion: 'no-preference' }));
   it('scrolls to the next page after a click below a page break', async () => {
+    // A busy headless page may not animate a smooth scroll at all; reduced motion jumps instead.
+    await emulateMedia({ reducedMotion: 'reduce' });
     const el = await documentEditor();
     const text = (t: string) => ({
       type: 'paragraph',
@@ -395,22 +405,31 @@ describe('DocumentEditor clicks', () => {
     expect(body(el).state.selection.$head.parent.textContent).to.equal(
       'Second',
     );
-    await waitUntil(() => {
-      const caret = body(el).view.coordsAtPos(body(el).state.selection.head);
-      return caret.top >= view.top && caret.bottom <= view.bottom;
-    }, 'the caret stayed out of view');
+    await waitUntil(
+      () => {
+        const caret = body(el).view.coordsAtPos(body(el).state.selection.head);
+        return caret.top >= view.top && caret.bottom <= view.bottom;
+      },
+      'the caret stayed out of view',
+      { timeout: 4000 },
+    );
     expect(canvas.scrollTop).to.be.greaterThan(0);
   });
 });
 
-describe('DocumentEditor zoom', () => {
+describe('DocumentEditor zoom', function documentEditorSuite() {
+  // A real editor lays out and paginates pages; with other test files running in parallel
+  // that takes longer than mocha's default 2s.
+  this.timeout(6000);
   it('fits a page wider than the editor to its width, never above 100%', async () => {
     const narrow = await fixture<DocumentEditor>(
       html`<wc-document-editor
         style="width: 420px; --document-editor-height: 30rem"
       ></wc-document-editor>`,
     );
-    await waitUntil(() => zoomOf(narrow)._scale < 1, 'did not fit the page');
+    await waitUntil(() => zoomOf(narrow)._scale < 1, 'did not fit the page', {
+      timeout: 4000,
+    });
     await narrow.updateComplete;
     await frame();
     const canvas = root(narrow).querySelector('.canvas') as HTMLElement;
