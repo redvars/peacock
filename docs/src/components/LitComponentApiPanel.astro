@@ -10,6 +10,10 @@ const propertiesData = litComp?.customElement?.attributes ?? [];
 const eventsData     = litComp?.customElement?.events ?? [];
 const methodsData    = litComp?.methods ?? [];
 const cssData        = litComp?.customElement?.cssProperties ?? [];
+
+// The rows are embedded as JSON and read by the module script below. "<" is escaped so no row
+// text can close the script element.
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
 <style>
@@ -23,117 +27,42 @@ const cssData        = litComp?.customElement?.cssProperties ?? [];
 {propertiesData.length > 0 && (
   <Fragment>
     <h3>Properties</h3>
-    <wc-table id='comp-properties' class='table-auto-height' layer='01'></wc-table>
-    <script is:inline define:vars={{ propertiesData }}>
-      const $compProperties = document.getElementById('comp-properties');
-      $compProperties.columns = [{
-        name: 'name',
-        label: 'Name',
-        width: 10,
-      }, {
-        name: 'fieldName',
-        label: 'Field name',
-        width: 20,
-      }, {
-        name: 'docs',
-        label: 'Description',
-        width: 28,
-        template: function(row, column) {
-          if (row[column.name])
-            return `<div class='col-text' title='${row[column.name]}'>${row[column.name].split('\n').map((i) => `<p class='text-body'>${i}</p>`).join('')}</div>`;
-          return '';
-        },
-      }, {
-        name: 'type',
-        label: 'Type',
-        width: 18,
-        template: function(row, column) {
-          let value = '';
-          if (row.expandedType) {
-            value = row.expandedType.text;
-          } else {
-            value = row.type?.text;
-          }
-          if (value && value.includes('|')) {
-            const types = value.split('|');
-            const typesHtml = types.map(type => `<wc-tag>${type}</wc-tag>`).join('');
-            return `<div class='col-text' style='display: flex; flex-wrap: wrap; gap:.5rem'>${typesHtml}</div>`;
-          }
-          return `<div class='col-text'>${row[column.name]?.text}</div>`;
-        },
-      }, {
-        name: 'default',
-        label: 'Default',
-      }];
-      $compProperties.data = propertiesData;
-    </script>
+    <wc-table id='comp-properties' class='table-auto-height' layer='01' data-api-table='properties'></wc-table>
+    <script type='application/json' id='comp-properties-data' set:html={json(propertiesData)}></script>
   </Fragment>
 )}
 
 {eventsData.length > 0 && (
   <Fragment>
     <h3>Events</h3>
-    <wc-table id='comp-events' class='table-auto-height' layer='01'></wc-table>
-    <script is:inline define:vars={{ eventsData }}>
-      const $compEvents = document.getElementById('comp-events');
-      $compEvents.columns = [{
-        name: 'name',
-        label: 'Name',
-        width: 10,
-      }, {
-        name: 'type',
-        label: 'Type',
-        width: 18,
-        template: function(row, column) {
-          const value = row[column.name]?.text;
-          if (value && value.includes('|')) {
-            const types = value.split('|');
-            const typesHtml = types.map(type => `<wc-tag>${type}</wc-tag>`).join('');
-            return `<div class='col-text' style='display: flex; flex-wrap: wrap; gap:.5rem'>${typesHtml}</div>`;
-          }
-          return `<div class='col-text'>${row[column.name]?.text}</div>`;
-        },
-      }];
-      $compEvents.data = eventsData;
-    </script>
+    <wc-table id='comp-events' class='table-auto-height' layer='01' data-api-table='events'></wc-table>
+    <script type='application/json' id='comp-events-data' set:html={json(eventsData)}></script>
   </Fragment>
 )}
 
 {methodsData.length > 0 && (
   <Fragment>
     <h3>Methods</h3>
-    <wc-table id='comp-methods' class='table-auto-height' layer='01'></wc-table>
-    <script is:inline define:vars={{ methodsData }}>
-      const $compMethods = document.getElementById('comp-methods');
-      $compMethods.columns = [{
-        name: 'name',
-        label: 'Name',
-        width: 20,
-      }, {
-        name: 'docs',
-        label: 'Description',
-      }];
-      $compMethods.data = methodsData;
-    </script>
+    <wc-table id='comp-methods' class='table-auto-height' layer='01' data-api-table='methods'></wc-table>
+    <script type='application/json' id='comp-methods-data' set:html={json(methodsData)}></script>
   </Fragment>
 )}
 
 {cssData.length > 0 && (
   <Fragment>
     <h3>CSS Custom Properties</h3>
-    <wc-table id='comp-css-custom-properties' class='table-auto-height' layer='01'></wc-table>
-    <script is:inline define:vars={{ cssData }}>
-      const $compCssCustomProperties = document.getElementById('comp-css-custom-properties');
-      $compCssCustomProperties.columns = [{
-        name: 'name',
-        label: 'Name',
-        width: 20,
-        fixed: true,
-      }, {
-        name: 'description',
-        label: 'Description',
-      }];
-      $compCssCustomProperties.data = cssData;
-    </script>
+    <wc-table id='comp-css-custom-properties' class='table-auto-height' layer='01' data-api-table='cssCustomProperties'></wc-table>
+    <script type='application/json' id='comp-css-custom-properties-data' set:html={json(cssData)}></script>
   </Fragment>
+)}
+
+{(propertiesData.length > 0 || eventsData.length > 0 || methodsData.length > 0 || cssData.length > 0) && (
+  <script is:inline type='module'>
+    import { renderApiTable } from '/assets/js/api-tables.js';
+
+    for (const table of document.querySelectorAll('wc-table[data-api-table]')) {
+      const rows = JSON.parse(document.getElementById(`${table.id}-data`).textContent);
+      renderApiTable(table, table.dataset.apiTable, rows);
+    }
+  </script>
 )}
