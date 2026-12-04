@@ -2,9 +2,9 @@
 
 Peacock 4.0 cleans up the component APIs so that every component follows the same conventions ([ADR-030001](adr/030001-component-api-conventions.md)): one event contract, one vocabulary, one size scale and logical placements. It also adds more than 50 components. This guide lists everything you may need to change when you upgrade from 3.17.
 
-## Next release: Material 3 Expressive
+## New in 4.8: Material 3 Expressive
 
-Peacock now follows Material 3 Expressive by default. Most of it changes only the look and the motion; two changes may need yours: see "Slider sizes" and "Shape tokens".
+4.8 makes Material 3 Expressive the default look: `npm install @redvars/peacock@4.8`, or change the CDN URLs to `@4.8.0`. Peacock now follows Material 3 Expressive by default. Most of it changes only the look and the motion; two changes may need yours: see "Slider sizes" and "Shape tokens".
 
 - **Motion:** components move on springs. New tokens `--motion-spring-{fast,default,slow}-{spatial,effects}-easing` and `-duration`; with `prefers-reduced-motion: reduce`, spatial springs run instantly.
 - **Shape tokens:** new `--shape-corner-extra-large-increased` (32px) and `--shape-corner-extra-extra-large` (48px). Button corners are capped at half the height.
@@ -17,6 +17,7 @@ Peacock now follows Material 3 Expressive by default. Most of it changes only th
 - **Spring motion everywhere:** controls, menus, tooltips, popovers, dialogs, snackbars, sheets and the drawer now move on the `--motion-spring-*` tokens, so some take a little longer (a dialog opens in about 410ms instead of 300ms). Sheets and the drawer use a spring that does not overshoot. `--modal-transition-duration` and `--modal-transition-easing` now set only the dialog's entrance.
 - **The rest of the library on springs:** expand chevrons (tree, select, table, JSON viewer, navigation groups), field labels, the tour spotlight, the sticky site header, charts, sparklines, progress values and hover/selection colours now use the `--motion-spring-*` tokens instead of fixed durations. Values that must not overshoot (progress, chart data, colours) use effects springs.
 - **Tab panels:** in `wc-tab-group`, a newly shown panel slides in from the side of the tab that was picked.
+- **Fix:** closing a modal bottom or side sheet now returns focus to the element that opened it.
 
 ## New in 4.7
 

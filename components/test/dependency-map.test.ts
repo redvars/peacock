@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { expect, fixture, oneEvent } from '@open-wc/testing';
+import { expect, fixture, oneEvent, waitUntil } from '@open-wc/testing';
 import { DependencyMap } from '../src/dependency-map/dependency-map.js';
 import {
   forceLayout,
@@ -433,9 +433,11 @@ describe('wc-dependency-map', () => {
     await settle(el);
     const next = el.shadowRoot?.activeElement as HTMLElement;
     expect(['cart', 'pay']).to.include(next.dataset.id);
-    key(next, next.dataset.id === 'cart' ? 'ArrowRight' : 'ArrowLeft');
+    // ArrowDown lands on the first neighbour in the row, so the next one is to the right.
+    key(next, 'ArrowRight');
     await settle(el);
     const sibling = el.shadowRoot?.activeElement as HTMLElement;
+    expect(['cart', 'pay']).to.include(sibling.dataset.id);
     expect(sibling.dataset.id).to.not.equal(next.dataset.id);
     key(sibling, 'ArrowUp');
     await settle(el);
@@ -475,12 +477,14 @@ describe('wc-dependency-map', () => {
   it('draws status dots when zoomed far out', async () => {
     const el = await render();
     el.zoomTo(0.3);
-    await settle(el);
-    expect(
-      el.shadowRoot
-        ?.querySelector('.dm-viewport')
-        ?.classList.contains('lod-dot'),
-    ).to.be.true;
+    // zoomTo animates the camera, so the dots appear once it passes the dot zoom level.
+    await waitUntil(
+      () =>
+        el.shadowRoot
+          ?.querySelector('.dm-viewport')
+          ?.classList.contains('lod-dot'),
+      'no status dots after zooming out',
+    );
   });
 
   it('hides the legend with hide-legend', async () => {

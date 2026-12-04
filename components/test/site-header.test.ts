@@ -422,7 +422,9 @@ describe('SiteHeader', () => {
           <button slot="actions">Join the waitlist now</button>
         </wc-site-header>`,
       );
-      await waitUntil(() => el.collapsed, 'header did not collapse');
+      await waitUntil(() => el.collapsed, 'header did not collapse', {
+        timeout: 4000,
+      });
       expect(part(el, '.menu-button')).to.exist;
       el.style.width = '1600px';
       await waitUntil(() => !el.collapsed, 'header did not widen', {

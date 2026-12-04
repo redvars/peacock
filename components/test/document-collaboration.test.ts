@@ -73,15 +73,19 @@ describe('DocumentEditor comments', () => {
     thread.setAttribute('thread-id', event.detail.threadId);
     thread.textContent = 'Is this right?';
     el.append(thread);
-    await waitUntil(() => thread.style.top !== '', 'thread not placed');
-
     const canvas = root(el).querySelector('.canvas') as HTMLElement;
     const mark = root(el).querySelector('.comment-mark') as HTMLElement;
-    const anchor =
+    const anchor = () =>
       mark.getBoundingClientRect().top -
       canvas.getBoundingClientRect().top +
       canvas.scrollTop;
-    expect(parseFloat(thread.style.top)).to.be.closeTo(anchor, 3);
+    // The comments column opening reflows the page; the thread follows its passage.
+    await waitUntil(
+      () =>
+        thread.style.top !== '' &&
+        Math.abs(parseFloat(thread.style.top) - anchor()) <= 3,
+      'thread not placed beside its passage',
+    );
     expect(thread.hasAttribute('data-active')).to.equal(true);
     expect(
       root(el).querySelector('.comments')?.hasAttribute('hidden'),

@@ -269,20 +269,32 @@ export class OverlayController implements ReactiveController {
     // After a press outside, focus belongs where the person pressed, not back on the opener.
     const lightDismissed = this.requestedReason === 'light-dismiss';
     this.requestedReason = null;
-    if (
+    const returnTo =
       !lightDismissed &&
       (this.options.restoreFocus?.() ?? true) &&
       this.returnFocusTo?.isConnected &&
       this.focusIsInside()
-    ) {
-      this.returnFocusTo.focus();
-    }
+        ? this.returnFocusTo
+        : null;
     this.returnFocusTo = null;
+    returnTo?.focus();
 
     const surface = this.options.surface();
     if (!surface) return;
-    if (immediately) {
+    // A modal dialog keeps the page inert until it closes, so focus cannot return while it
+    // plays its exit animation: return it again once the dialog is gone.
+    const hide = () => {
       this.hideSurface(surface);
+      if (
+        returnTo?.isConnected &&
+        deepActiveElement() !== returnTo &&
+        this.focusIsInside()
+      ) {
+        returnTo.focus();
+      }
+    };
+    if (immediately) {
+      hide();
       return;
     }
     // Leave the top layer once exit animations finish, unless the overlay reopened meanwhile.
@@ -291,15 +303,13 @@ export class OverlayController implements ReactiveController {
       .filter((element): element is Element => !!element)
       .flatMap(element => element.getAnimations({ subtree: true }));
     if (animations.length === 0) {
-      this.hideSurface(surface);
+      hide();
       return;
     }
     Promise.all(animations.map(animation => animation.finished))
       .catch(() => undefined)
       .then(() => {
-        if (generation === this.exitGeneration && !this.shown) {
-          this.hideSurface(surface);
-        }
+        if (generation === this.exitGeneration && !this.shown) hide();
       });
   }
 
