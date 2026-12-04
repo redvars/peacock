@@ -1,0 +1,262 @@
+---
+import Layout from '../../layouts/Foundations.astro';
+import DemoComponentCard from '../../components/DemoComponentCard.astro';
+
+// Each section shows one Material 3 Expressive change live and links to where it is documented.
+---
+
+<Layout
+  title='Material 3 Expressive'
+  description='Peacock follows Material 3 Expressive by default, with no attribute or class to turn on: spring motion, bigger and morphing shapes, new components, emphasized labels, high-contrast colors and haptics. Each section below is live, so press, toggle and drag to see it.'
+>
+  <section class='foundation-section' aria-labelledby='xp-motion'>
+    <h2 class='text-headline-small' id='xp-motion'>Spring motion</h2>
+    <p class='text-body-large'>
+      Components move on springs instead of fixed curves. Position, size and shape use <strong>spatial</strong>
+      springs, which overshoot a little. Color and opacity use <strong>effects</strong> springs, which never
+      overshoot. Toggle these controls or expand a panel to feel the difference.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-row'>
+        <wc-switch checked>Wi-Fi</wc-switch>
+        <wc-checkbox checked>Remember me</wc-checkbox>
+        <wc-radio-group label='Digest' name='xp-digest' value='daily'>
+          <wc-radio value='daily' label='Daily'></wc-radio>
+          <wc-radio value='weekly' label='Weekly'></wc-radio>
+        </wc-radio-group>
+      </div>
+    </DemoComponentCard>
+    <DemoComponentCard lang={'html'}>
+      <wc-accordion style='width: min(100%, 28rem)'>
+        <wc-accordion-item>
+          <span slot='heading'>Shipping</span>
+          <p>Orders ship within two working days.</p>
+        </wc-accordion-item>
+        <wc-accordion-item>
+          <span slot='heading'>Returns</span>
+          <p>Return anything within 30 days.</p>
+        </wc-accordion-item>
+      </wc-accordion>
+    </DemoComponentCard>
+    <p class='text-body-medium foundation-muted'>
+      With <code class='text-code-block'>prefers-reduced-motion: reduce</code>, spatial springs run instantly
+      and effects become short fades. See <a href='/foundations/motion/'>Motion</a> for the tokens.
+    </p>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-shape'>
+    <h2 class='text-headline-small' id='xp-shape'>Shape morphing</h2>
+    <p class='text-body-large'>
+      Buttons, FABs and chips change shape when pressed or selected: round buttons square up while
+      pressed, and a selected toggle button or chip takes a different corner. Press and hold them.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-row'>
+        <wc-button variant='filled'>Filled</wc-button>
+        <wc-button variant='tonal'>Tonal</wc-button>
+        <wc-button variant='outlined' toggle>Toggle</wc-button>
+        <wc-fab><wc-icon name='edit'></wc-icon></wc-fab>
+        <wc-fab size='lg'><wc-icon name='add'></wc-icon></wc-fab>
+      </div>
+    </DemoComponentCard>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-row'>
+        <wc-chip selectable selected>Team</wc-chip>
+        <wc-chip selectable>Personal</wc-chip>
+        <wc-chip selectable>Archive</wc-chip>
+      </div>
+    </DemoComponentCard>
+    <p class='text-body-medium foundation-muted'>
+      The shape scale also gained <code class='text-code-block'>--shape-corner-extra-large-increased</code>
+      (32px) and <code class='text-code-block'>--shape-corner-extra-extra-large</code> (48px). See
+      <a href='/foundations/shape/'>Shape</a>.
+    </p>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-groups'>
+    <h2 class='text-headline-small' id='xp-groups'>Button groups</h2>
+    <p class='text-body-large'>
+      In a button group, the pressed button widens while its neighbours make room. Press one and hold.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <wc-button-group>
+        <wc-button toggle selected><wc-icon slot='icon' name='format_align_left'></wc-icon>Left</wc-button>
+        <wc-button toggle><wc-icon slot='icon' name='format_align_center'></wc-icon>Center</wc-button>
+        <wc-button toggle><wc-icon slot='icon' name='format_align_right'></wc-icon>Right</wc-button>
+      </wc-button-group>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/button-group/'>Button Group</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-loading'>
+    <h2 class='text-headline-small' id='xp-loading'>Loading indicator and wavy progress</h2>
+    <p class='text-body-large'>
+      <code class='text-code-block'>wc-loading-indicator</code> morphs between rounded shapes while it turns,
+      for short waits. Progress indicators can draw the filled part as a moving wave with
+      <code class='text-code-block'>wavy</code>.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-row'>
+        <wc-loading-indicator></wc-loading-indicator>
+        <wc-loading-indicator contained></wc-loading-indicator>
+        <wc-circular-progress wavy indeterminate style='--progress-height: 3rem'></wc-circular-progress>
+      </div>
+    </DemoComponentCard>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack'>
+        <wc-linear-progress wavy value='60' label='Downloading'></wc-linear-progress>
+        <wc-linear-progress wavy indeterminate label='Preparing'></wc-linear-progress>
+      </div>
+    </DemoComponentCard>
+    <div class='foundation-actions'>
+      <a class='text-label-large' href='/components/loading-indicator/'>Loading Indicator</a>
+      <a class='text-label-large' href='/components/linear-progress/'>Linear Progress</a>
+      <a class='text-label-large' href='/components/circular-progress/'>Circular Progress</a>
+    </div>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-slider'>
+    <h2 class='text-headline-small' id='xp-slider'>Slider</h2>
+    <p class='text-body-large'>
+      The slider has a thick track split around a slim handle, in five sizes from
+      <code class='text-code-block'>xs</code> to <code class='text-code-block'>xl</code>. From
+      <code class='text-code-block'>md</code> up it can show an icon inside the track.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack'>
+        <wc-slider size='xs' value='30'></wc-slider>
+        <wc-slider size='md' icon='volume_up' value='60'></wc-slider>
+        <wc-slider size='xl' icon='light_mode' value='85'></wc-slider>
+      </div>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/slider/'>Slider</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-fab-menu'>
+    <h2 class='text-headline-small' id='xp-fab-menu'>FAB menu</h2>
+    <p class='text-body-large'>
+      <code class='text-code-block'>wc-fab-menu</code> opens a FAB into a short list of related actions. The
+      FAB turns into a close button as the items spring out.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-fab-area'>
+        <wc-fab-menu label='Create'>
+          <wc-fab-menu-item icon='edit'>Note</wc-fab-menu-item>
+          <wc-fab-menu-item icon='checklist'>List</wc-fab-menu-item>
+          <wc-fab-menu-item icon='image'>Image</wc-fab-menu-item>
+        </wc-fab-menu>
+      </div>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/fab-menu/'>FAB Menu</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-toolbar'>
+    <h2 class='text-headline-small' id='xp-toolbar'>Toolbars and carousels</h2>
+    <p class='text-body-large'>
+      Toolbars come in a <code class='text-code-block'>vibrant</code> color and can
+      <code class='text-code-block'>hide-on-scroll</code>. Carousels add a <code class='text-code-block'>hero</code>
+      layout, where the focused item is large and the next one peeks in, and a
+      <code class='text-code-block'>multi-browse</code> layout of large, medium and small items.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <wc-toolbar color='vibrant' aria-label='Formatting'>
+        <wc-icon-button variant='text' color='surface' aria-label='Undo'><wc-icon name='undo'></wc-icon></wc-icon-button>
+        <wc-icon-button variant='text' color='surface' aria-label='Redo'><wc-icon name='redo'></wc-icon></wc-icon-button>
+        <wc-divider orientation='vertical'></wc-divider>
+        <wc-icon-button variant='tonal' aria-label='Bold'><wc-icon name='format_bold'></wc-icon></wc-icon-button>
+        <wc-icon-button variant='text' color='surface' aria-label='Italic'><wc-icon name='format_italic'></wc-icon></wc-icon-button>
+      </wc-toolbar>
+    </DemoComponentCard>
+    <div class='foundation-actions'>
+      <a class='text-label-large' href='/components/toolbar/'>Toolbar</a>
+      <a class='text-label-large' href='/components/carousel/'>Carousel: hero and multi-browse</a>
+    </div>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-labels'>
+    <h2 class='text-headline-small' id='xp-labels'>Emphasized labels and sliding panels</h2>
+    <p class='text-body-large'>
+      The selected tab, segmented button and chip use the emphasized (semi-bold) label style. When the
+      tab changes, the new panel slides in from the side of the tab you picked.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <wc-tab-group style='width: min(100%, 32rem)'>
+        <wc-tabs aria-label='Mailbox'>
+          <wc-tab value='home'>Home</wc-tab>
+          <wc-tab value='updates' selected>Updates</wc-tab>
+          <wc-tab value='inbox'>Inbox</wc-tab>
+        </wc-tabs>
+        <wc-tab-panel value='home'><p class='text-title-large'>Home content</p></wc-tab-panel>
+        <wc-tab-panel value='updates'><p class='text-title-large'>Updates content</p></wc-tab-panel>
+        <wc-tab-panel value='inbox'><p class='text-title-large'>Inbox content</p></wc-tab-panel>
+      </wc-tab-group>
+    </DemoComponentCard>
+    <DemoComponentCard lang={'html'}>
+      <wc-segmented-button-group>
+        <wc-segmented-button value='day'>Day</wc-segmented-button>
+        <wc-segmented-button value='week' selected>Week</wc-segmented-button>
+        <wc-segmented-button value='month'>Month</wc-segmented-button>
+      </wc-segmented-button-group>
+    </DemoComponentCard>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-date'>
+    <h2 class='text-headline-small' id='xp-date'>Date picker</h2>
+    <p class='text-body-large'>
+      Moving to the next or previous month slides the new month in from that side.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <wc-date-picker value='2026-12-04'></wc-date-picker>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/date-picker/'>Date Picker</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-contrast'>
+    <h2 class='text-headline-small' id='xp-contrast'>High contrast</h2>
+    <p class='text-body-large'>
+      Themes switch to high-contrast color roles when the system asks for more contrast
+      (<code class='text-code-block'>prefers-contrast: more</code>). Set
+      <code class='text-code-block'>data-contrast="high"</code> on any element to turn them on there, or
+      <code class='text-code-block'>data-contrast="standard"</code> on <code class='text-code-block'>&lt;html&gt;</code>
+      to opt out. The second panel below sets it.
+    </p>
+    <div class='xp-contrast-pair'>
+      <div class='xp-contrast'>
+        <span class='text-label-large'>Standard</span>
+        <div class='xp-row'>
+          <wc-button variant='filled'>Filled</wc-button>
+          <wc-button variant='tonal'>Tonal</wc-button>
+          <wc-button variant='outlined'>Outlined</wc-button>
+          <wc-chip selectable selected>Selected</wc-chip>
+        </div>
+      </div>
+      <div class='xp-contrast' data-contrast='high'>
+        <span class='text-label-large'>data-contrast="high"</span>
+        <div class='xp-row'>
+          <wc-button variant='filled'>Filled</wc-button>
+          <wc-button variant='tonal'>Tonal</wc-button>
+          <wc-button variant='outlined'>Outlined</wc-button>
+          <wc-chip selectable selected>Selected</wc-chip>
+        </div>
+      </div>
+    </div>
+    <a class='text-label-large' href='/foundations/color/'>Color: high contrast</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-haptics'>
+    <h2 class='text-headline-small' id='xp-haptics'>Haptics</h2>
+    <p class='text-body-large'>
+      On phones that support it (Chrome on Android), switches, checkboxes and radios give a short
+      vibration when a person changes them, a slider with 20 steps or fewer ticks at each step, and the
+      FAB menu pulses when it opens. Changes made from script stay silent. Desktop browsers and iOS
+      ignore vibration. Turn haptics off with <code class='text-code-block'>data-haptics="off"</code> on
+      <code class='text-code-block'>&lt;html&gt;</code>.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack'>
+        <wc-switch>Try it on a phone</wc-switch>
+        <wc-slider min='0' max='10' step='1' value='4'></wc-slider>
+      </div>
+    </DemoComponentCard>
+  </section>
+</Layout>
