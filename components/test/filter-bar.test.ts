@@ -383,7 +383,9 @@ describe('FilterBar', () => {
     expect(search.size).to.equal('sm');
     const inputs: FilterBarChangeDetail[] = [];
     el.addEventListener('input', event => {
-      inputs.push((event as CustomEvent<FilterBarChangeDetail>).detail);
+      inputs.push(
+        (event as unknown as CustomEvent<FilterBarChangeDetail>).detail,
+      );
     });
     const seen = changes(el);
     search.value = 'cra';
