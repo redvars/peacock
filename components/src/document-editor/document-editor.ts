@@ -388,6 +388,9 @@ export class DocumentEditor extends LitElement implements RichTextMentionHost {
 
   private _paginateFrame?: number;
 
+  /** A click below a page break is smooth-scrolling the caret into view. */
+  private _revealingCaret = false;
+
   private _changed = false;
 
   private _resizeObserver?: ResizeObserver;
@@ -981,6 +984,11 @@ export class DocumentEditor extends LitElement implements RichTextMentionHost {
       canvas.scrollTop = scroll.top * scroll.ratio;
       canvas.scrollLeft = scroll.left * scroll.ratio;
     }
+    // Setting scrollTop cancelled a caret reveal still scrolling: run it again at the new scale.
+    if (this._revealingCaret) {
+      this._revealingCaret = false;
+      requestAnimationFrame(() => this._revealCaret());
+    }
     this._scheduleCommentLayout();
   }
 
@@ -1087,6 +1095,15 @@ export class DocumentEditor extends LitElement implements RichTextMentionHost {
     const reduce = window.matchMedia?.(
       '(prefers-reduced-motion: reduce)',
     ).matches;
+    // A zoom change while the smooth scroll runs resets scrollTop; it reveals the caret again.
+    this._revealingCaret = true;
+    canvas.addEventListener(
+      'scrollend',
+      () => {
+        this._revealingCaret = false;
+      },
+      { once: true },
+    );
     canvas.scrollBy({
       top: caret.top - view.top - room,
       behavior: reduce ? 'auto' : 'smooth',

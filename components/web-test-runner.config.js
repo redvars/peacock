@@ -1,5 +1,6 @@
 // import { playwrightLauncher } from '@web/test-runner-playwright';
 
+import os from 'node:os';
 import path from 'node:path';
 import * as sass from 'sass';
 import { chromeLauncher } from '@web/test-runner-chrome';
@@ -57,6 +58,12 @@ const aliasResolvePlugin = {
 };
 
 export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
+  /**
+   * Mocha's default 2s per test is too tight when a busy machine runs files in parallel: tests that
+   * mount an editor or a diagram timed out at random. A real hang still fails, after 5s.
+   */
+  testFramework: { config: { timeout: 5000 } },
+
   /** Test files to run */
   files: 'dist/test/**/*.test.js',
 
@@ -92,9 +99,14 @@ export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   /**
    * Amount of test files per browser to test concurrently. The default (half the CPU cores) ran
    * 8 files at once on a 16-core machine; with coverage, timer-based tests then hit mocha's 2s
-   * timeout. 4 is both stable and faster.
+   * timeout. 4 is both stable and faster there. Smaller machines (a 4-core CI runner or cloud
+   * box) starve at 4: animations, resize observers and editor layout miss their waits. Use half
+   * the cores, at most 4.
    */
-  concurrency: 4,
+  concurrency: Math.max(
+    1,
+    Math.min(4, Math.floor(os.availableParallelism() / 2)),
+  ),
 
   /**
    * Test files run in parallel pages, so all but one are background pages, which Chrome pauses at
@@ -104,6 +116,15 @@ export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
    */
   browsers: [
     chromeLauncher({
+      // Chrome still stops drawing frames for some background pages under load, which hangs any
+      // test that waits for a frame. These switches keep every page rendering at full speed.
+      launchOptions: {
+        args: [
+          '--disable-background-timer-throttling',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-renderer-backgrounding',
+        ],
+      },
       async createPage({ context }) {
         const page = await context.newPage();
         const session = await page.createCDPSession();
