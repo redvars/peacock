@@ -117,8 +117,10 @@ export function createMotionTokens() {
 }
 
 /**
- * Overrides for `prefers-reduced-motion: reduce`. Spatial springs lose their
- * overshoot and run instantly; effects keep a short, plain fade.
+ * Overrides for `prefers-reduced-motion: reduce`. Springs lose their overshoot
+ * and run short and calm: spatial moves in 200ms, effects fade in 150ms, both on
+ * the standard easing. A frozen or jumping UI reads as broken, so motion is
+ * calmed rather than removed; components turn large slides into cross-fades.
  */
 export const REDUCED_MOTION_QUERY = '@media (prefers-reduced-motion: reduce)';
 
@@ -129,8 +131,8 @@ export function reducedMotionCss(selector) {
   const lines = [];
   for (const name of Object.keys(SPRINGS)) {
     const spatial = name.endsWith('spatial');
-    lines.push(`    --motion-spring-${name}-easing: linear;`);
-    lines.push(`    --motion-spring-${name}-duration: ${spatial ? '0ms' : '100ms'};`);
+    lines.push(`    --motion-spring-${name}-easing: cubic-bezier(0.2, 0, 0, 1);`);
+    lines.push(`    --motion-spring-${name}-duration: ${spatial ? '200ms' : '150ms'};`);
   }
   return `\n${REDUCED_MOTION_QUERY} {\n  ${selector} {\n${lines.join('\n')}\n  }\n}\n`;
 }

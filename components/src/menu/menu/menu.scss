@@ -139,7 +139,13 @@
   .menu,
   .menu.open,
   .menu.closed {
-    transition: none;
+    // Reduced motion: the menu fades without growing.
     transform: none;
+  }
+
+  .menu.open {
+    @starting-style {
+      transform: none;
+    }
   }
 }

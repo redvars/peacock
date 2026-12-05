@@ -127,6 +127,9 @@ export class DatePicker extends LitElement {
   /** Set when the keyboard moved the active date, so focus follows it after render. */
   private focusAfterRender = false;
 
+  /** The month that was shown, copied before a month change, and the direction of the change. */
+  private monthTransition: { ghost: HTMLElement; step: number } | null = null;
+
   /** Peacock's strings for the navigation and action buttons. */
   private readonly i18n = new I18nController(this);
 
@@ -144,10 +147,11 @@ export class DatePicker extends LitElement {
     if (this.view === 'day' && !this.activeDateShown()) {
       this.activeDate = this.dateInView(this.activeDate);
     }
+    this.snapshotMonths(changed);
   }
 
-  protected override updated(changed: Map<PropertyKey, unknown>) {
-    this.slideMonths(changed);
+  protected override updated() {
+    this.slideMonths();
     if (this.focusAfterRender) {
       this.focusAfterRender = false;
       this.focusActive();
@@ -269,28 +273,121 @@ export class DatePicker extends LitElement {
   }
 
   /**
-   * M3 Expressive: when the shown month changes in the day view, the new month slides in from the
-   * side it comes from (`data-enter` on `.months`), like a tab panel.
+   * The step (+1 later, -1 earlier) of a month change in the day view this update, or 0. A change
+   * of view, or the first render, is not a month change.
    */
-  private slideMonths(changed: Map<PropertyKey, unknown>) {
-    if (this.view !== 'day' || changed.has('view')) return;
-    if (!changed.has('viewYear') && !changed.has('viewMonth')) return;
+  private monthStep(changed: Map<PropertyKey, unknown>): number {
+    if (!this.hasUpdated || this.view !== 'day' || changed.has('view'))
+      return 0;
+    if (!changed.has('viewYear') && !changed.has('viewMonth')) return 0;
     const oldYear = changed.has('viewYear')
       ? (changed.get('viewYear') as number | undefined)
       : this.viewYear;
     const oldMonth = changed.has('viewMonth')
       ? (changed.get('viewMonth') as number | undefined)
       : this.viewMonth;
-    if (!oldYear || !oldMonth) return;
-    const before = oldYear * 12 + oldMonth;
-    const now = this.viewYear * 12 + this.viewMonth;
-    if (before === now) return;
-    const months = this.renderRoot.querySelector<HTMLElement>('.months');
+    if (!oldYear || !oldMonth) return 0;
+    return Math.sign(
+      this.viewYear * 12 + this.viewMonth - (oldYear * 12 + oldMonth),
+    );
+  }
+
+  /**
+   * M3 Expressive shared-axis transition: before the new month renders, keep a copy of the shown
+   * one so both can move together, the old month out and the new one in from the side it comes
+   * from. With reduced motion they cross-fade instead of jumping.
+   */
+  private snapshotMonths(changed: Map<PropertyKey, unknown>) {
+    const step = this.monthStep(changed);
+    if (!step) return;
+    const months = this.renderRoot.querySelector<HTMLElement>(
+      '.months:not(.months-ghost)',
+    );
     if (!months) return;
-    // Restart the animation when months change faster than it plays.
-    months.removeAttribute('data-enter');
-    months.getBoundingClientRect();
-    months.dataset.enter = now > before ? 'end' : 'start';
+    const ghost = months.cloneNode(true) as HTMLElement;
+    ghost.classList.add('months-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    // A copy for show only: no ids, tab stops or dates for focus and lookups to find.
+    ghost.querySelectorAll('[id], [tabindex], [data-date]').forEach(el => {
+      el.removeAttribute('id');
+      el.removeAttribute('tabindex');
+      el.removeAttribute('data-date');
+    });
+    this.monthTransition = { ghost, step };
+  }
+
+  private slideMonths() {
+    const transition = this.monthTransition;
+    this.monthTransition = null;
+    if (!transition) return;
+    const months = this.renderRoot.querySelector<HTMLElement>(
+      '.months:not(.months-ghost)',
+    );
+    const viewport = months?.parentElement;
+    if (!months || !viewport) return;
+    // Months changing faster than the animation plays: the newest replaces the last copy.
+    viewport.querySelectorAll('.months-ghost').forEach(el => el.remove());
+    months.getAnimations().forEach(animation => animation.cancel());
+    const { ghost, step } = transition;
+    viewport.prepend(ghost);
+
+    const style = getComputedStyle(this);
+    const token = (name: string) => style.getPropertyValue(name).trim();
+    const ms = (name: string, fallback: number) =>
+      parseFloat(token(name)) || fallback;
+    const reduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const fadeOut = {
+      duration: reduced
+        ? 150
+        : ms('--motion-spring-fast-effects-duration', 150),
+      easing: reduced
+        ? 'ease-out'
+        : token('--motion-spring-fast-effects-easing') || 'ease-out',
+      fill: 'forwards' as const,
+    };
+    const fadeIn = {
+      duration: reduced
+        ? 220
+        : ms('--motion-spring-default-effects-duration', 220),
+      easing: reduced
+        ? 'ease-in-out'
+        : token('--motion-spring-default-effects-easing') || 'ease-in-out',
+    };
+    const ghostAnimations = [ghost.animate({ opacity: [1, 0] }, fadeOut)];
+    months.animate({ opacity: [0, 1] }, fadeIn);
+    if (!reduced) {
+      const rtl = style.direction === 'rtl';
+      const distance = 32 * step * (rtl ? -1 : 1);
+      const move = {
+        duration: ms('--motion-spring-default-spatial-duration', 400),
+        easing:
+          token('--motion-spring-default-spatial-easing') ||
+          'cubic-bezier(0.2, 0, 0, 1)',
+      };
+      ghostAnimations.push(
+        ghost.animate(
+          { translate: ['0 0', `${-distance}px 0`] },
+          { ...move, fill: 'forwards' },
+        ),
+      );
+      months.animate({ translate: [`${distance}px 0`, '0 0'] }, move);
+    }
+    // Animations stall in a hidden page, so a timer also takes the copy away.
+    const longest = Math.max(
+      ...ghostAnimations.map(
+        animation => Number(animation.effect?.getTiming().duration) || 0,
+      ),
+    );
+    const timer = setTimeout(() => ghost.remove(), longest + 100);
+    Promise.all(ghostAnimations.map(animation => animation.finished))
+      .catch(() => undefined)
+      .then(() => {
+        clearTimeout(timer);
+        ghost.remove();
+      });
   }
 
   private cycleView() {
@@ -593,8 +690,10 @@ export class DatePicker extends LitElement {
 
   private renderDays(): TemplateResult {
     return html`
-      <div class="months">
-        ${this.shownMonths().map(([y, m]) => this.renderMonth(y, m))}
+      <div class="months-viewport">
+        <div class="months">
+          ${this.shownMonths().map(([y, m]) => this.renderMonth(y, m))}
+        </div>
       </div>
     `;
   }

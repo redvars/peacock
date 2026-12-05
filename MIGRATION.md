@@ -7,7 +7,9 @@ Peacock 4.0 cleans up the component APIs so that every component follows the sam
 Nothing to migrate.
 
 - **Haptics:** on phones that support it (Chrome on Android), switches, checkboxes and radios give a short vibration when a person changes them, a stepped slider ticks at each step (up to 20 steps), and `wc-fab-menu` pulses when it opens. Changes from script stay silent. Set `data-haptics="off"` on `<html>` to turn them off.
-- **Date picker:** the next or previous month slides in from the side it comes from.
+- **Date picker:** changing month moves the shown month out and the new one in from the side it comes from. With reduced motion the two months cross-fade.
+- **Tab panels:** the panel being replaced moves out while the new one moves in, instead of vanishing. With reduced motion the two cross-fade.
+- **Reduced motion:** `prefers-reduced-motion: reduce` now calms motion instead of removing it. The spring tokens run 200ms (spatial) and 150ms (effects) on the standard easing, with no overshoot, where they were 0ms and 100ms linear. Dialogs, sheets, the modal navigation drawer, menus and hover cards fade without moving or scaling.
 
 ## New in 4.8: Material 3 Expressive
 

@@ -93,8 +93,16 @@
   flex-direction: column;
 }
 
+// Reduced motion: the modal drawer fades in instead of sliding.
 @media (prefers-reduced-motion: reduce) {
-  .modal[open] {
-    animation: none;
+  .modal[open],
+  :host(:dir(rtl)) .modal[open] {
+    animation-name: drawer-fade-in;
+  }
+}
+
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
   }
 }

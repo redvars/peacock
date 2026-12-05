@@ -601,3 +601,44 @@ button.state-sample {
     cursor: default;
   }
 }
+
+// ── Material 3 Expressive page ───────────────────────────────────────────────
+
+.xp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-200);
+}
+
+.xp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  width: min(100%, 28rem);
+}
+
+.xp-fab-area {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  min-height: 18rem;
+  width: 100%;
+}
+
+.xp-contrast-pair {
+  display: grid;
+  gap: var(--spacing-200);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.xp-contrast {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  padding: var(--spacing-400);
+  border-radius: var(--shape-corner-large);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}

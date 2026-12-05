@@ -72,9 +72,10 @@
   }
 }
 
+// Reduced motion: the card fades without scaling.
 @media (prefers-reduced-motion: reduce) {
   .card {
-    transition: none;
+    transform: none;
   }
 }
 

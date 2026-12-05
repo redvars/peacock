@@ -34,6 +34,13 @@ export const FOUNDATION_PAGES: FoundationPage[] = [
     description: 'The design tokens behind every Peacock component.',
   },
   {
+    label: 'Material 3 Expressive',
+    href: '/foundations/expressive/',
+    icon: 'auto_awesome',
+    description:
+      'What changed with Material 3 Expressive, live: springs, shape morphing, new components and haptics.',
+  },
+  {
     label: 'Color',
     href: '/foundations/color/',
     icon: 'palette',
@@ -55,7 +62,7 @@ export const FOUNDATION_PAGES: FoundationPage[] = [
     label: 'Motion',
     href: '/foundations/motion/',
     icon: 'animation',
-    description: 'Durations and easing curves for transitions.',
+    description: 'Spring, duration and easing tokens for transitions.',
   },
   {
     label: 'Spacing',
