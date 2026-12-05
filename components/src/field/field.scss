@@ -120,7 +120,7 @@
       .input-wrapper {
         flex: 1;
         min-width: 0;
-        padding-inline: var(--spacing-200);
+        padding-inline: var(--field-padding-inline, var(--spacing-200));
         position: relative;
       }
 

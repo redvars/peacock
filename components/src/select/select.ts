@@ -514,6 +514,18 @@ export class Select extends FieldBase {
     }
   }
 
+  /**
+   * Mirrors the combobox's `:focus-visible` on the host as `data-focus-visible`, since a host
+   * cannot match `:focus-visible` for a control inside its shadow root.
+   */
+  private _syncFocusVisible(event: FocusEvent) {
+    const trigger = event.currentTarget as HTMLElement;
+    this.toggleAttribute(
+      'data-focus-visible',
+      event.type === 'focus' && trigger.matches(':focus-visible'),
+    );
+  }
+
   private _handleTriggerClick(event: MouseEvent) {
     event.stopPropagation();
     // Clicks inside the search input must not toggle the menu while the user types.
@@ -929,7 +941,7 @@ export class Select extends FieldBase {
     if (!this._searchInMenu) return nothing;
     const name = this._i18n.t('searchOptions');
     // A wc-input, so the field follows the theme like every other field.
-    return html`<div class="menu-search">
+    return html`<div class="menu-search" slot="header">
       <wc-input
         class="search-input menu-search-input"
         autocomplete="off"
@@ -1051,6 +1063,8 @@ export class Select extends FieldBase {
       aria-readonly=${this.readonly ? 'true' : nothing}
       @click=${this._handleTriggerClick}
       @keydown=${this._handleTriggerKeyDown}
+      @focus=${this._syncFocusVisible}
+      @blur=${this._syncFocusVisible}
       ${spread(aria)}
     >
       ${this._renderTriggerContent()}
