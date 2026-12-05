@@ -34,12 +34,14 @@
   display: inline-flex;
   align-items: center;
   align-self: stretch;
+  // The field's start slot is inset 0.75rem; pull the picker out so it lines up with the edge.
+  margin-inline-start: -0.75rem;
   padding-inline-end: var(--_phone-field-country-gap);
   border-inline-end: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface);
 
-  // The picker has no outline of its own, so focus shows as a tint over the picker.
-  &:has(.country-select:focus-within) {
+  // The picker has no outline of its own, so keyboard focus shows as a tint over it.
+  &:has(.country-select:focus-visible) {
     background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
   }
 
@@ -52,10 +54,11 @@
   --field-container-color: transparent;
   --field-outline-width: 0;
   --field-focused-outline-width: 0;
+  --field-padding-inline: var(--spacing-150);
 
   --select-menu-min-width: 18rem;
 
-  inline-size: 8.5rem;
+  inline-size: 7.5rem;
 
   font-variant-numeric: tabular-nums;
 }
