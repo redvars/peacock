@@ -909,6 +909,10 @@ export const defaultStrings = {
   ganttEndColumn: 'End',
   /** Header of the progress column. */
   ganttProgressColumn: 'Progress',
+  /** Text of the toolbar's button that adds a task. */
+  ganttAddTask: 'Add task',
+  /** Accessible name of a group's add button, for example "Add task to Planning". */
+  ganttAddTaskTo: (name: string): string => `Add task to ${name}`,
   /** Accessible name of the button that collapses every group. */
   ganttCollapseAll: 'Collapse all groups',
   /** Accessible name of the button that expands every group. */
