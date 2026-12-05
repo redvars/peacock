@@ -82,6 +82,8 @@ const POSITION_ATTRIBUTES = [
  * @cssprop --menu-min-width - Minimum width of the menu. Defaults to `112px`.
  * @cssprop --menu-width - Width of the menu. Defaults to `max-content`.
  *
+ * @slot header - Content above the items that does not scroll with them, such as a search field.
+ *
  * @fires {CustomEvent} open - Dispatched after the menu opens. Bubbles and is composed: check `event.target` to tell a submenu's event from the menu's own.
  * @fires {CustomEvent<{reason: 'escape' | 'light-dismiss' | 'action' | 'api', cause: MenuCloseReason}>} close - Dispatched after the menu closes. `reason` is the shared overlay reason (an item pick is `action`, Escape `escape`, a press outside or Tab `light-dismiss`, `close()` / `open = false` `api`); `cause` is the menu's detailed reason. Bubbles and is composed.
  * @fires {CustomEvent<{item: MenuItem}>} menu-item-activate - Dispatched when an item is activated.
@@ -296,7 +298,8 @@ export class Menu extends LitElement {
   }
 
   private _slottedElements(): Element[] {
-    const slot = this.shadowRoot?.querySelector('slot');
+    const slot =
+      this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
     return slot?.assignedElements({ flatten: true }) ?? [];
   }
 
@@ -614,6 +617,16 @@ export class Menu extends LitElement {
     }
   };
 
+  /** Whether something sits in the `header` slot. */
+  @state()
+  private _hasHeader = false;
+
+  private _onHeaderSlotChange = (event: Event) => {
+    this._hasHeader =
+      (event.target as HTMLSlotElement).assignedNodes({ flatten: true })
+        .length > 0;
+  };
+
   private _onSlotChange = () => {
     this._syncRovingTabIndex();
     this._syncLayout();
@@ -842,7 +855,20 @@ export class Menu extends LitElement {
         part="surface"
       >
         <wc-elevation class="elevation"></wc-elevation>
-        <div class="menu-content">
+        <div
+          class="${classMap({
+            'menu-header': true,
+            'has-header': this._hasHeader,
+          })}"
+        >
+          <slot name="header" @slotchange="${this._onHeaderSlotChange}"></slot>
+        </div>
+        <div
+          class="${classMap({
+            'menu-content': true,
+            'has-header': this._hasHeader,
+          })}"
+        >
           <slot @slotchange="${this._onSlotChange}"></slot>
         </div>
       </div>

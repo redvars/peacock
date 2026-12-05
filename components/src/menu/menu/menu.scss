@@ -96,6 +96,25 @@
     --elevation-container-shape: var(--shape-corner-large);
   }
 
+  /* Content above the scrolling items, such as a search field; it never scrolls. */
+  .menu-header {
+    position: relative;
+    display: none;
+    flex: none;
+    border-start-start-radius: var(--shape-corner-large);
+    border-start-end-radius: var(--shape-corner-large);
+    background-color: var(--menu-container-color);
+
+    &.has-header {
+      display: block;
+    }
+  }
+
+  .menu-content.has-header {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
   .menu-content {
     position: relative;
     display: flex;
