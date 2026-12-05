@@ -50,6 +50,9 @@ export class TabGroup extends LitElement {
 
   static styles = [styles];
 
+  /** Ends the exit of the panel that was last replaced. */
+  private __leaving?: { finish: () => void };
+
   static Tabs = Tabs;
 
   static TabPanel = TabPanel;
@@ -138,20 +141,119 @@ export class TabGroup extends LitElement {
     });
 
     const panels = this.getTabPanels();
-    const shown = panels.findIndex(panel => panel.active);
+    const shownIndex = panels.findIndex(panel => panel.active);
+    const shown = shownIndex >= 0 ? panels[shownIndex] : undefined;
+    let entering: TabPanel | undefined;
+    let enterIndex = -1;
     panels.forEach((panel, i) => {
       const active = keyed ? panel.getAttribute('value') === key : i === index;
-      // M3 Expressive: a newly shown panel slides in from the side it sits on relative to the
-      // panel it replaces. The first panel shown does not move.
-      if (active && !panel.active && shown >= 0) {
-        panel.setAttribute('data-enter', i > shown ? 'end' : 'start');
-      } else if (!active) {
-        panel.removeAttribute('data-enter');
+      if (active && !panel.active) {
+        entering = panel;
+        enterIndex = i;
       }
+      if (!active) panel.removeAttribute('data-enter');
+    });
+    // The first panel shown does not move.
+    if (entering && shown) {
+      entering.setAttribute(
+        'data-enter',
+        enterIndex > shownIndex ? 'end' : 'start',
+      );
+      this.__transitionPanels(
+        shown,
+        entering,
+        enterIndex > shownIndex ? 1 : -1,
+      );
+    }
+    panels.forEach((panel, i) => {
       // eslint-disable-next-line no-param-reassign
-      panel.active = active;
+      panel.active = keyed ? panel.getAttribute('value') === key : i === index;
     });
   }
+
+  /**
+   * M3 Expressive shared-axis transition: the panel being replaced moves out and fades while the
+   * new one moves in from the side its tab sits on. With reduced motion the two cross-fade.
+   */
+  /* eslint-disable no-param-reassign */
+  private __transitionPanels(from: TabPanel, to: TabPanel, step: 1 | -1) {
+    if (typeof to.animate !== 'function') return;
+    this.__leaving?.finish();
+    // Keep the old panel where it was, over the new one, until it has faded.
+    from.style.setProperty('--_tab-panel-leave-top', `${from.offsetTop}px`);
+    from.setAttribute('data-leave', '');
+    from.inert = true;
+
+    const style = getComputedStyle(this);
+    const token = (name: string) => style.getPropertyValue(name).trim();
+    const ms = (name: string, fallback: number) =>
+      parseFloat(token(name)) || fallback;
+    const reduced = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const fadeOut = {
+      duration: reduced
+        ? 150
+        : ms('--motion-spring-fast-effects-duration', 150),
+      easing: reduced
+        ? 'ease-out'
+        : token('--motion-spring-fast-effects-easing') || 'ease-out',
+      fill: 'forwards' as const,
+    };
+    const fadeIn = {
+      duration: reduced
+        ? 220
+        : ms('--motion-spring-default-effects-duration', 220),
+      easing: reduced
+        ? 'ease-in-out'
+        : token('--motion-spring-default-effects-easing') || 'ease-in-out',
+    };
+    to.getAnimations().forEach(animation => animation.cancel());
+    const leaving = [from.animate({ opacity: [1, 0] }, fadeOut)];
+    to.animate({ opacity: [0, 1] }, fadeIn);
+    if (!reduced) {
+      const rtl = style.direction === 'rtl';
+      const distance = 32 * step * (rtl ? -1 : 1);
+      const move = {
+        duration: ms('--motion-spring-default-spatial-duration', 400),
+        easing:
+          token('--motion-spring-default-spatial-easing') ||
+          'cubic-bezier(0.2, 0, 0, 1)',
+      };
+      leaving.push(
+        from.animate(
+          { translate: ['0 0', `${-distance}px 0`] },
+          { ...move, fill: 'forwards' as const },
+        ),
+      );
+      to.animate({ translate: [`${distance}px 0`, '0 0'] }, move);
+    }
+
+    // Animations stall in a hidden page, so a timer also ends the exit.
+    const longest = Math.max(
+      ...leaving.map(
+        animation => Number(animation.effect?.getTiming().duration) || 0,
+      ),
+    );
+    const handle = { finish: () => {}, timer: 0 };
+    let done = false;
+    handle.finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(handle.timer);
+      leaving.forEach(animation => animation.cancel());
+      from.removeAttribute('data-leave');
+      from.style.removeProperty('--_tab-panel-leave-top');
+      from.inert = false;
+      if (this.__leaving === handle) this.__leaving = undefined;
+    };
+    this.__leaving = handle;
+    handle.timer = window.setTimeout(handle.finish, longest + 100);
+    Promise.all(leaving.map(animation => animation.finished))
+      .catch(() => undefined)
+      .then(handle.finish);
+  }
+  /* eslint-enable no-param-reassign */
 
   /** Links each tab and its panel, and makes sure one tab is selected. */
   private __sync() {

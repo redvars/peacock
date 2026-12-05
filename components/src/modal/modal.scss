@@ -209,14 +209,14 @@
   position: absolute;
 }
 
+// Reduced motion: the dialog fades in and out without scaling.
 @media (prefers-reduced-motion: reduce) {
-  .scrim {
-    transition: none;
+  .dialog.open {
+    animation-name: modal-fade-in;
   }
 
-  .dialog.open,
   .dialog:not(.open) {
-    animation: none;
+    animation-name: modal-fade-out;
   }
 }
 
@@ -240,5 +240,17 @@
   to {
     opacity: 0;
     transform: scale(0.9);
+  }
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-fade-out {
+  to {
+    opacity: 0;
   }
 }

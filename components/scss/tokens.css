@@ -1076,17 +1076,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-spring-fast-spatial-easing: linear;
-    --motion-spring-fast-spatial-duration: 0ms;
-    --motion-spring-default-spatial-easing: linear;
-    --motion-spring-default-spatial-duration: 0ms;
-    --motion-spring-slow-spatial-easing: linear;
-    --motion-spring-slow-spatial-duration: 0ms;
-    --motion-spring-fast-effects-easing: linear;
-    --motion-spring-fast-effects-duration: 100ms;
-    --motion-spring-default-effects-easing: linear;
-    --motion-spring-default-effects-duration: 100ms;
-    --motion-spring-slow-effects-easing: linear;
-    --motion-spring-slow-effects-duration: 100ms;
+    --motion-spring-fast-spatial-easing: cubic-bezier(0.2, 0, 0, 1);
+    --motion-spring-fast-spatial-duration: 200ms;
+    --motion-spring-default-spatial-easing: cubic-bezier(0.2, 0, 0, 1);
+    --motion-spring-default-spatial-duration: 200ms;
+    --motion-spring-slow-spatial-easing: cubic-bezier(0.2, 0, 0, 1);
+    --motion-spring-slow-spatial-duration: 200ms;
+    --motion-spring-fast-effects-easing: cubic-bezier(0.2, 0, 0, 1);
+    --motion-spring-fast-effects-duration: 150ms;
+    --motion-spring-default-effects-easing: cubic-bezier(0.2, 0, 0, 1);
+    --motion-spring-default-effects-duration: 150ms;
+    --motion-spring-slow-effects-easing: cubic-bezier(0.2, 0, 0, 1);
+    --motion-spring-slow-effects-duration: 150ms;
   }
 }

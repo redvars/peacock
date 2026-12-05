@@ -145,14 +145,14 @@
   padding: var(--spacing-300, 1.5rem);
 }
 
+// Reduced motion: the sheet fades in and out instead of sliding.
 @media (prefers-reduced-motion: reduce) {
-  .scrim {
-    transition: none;
+  .sheet.open {
+    animation-name: side-sheet-fade-in;
   }
 
-  .sheet.open,
   .sheet:not(.open) {
-    animation: none;
+    animation-name: side-sheet-fade-out;
   }
 }
 
@@ -165,5 +165,17 @@
 @keyframes side-sheet-exit {
   to {
     transform: translateX(var(--_side-sheet-offset));
+  }
+}
+
+@keyframes side-sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes side-sheet-fade-out {
+  to {
+    opacity: 0;
   }
 }

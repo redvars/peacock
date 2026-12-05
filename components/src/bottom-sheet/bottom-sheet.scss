@@ -134,15 +134,18 @@
   padding-inline: var(--spacing-300, 1.5rem);
 }
 
+// Reduced motion: the sheet fades in and out instead of sliding; dragging still follows the finger.
 @media (prefers-reduced-motion: reduce) {
-  .scrim,
   .sheet {
     transition: none;
   }
 
-  .sheet.open,
+  .sheet.open {
+    animation-name: bottom-sheet-fade-in;
+  }
+
   .sheet:not(.open) {
-    animation: none;
+    animation-name: bottom-sheet-fade-out;
   }
 }
 
@@ -155,5 +158,17 @@
 @keyframes bottom-sheet-exit {
   to {
     transform: translateY(100%);
+  }
+}
+
+@keyframes bottom-sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes bottom-sheet-fade-out {
+  to {
+    opacity: 0;
   }
 }

@@ -28,6 +28,6 @@ test('theme CSS has spring tokens, the expressive shape scale and reduced motion
   assert.match(css, /--shape-corner-extra-extra-large: 48px/);
   assert.match(
     css,
-    /@media \(prefers-reduced-motion: reduce\) \{\n {2}:root \{\n {4}--motion-spring-fast-spatial-easing: linear;/,
+    /@media \(prefers-reduced-motion: reduce\) \{\n {2}:root \{\n {4}--motion-spring-fast-spatial-easing: cubic-bezier\(0\.2, 0, 0, 1\);/,
   );
 });

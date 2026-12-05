@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
+import { emulateMedia } from '@web/test-runner-commands';
 import { Tab, TabGroup, TabPanel, Tabs } from '../src/tabs/index.js';
 
 for (const [tag, element] of [
@@ -214,6 +215,42 @@ describe('Tabs', () => {
 });
 
 describe('TabGroup', () => {
+  afterEach(() => emulateMedia({ reducedMotion: 'no-preference' }));
+
+  const moves = (target: Element) =>
+    target
+      .getAnimations()
+      .flatMap(a => (a.effect as KeyframeEffect).getKeyframes() ?? [])
+      .map(frame => frame.translate)
+      .filter(Boolean);
+
+  it('cross-fades panels without moving them under reduced motion', async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+    const el = await fixture<TabGroup>(html`
+      <wc-tab-group>
+        <wc-tabs>
+          <wc-tab selected>One</wc-tab>
+          <wc-tab>Two</wc-tab>
+        </wc-tabs>
+        <wc-tab-panel>Panel 1</wc-tab-panel>
+        <wc-tab-panel>Panel 2</wc-tab-panel>
+      </wc-tab-group>
+    `);
+    const [one, two] = Array.from(
+      el.querySelectorAll<TabPanel>('wc-tab-panel'),
+    );
+    el.selectTabByIndex(1);
+    await two.updateComplete;
+    expect(two.getAnimations().length).to.equal(1);
+    expect(moves(two)).to.deep.equal([]);
+    expect(one.getAnimations().length).to.equal(1);
+    one.getAnimations().forEach(animation => animation.finish());
+    await waitUntil(
+      () => !one.hasAttribute('data-leave'),
+      'the old panel stayed',
+    );
+  });
+
   it('slides a newly shown panel in from the side of the picked tab', async () => {
     const el = await fixture<TabGroup>(html`
       <wc-tab-group>
@@ -235,7 +272,17 @@ describe('TabGroup', () => {
     el.selectTabByIndex(2);
     await three.updateComplete;
     expect(three.getAttribute('data-enter')).to.equal('end');
-    expect(getComputedStyle(three).animationName).to.equal('tab-panel-enter');
+    // The new panel comes in from the end side; the old one stays over it and leaves toward the start.
+    expect(moves(three)[0]).to.equal('32px');
+    expect(two.hasAttribute('data-leave')).to.be.true;
+    expect(getComputedStyle(two).display).to.equal('block');
+    expect(moves(two)[1]).to.equal('-32px');
+    two.getAnimations().forEach(animation => animation.finish());
+    await waitUntil(
+      () => !two.hasAttribute('data-leave'),
+      'the old panel stayed',
+    );
+    expect(getComputedStyle(two).display).to.equal('none');
 
     el.selectTabByIndex(0);
     await one.updateComplete;
