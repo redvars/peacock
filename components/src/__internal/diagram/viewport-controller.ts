@@ -7,6 +7,8 @@ export interface ViewportOptions {
   element: () => HTMLElement | null | undefined;
   minZoom: () => number;
   maxZoom: () => number;
+  /** Whether a plain wheel scroll pans the camera; when false it scrolls the page. */
+  wheelPans?: () => boolean;
   /** Called on every view change; `settled` is true once a gesture or animation has finished. */
   onChange: (view: DiagramView, settled: boolean) => void;
   /** Whether a press on `target` is on the empty canvas (pans) rather than on content. */
@@ -322,6 +324,7 @@ export class ViewportController implements ReactiveController {
       if (zooming) event.preventDefault();
       return;
     }
+    if (!zooming && this.options.wheelPans?.() === false) return;
     event.preventDefault();
     this.cancelAnimation();
     let dx = event.deltaX;
