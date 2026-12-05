@@ -6,7 +6,6 @@
   display: inline-flex;
   vertical-align: middle;
   --icon-size: inherit;
-  --icon-color: inherit;
 }
 
 .icon {
@@ -17,7 +16,7 @@
   justify-content: center;
 
   svg {
-    fill: var(--icon-color);
+    fill: var(--icon-color, currentColor);
     height: 100%;
     width: 100%;
   }
