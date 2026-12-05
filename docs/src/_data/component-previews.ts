@@ -132,6 +132,7 @@ export const V4_PREVIEWS_A = [
 
 /** Components added in 4.0, drawn in ComponentPreviewV4B.astro (layout, data, overlays, people). */
 export const V4_PREVIEWS_B = [
+  'gantt-chart',
   'app-shell',
   'avatar-group',
   'banner',

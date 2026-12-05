@@ -135,6 +135,7 @@ import { AssistantPanel } from '@/assistant-panel/assistant-panel.js';
 import { AiSummary } from '@/ai-summary/ai-summary.js';
 import { GenerativeView } from '@/generative-view/generative-view.js';
 import { HoverCard } from '@/hover-card/hover-card.js';
+import { GanttChart } from '@/gantt-chart/gantt-chart.js';
 import { Kanban } from '@/kanban/kanban.js';
 import { VirtualList } from '@/virtual-list/virtual-list.js';
 import { JsonViewer } from '@/json-viewer/json-viewer.js';
@@ -636,6 +637,9 @@ const loaderConfig: LoaderConfig = {
     },
     'wc-hover-card': {
       CustomElementClass: HoverCard,
+    },
+    'wc-gantt-chart': {
+      CustomElementClass: GanttChart,
     },
     'wc-kanban': {
       CustomElementClass: Kanban,

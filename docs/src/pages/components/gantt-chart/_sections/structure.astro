@@ -1,0 +1,34 @@
+---
+export const title = 'Progress, dependencies and groups';
+export const order = 200;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  <code>progress</code> (0 to 100) fills part of a bar. A task listed in <code>dependsOn</code>
+  gets an arrow from the end of that task to its own start; ids that are not in
+  <code>tasks</code> are ignored. A task whose id is another task's <code>parentId</code> is a
+  group: it is indented under its parent, drawn as a summary bar spanning its children, and
+  cannot be dragged. Set <code>milestone</code> to draw a diamond on the <code>start</code> day.
+  A line marks today; <code>hide-today</code> removes it.
+</p>
+<p>
+  <code>zoom</code> sets the width of a day: <code>day</code>, <code>week</code> (the default) or
+  <code>month</code>. The chart covers the span of its tasks plus a few days; set
+  <code>from</code> and <code>to</code> to show a fixed range.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-gantt-chart id='gantt-zoom' label='Roadmap' zoom='month' readonly style='width: 100%; height: 14rem;'></wc-gantt-chart>
+  <script is:inline>
+    const $zoom = document.getElementById('gantt-zoom');
+    $zoom.from = '2026-01-01';
+    $zoom.to = '2026-12-31';
+    $zoom.tasks = [
+      { id: 'q1', name: 'Foundations', start: '2026-01-05', end: '2026-03-27', progress: 100 },
+      { id: 'q2', name: 'Charts and data', start: '2026-04-01', end: '2026-06-26', progress: 80, dependsOn: ['q1'] },
+      { id: 'q3', name: 'Expressive', start: '2026-07-06', end: '2026-09-25', progress: 40, dependsOn: ['q2'] },
+      { id: 'q4', name: 'Stabilize', start: '2026-10-05', end: '2026-12-18', dependsOn: ['q3'] },
+    ];
+  </script>
+</DemoComponentCard>

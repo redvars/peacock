@@ -1,0 +1,41 @@
+---
+export const title = 'Usage';
+export const order = 100;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  <code>wc-gantt-chart</code> draws a project schedule: one row per task, with a bar on a timeline.
+  It is data-driven: <code>tasks</code> is an array of
+  <code>{'{'} id, name, start, end, progress?, dependsOn?, parentId?, milestone? {'}'}</code>. Dates
+  are <code>YYYY-MM-DD</code> strings and <code>end</code> is the last day, inclusive. The order of
+  <code>tasks</code> is the order of the rows. Give the chart a height and it scrolls in both
+  directions, with the task names and the date header staying in view.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-gantt-chart id='gantt-demo' label='Release plan' style='width: 100%; height: 22rem;'></wc-gantt-chart>
+  <script is:inline>
+    const $gantt = document.getElementById('gantt-demo');
+    $gantt.tasks = [
+      { id: 'plan', name: 'Planning', start: '2026-03-02', end: '2026-03-13' },
+      { id: 'scope', name: 'Scope', parentId: 'plan', start: '2026-03-02', end: '2026-03-06', progress: 100 },
+      { id: 'design', name: 'Design', parentId: 'plan', start: '2026-03-09', end: '2026-03-13', progress: 100, dependsOn: ['scope'] },
+      { id: 'build', name: 'Build', start: '2026-03-16', end: '2026-04-03', progress: 45, dependsOn: ['design'] },
+      { id: 'test', name: 'Test', start: '2026-03-30', end: '2026-04-10', progress: 10, dependsOn: ['build'] },
+      { id: 'launch', name: 'Launch', start: '2026-04-13', end: '2026-04-13', milestone: true, dependsOn: ['test'] },
+    ];
+    $gantt.addEventListener('task-change', event => {
+      myConsole.log(`task-change ${JSON.stringify(event.detail)}`);
+    });
+  </script>
+</DemoComponentCard>
+
+<h3>Rendering with Lit</h3>
+<pre><code>{`html\`<wc-gantt-chart
+  label="Release plan"
+  zoom="week"
+  .tasks=\${this.tasks}
+  @task-change=\${(event) => this.save(event.detail)}
+  @task-click=\${(event) => this.open(event.detail.taskId)}
+></wc-gantt-chart>\`;`}</code></pre>

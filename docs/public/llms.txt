@@ -49,7 +49,7 @@ Content: card, carousel, accordion, citation, chat-message, chat-thread, discuss
 
 AI: ai-badge, ai-summary, assistant-panel, assistant-steps, generative-view, prompt-input
 
-Charts and diagrams: chart-area, chart-bar, chart-line, chart-pie, chart-doughnut, diagram, diagram-controls, diagram-minimap, erd, dependency-map, tree-chart, workflow, kanban
+Charts and diagrams: chart-area, chart-bar, chart-line, chart-pie, chart-doughnut, diagram, diagram-controls, diagram-minimap, erd, dependency-map, gantt-chart, tree-chart, workflow, kanban
 
 ## Example
 

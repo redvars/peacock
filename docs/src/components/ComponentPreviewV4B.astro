@@ -209,6 +209,23 @@ const icon = (n: string, extra = '') => ({ name: n, class: `cp-i ${extra}`.trim(
   </div>
 )}
 
+{name === 'gantt-chart' && (
+  <div class='bp cp4b-gantt'>
+    {[
+      [0, 45, false],
+      [30, 40, true],
+      [55, 35, false],
+    ].map(([from, size, dim]) => (
+      <span class='cp4b-grow'>
+        <span class='bp-line cp4b-gname'></span>
+        <span class='cp4b-gtrack'>
+          <i class:list={['cp4b-gbar', { 'cp4b-gbar-dim': dim }]} style={`inset-inline-start:${from}%;inline-size:${size}%`}></i>
+        </span>
+      </span>
+    ))}
+  </div>
+)}
+
 {name === 'kanban' && (
   <div class='bp cp4b-kanban'>
     {[3, 2, 1].map((cards, col) => (

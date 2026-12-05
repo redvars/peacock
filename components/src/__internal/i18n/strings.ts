@@ -890,6 +890,33 @@ export const defaultStrings = {
   ): string =>
     `Move canceled. Card ${card} is back in column ${column}, position ${position} of ${total}.`,
 
+  // ── Gantt chart ──────────────────────────────────────────────────────────
+  /** Default accessible name of a Gantt chart. */
+  ganttLabel: 'Gantt chart',
+  /** Header of the task name column. */
+  ganttTaskColumn: 'Task',
+  /** Label of the line that marks today. */
+  ganttToday: 'Today',
+  /** Read with each task bar, from `aria-describedby`. */
+  ganttInstructions:
+    'Use the left and right arrow keys to move the task by a day, Shift with the arrow keys to change its end date, and Enter to open it.',
+  /** Accessible name of a task bar, for example "Design, 3 Mar to 9 Mar, 40% done". */
+  ganttTaskName: (
+    name: string,
+    start: string,
+    end: string,
+    progress?: string,
+  ): string =>
+    progress
+      ? `${name}, ${start} to ${end}, ${progress} done`
+      : `${name}, ${start} to ${end}`,
+  /** Accessible name of a milestone, for example "Launch, milestone, 9 Mar". */
+  ganttMilestoneName: (name: string, date: string): string =>
+    `${name}, milestone, ${date}`,
+  /** Announced after a task is moved or resized by keyboard or pointer. */
+  ganttChanged: (name: string, start: string, end: string): string =>
+    `${name}: ${start} to ${end}.`,
+
   // ── JSON viewer, diff viewer ─────────────────────────────────────────────
   /** Default accessible name of a JSON viewer's tree. */
   jsonViewer: 'JSON',

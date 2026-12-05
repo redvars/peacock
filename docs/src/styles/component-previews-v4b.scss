@@ -722,6 +722,41 @@
 
   // ── Kanban
 
+  &.cp4b-gantt {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-100);
+  }
+
+  .cp4b-grow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-100);
+  }
+
+  .cp4b-gname {
+    flex: none;
+    width: 22%;
+  }
+
+  .cp4b-gtrack {
+    position: relative;
+    flex: 1;
+    height: 0.75rem;
+  }
+
+  .cp4b-gbar {
+    position: absolute;
+    inset-block: 0;
+    border: 1px solid var(--_bp-ink);
+    border-radius: var(--shape-corner-extra-small);
+    background: var(--color-primary);
+  }
+
+  .cp4b-gbar-dim {
+    background: var(--_bp-paper);
+  }
+
   &.cp4b-kanban {
     align-items: stretch;
     gap: var(--spacing-075);

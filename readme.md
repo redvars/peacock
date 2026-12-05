@@ -265,6 +265,7 @@ Every component below ships in 4.0, except the [AI](#ai) group, which arrives in
 [Stat](https://peacock.redvars.com/components/stat) `wc-stat` ·
 [Sparkline](https://peacock.redvars.com/components/sparkline) `wc-sparkline` ·
 [Kanban](https://peacock.redvars.com/components/kanban) `wc-kanban` ·
+[Gantt chart](https://peacock.redvars.com/components/gantt-chart) `wc-gantt-chart` ·
 [Timeline](https://peacock.redvars.com/components/timeline) `wc-timeline` ·
 [JSON viewer](https://peacock.redvars.com/components/json-viewer) `wc-json-viewer` ·
 [Diff viewer](https://peacock.redvars.com/components/diff-viewer) `wc-diff-viewer` ·

@@ -145,6 +145,7 @@ export { AiSummary } from './ai-summary/ai-summary.js';
 export { GenerativeView } from './generative-view/generative-view.js';
 export { PromptInput } from './prompt-input/prompt-input.js';
 export { HoverCard } from './hover-card/hover-card.js';
+export { GanttChart } from './gantt-chart/gantt-chart.js';
 export { Kanban } from './kanban/kanban.js';
 export { VirtualList } from './virtual-list/virtual-list.js';
 export { JsonViewer } from './json-viewer/json-viewer.js';
@@ -498,6 +499,12 @@ export type {
 
 export type { HoverCardCloseDetail } from './hover-card/index.js';
 export { applyKanbanMove } from './kanban/index.js';
+export type {
+  GanttTask,
+  GanttTaskChangeDetail,
+  GanttTaskClickDetail,
+  GanttZoom,
+} from './gantt-chart/index.js';
 
 export type {
   KanbanCard,
