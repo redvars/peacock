@@ -27,7 +27,7 @@ import styles from './avatar.scss';
  *
  * @example
  * ```html
- * <wc-avatar name="Ada Lovelace" src="https://peacock.redvars.com/assets/img/avatar.xs.webp" size="lg"></wc-avatar>
+ * <wc-avatar name="Ada Lovelace" src="/assets/img/avatar.svg" size="lg"></wc-avatar>
  * <wc-avatar name="Grace Brewster Hopper"></wc-avatar>
  * ```
  *

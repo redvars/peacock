@@ -26,7 +26,7 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
       var page = 0;
       inbox.notifications = [
         { id: '1', title: 'Build failed', body: 'main #4521: 3 tests failed', timestamp: new Date(now - 5 * minute).toISOString(), intent: 'danger' },
-        { id: '2', title: 'Ada Lovelace commented on "Q4 plan"', body: 'Looks good, one question about the budget.', timestamp: new Date(now - 2 * hour).toISOString(), avatar: 'https://peacock.redvars.com/assets/img/avatar.xs.webp' },
+        { id: '2', title: 'Ada Lovelace commented on "Q4 plan"', body: 'Looks good, one question about the budget.', timestamp: new Date(now - 2 * hour).toISOString(), avatar: '/assets/img/avatar.svg' },
         { id: '3', title: 'Deployment finished', timestamp: new Date(now - day).toISOString(), intent: 'success', read: true },
         { id: '4', title: 'Storage almost full', body: '92% of 50 GB used', timestamp: new Date(now - 3 * day).toISOString(), intent: 'warning', href: '#storage' },
       ];
