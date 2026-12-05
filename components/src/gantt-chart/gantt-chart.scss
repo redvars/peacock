@@ -130,6 +130,8 @@
 
 .timeline {
   position: relative;
+  // Own stacking context, so bars and arrows scroll under the sticky task list.
+  z-index: 0;
   flex: none;
   inline-size: var(--_timeline-inline-size);
 }

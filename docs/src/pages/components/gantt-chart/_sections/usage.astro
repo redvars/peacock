@@ -14,9 +14,10 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-gantt-chart id='gantt-demo' label='Release plan' style='width: 100%; height: 22rem;'></wc-gantt-chart>
+  <wc-gantt-chart id='gantt-demo' label='Release plan' style='width: 100%; height: 16rem;'></wc-gantt-chart>
   <script is:inline>
     const $gantt = document.getElementById('gantt-demo');
+    $gantt.from = '2026-03-01';
     $gantt.tasks = [
       { id: 'plan', name: 'Planning', start: '2026-03-02', end: '2026-03-13' },
       { id: 'scope', name: 'Scope', parentId: 'plan', start: '2026-03-02', end: '2026-03-06', progress: 100 },
