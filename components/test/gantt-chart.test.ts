@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixtureSync, expect } from '@open-wc/testing';
+import { fixtureSync, expect, waitUntil } from '@open-wc/testing';
 import {
   GanttChart,
   type GanttTask,
@@ -252,5 +252,22 @@ describe('wc-gantt-chart', () => {
     el.shadowRoot!.querySelector<HTMLElement>('.add-task')!.click();
     el.shadowRoot!.querySelector<HTMLElement>('.add-subtask')!.click();
     expect(adds).to.deep.equal([{}, { parentId: 'g' }]);
+  });
+
+  it('hides the extra columns when the chart is too narrow for a timeline', async () => {
+    const el = await mount(
+      html`<wc-gantt-chart
+        label="Plan"
+        style="display: block; width: 420px"
+      ></wc-gantt-chart>`,
+    );
+    el.columns = ['assignee', 'status'];
+    await waitUntil(
+      () => el.shadowRoot!.querySelectorAll('.col-head').length === 0,
+    );
+    el.style.width = '1400px';
+    await waitUntil(
+      () => el.shadowRoot!.querySelectorAll('.col-head').length === 2,
+    );
   });
 });

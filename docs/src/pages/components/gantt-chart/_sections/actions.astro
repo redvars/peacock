@@ -19,9 +19,9 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-gantt-chart id='gantt-actions' label='Team bookings' addable zoom='day' style='width: 100%; height: 22rem;'>
-    <wc-select slot='actions' id='gantt-filter' label='Status' style='min-width: 12rem'>
-      <wc-option value=''>All statuses</wc-option>
+  <wc-gantt-chart id='gantt-actions' label='Team bookings' addable zoom='day' style='width: 100%; height: 32rem;'>
+    <wc-select slot='actions' id='gantt-filter' label='Status' value='all' style='min-width: 12rem'>
+      <wc-option value='all'>All statuses</wc-option>
       <wc-option value='in-progress'>In progress</wc-option>
       <wc-option value='done'>Done</wc-option>
     </wc-select>
@@ -42,7 +42,7 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
     $actions.tasks = all;
     document.getElementById('gantt-filter').addEventListener('change', event => {
       const status = event.detail?.value ?? event.target.value;
-      $actions.tasks = status
+      $actions.tasks = status && status !== 'all'
         ? all.filter(task => task.status === status || all.some(c => c.parentId === task.id && c.status === status))
         : all;
     });
