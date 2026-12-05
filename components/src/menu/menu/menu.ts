@@ -771,6 +771,10 @@ export class Menu extends LitElement {
       // let it close first (see the overlay controller).
       this.toggleAttribute('data-handles-escape', this.open);
 
+      const surface = this.menuListElement;
+      // A closed menu is inert, so its items, header and slotted fields are not tab stops.
+      if (this.open && surface) surface.inert = false;
+
       if (this.open) {
         this._lastFocusedElement = this._deepActiveElement();
         this._syncRovingTabIndex();
@@ -806,6 +810,9 @@ export class Menu extends LitElement {
         }
         this._lastFocusedElement = null;
       }
+
+      // After focus has been restored, which an inert surface would drop.
+      if (!this.open && surface && !this.preview) surface.inert = true;
     }
 
     if (

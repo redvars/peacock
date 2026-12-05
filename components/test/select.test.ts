@@ -730,6 +730,23 @@ describe('Select', () => {
       expect(content.contains(search)).to.be.false;
     });
 
+    it('keeps the closed list out of the tab order', async () => {
+      const el = await fixture<Select>(html`
+        <wc-select label="Country" menu-search>
+          <wc-option value="DE">Germany</wc-option>
+        </wc-select>
+      `);
+      const menu = el.shadowRoot!.querySelector<Menu>('wc-menu')!;
+      await menu.updateComplete;
+      expect(menu.shadowRoot!.querySelector<HTMLElement>('.menu')!.inert).to.be
+        .true;
+      el.shadowRoot!.querySelector<HTMLElement>('.select-trigger')!.click();
+      await el.updateComplete;
+      await menu.updateComplete;
+      expect(menu.shadowRoot!.querySelector<HTMLElement>('.menu')!.inert).to.be
+        .false;
+    });
+
     it('uses a wc-input for the search field', async () => {
       const el = await openSelect();
       expect(el.shadowRoot!.querySelector('wc-menu wc-input.menu-search-input'))
