@@ -500,10 +500,14 @@ export type {
 export type { HoverCardCloseDetail } from './hover-card/index.js';
 export { applyKanbanMove } from './kanban/index.js';
 export type {
+  GanttAssignee,
+  GanttColumn,
   GanttTask,
   GanttTaskChangeDetail,
   GanttTaskClickDetail,
+  GanttTaskToggleDetail,
   GanttZoom,
+  GanttZoomChangeDetail,
 } from './gantt-chart/index.js';
 
 export type {

@@ -4,7 +4,15 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isRtl } from '@/__internal/i18n/locale.js';
+import { renderCalendarHeader } from '@/calendar/calendar-header.js';
 import styles from './gantt-chart.scss';
+
+/** Who a task is assigned to. */
+export interface GanttAssignee {
+  name: string;
+  /** Image of the person's avatar; without it, their initials show. */
+  src?: string;
+}
 
 /** A task of the chart. Dates are `YYYY-MM-DD` strings and `end` is the last day, inclusive. */
 export interface GanttTask {
@@ -18,15 +26,24 @@ export interface GanttTask {
   progress?: number;
   /** Ids of the tasks this one waits for. An arrow runs from each of them to this task. */
   dependsOn?: string[];
-  /** The id of the group (summary) task this task belongs to. */
+  /** The id of the group (parent) task this task belongs to. */
   parentId?: string;
   /** Draws a diamond on the `start` day instead of a bar. */
   milestone?: boolean;
+  /** Shown as a badge. `todo`, `in-progress`, `done` and `blocked` have colors of their own. */
+  status?: string;
+  /** Shown as an avatar beside the bar and in the assignee column. */
+  assignee?: GanttAssignee;
+  /** `false` keeps this task in place when the chart is not `readonly`. */
+  editable?: boolean;
   [key: string]: unknown;
 }
 
 /** How much horizontal space a day takes. */
-export type GanttZoom = 'day' | 'week' | 'month';
+export type GanttZoom = 'day' | 'week' | 'month' | 'quarter';
+
+/** A column of the task list besides the name, which is always shown. */
+export type GanttColumn = 'assignee' | 'status' | 'start' | 'end' | 'progress';
 
 /** Detail of the `task-change` event. */
 export interface GanttTaskChangeDetail {
@@ -47,13 +64,29 @@ export interface GanttTaskClickDetail {
   taskId: string;
 }
 
+/** Detail of the `task-toggle` event. */
+export interface GanttTaskToggleDetail {
+  taskId: string;
+  /** Whether the group is expanded now. */
+  expanded: boolean;
+}
+
+/** Detail of the `zoom-change` event. */
+export interface GanttZoomChangeDetail {
+  zoom: GanttZoom;
+}
+
 interface Row {
   task: GanttTask;
   depth: number;
   summary: boolean;
-  /** First and last day, as day numbers. For a summary, the span of its children. */
+  /** Ids of the groups the task is in, nearest first. */
+  ancestors: string[];
+  /** First and last day, as day numbers. For a group, the span of its children. */
   from: number;
   to: number;
+  /** Percent done: the task's own, or for a group its children's, weighted by their length. */
+  progress: number;
 }
 
 interface Pending {
@@ -72,12 +105,29 @@ interface Press {
   moved: boolean;
 }
 
+interface Tip {
+  taskId: string;
+  x: number;
+  y: number;
+}
+
 const DAY_MS = 86_400_000;
+const ZOOMS: GanttZoom[] = ['day', 'week', 'month', 'quarter'];
 const PIXELS_PER_DAY: Record<GanttZoom, number> = {
   day: 36,
-  week: 14,
-  month: 4,
+  week: 16,
+  month: 6,
+  quarter: 2.4,
 };
+/** Width of each extra column of the task list, in rem. */
+const COLUMN_REM: Record<GanttColumn, number> = {
+  assignee: 10,
+  status: 7.5,
+  start: 6.5,
+  end: 6.5,
+  progress: 5,
+};
+const ROW_SIZE = 40;
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_DISTANCE = 4;
 
@@ -100,28 +150,36 @@ let instructionsCount = 0;
  * @tag wc-gantt-chart
  * @rawTag gantt-chart
  *
- * @summary A project schedule: tasks as bars on a timeline, with progress, dependencies and groups.
+ * @summary A project schedule: a task tree beside bars on a timeline, with status, assignees, progress and dependencies.
  * @overview
  * <p>The chart is data-driven: <code>tasks</code> is an array of
- * <code>{id, name, start, end, progress?, dependsOn?, parentId?, milestone?}</code> with dates as
- * <code>YYYY-MM-DD</code> strings. <code>end</code> is the last day, inclusive. The order of
- * <code>tasks</code> is the order of the rows. A task with children (other tasks whose
- * <code>parentId</code> is its <code>id</code>) is a group: its bar spans its children and can't
- * be dragged.</p>
- * <p>A task in <code>dependsOn</code> draws an arrow from the end of that task to the start of
- * this one. <code>progress</code> fills part of a bar. A <code>milestone</code> is a diamond on
- * its <code>start</code> day. A line marks today.</p>
- * <p><code>zoom</code> sets how wide a day is: <code>day</code>, <code>week</code> or
- * <code>month</code>. The chart covers the span of its tasks, or <code>from</code> to
- * <code>to</code> when set.</p>
- * <p>Drag a bar to move it, or its ends to change the dates; days snap. With the keyboard,
- * focus a bar and press Left or Right to move it a day, Shift with the arrow keys to move its
- * end. Either fires the cancelable <code>task-change</code> event; unless it is canceled, the
- * chart applies the change and replaces <code>tasks</code> with a new array. Set
- * <code>readonly</code> to turn editing off. <code>task-click</code> fires on click and Enter.</p>
+ * <code>{id, name, start, end, progress?, status?, assignee?, dependsOn?, parentId?, milestone?}</code>
+ * with dates as <code>YYYY-MM-DD</code> strings. <code>end</code> is the last day, inclusive. The
+ * order of <code>tasks</code> is the order of the rows, with children under their parent. A task
+ * with children (other tasks whose <code>parentId</code> is its <code>id</code>) is a group: its bar
+ * spans its children and can't be dragged, and a button beside its name collapses or expands it,
+ * firing <code>task-toggle</code>. <code>collapsed</code> holds the ids of the collapsed groups.</p>
+ * <p>The task list on the left always shows the name; <code>columns</code> adds
+ * <code>assignee</code>, <code>status</code>, <code>start</code>, <code>end</code> and
+ * <code>progress</code>. The list and the date header stay in place while the timeline scrolls.</p>
+ * <p>A task in <code>dependsOn</code> draws an arrow from the end of that task to the start of this
+ * one. <code>progress</code> fills part of a bar, <code>status</code> shows a badge, and
+ * <code>assignee</code> an avatar beside the bar. A <code>milestone</code> is a diamond on its
+ * <code>start</code> day. A line marks today. Hovering or focusing a task shows its details.</p>
+ * <p>The toolbar has Today, Previous and Next, which scroll the timeline, and a switcher for
+ * <code>zoom</code>: <code>day</code>, <code>week</code>, <code>month</code> or
+ * <code>quarter</code>. <code>hide-toolbar</code> removes it. The chart covers the span of its
+ * tasks, or <code>from</code> to <code>to</code> when set.</p>
+ * <p>Drag a bar to move it, or its ends to change the dates; days snap. With the keyboard, focus a
+ * bar and press Left or Right to move it a day, Shift with the arrow keys to move its end. Either
+ * fires the cancelable <code>task-change</code> event; unless it is canceled, the chart applies the
+ * change and replaces <code>tasks</code> with a new array. Set <code>readonly</code> to turn editing
+ * off. <code>task-click</code> fires on click and Enter.</p>
  *
  * @fires {CustomEvent<{taskId: string, start: string, end: string, previousStart: string, previousEnd: string, kind: 'move' | 'resize'}>} task-change - Dispatched when the person moves or resizes a task. Cancelable: cancel it to keep the dates as they are.
  * @fires {CustomEvent<{taskId: string}>} task-click - Dispatched when the person clicks a task or presses Enter on it.
+ * @fires {CustomEvent<{taskId: string, expanded: boolean}>} task-toggle - Dispatched when the person collapses or expands a group.
+ * @fires {CustomEvent<{zoom: 'day' | 'week' | 'month' | 'quarter'}>} zoom-change - Dispatched when the person picks another zoom in the toolbar.
  *
  * @cssprop --gantt-chart-list-inline-size - The width of the task name column. Defaults to `14rem`.
  * @cssprop --gantt-chart-bar-color - The color of a task bar.
@@ -131,9 +189,11 @@ let instructionsCount = 0;
  * ```html
  * <wc-gantt-chart id="plan" label="Release plan" style="height: 20rem"></wc-gantt-chart>
  * <script>
- *   document.getElementById('plan').tasks = [
- *     { id: 'design', name: 'Design', start: '2026-03-02', end: '2026-03-10', progress: 100 },
- *     { id: 'build', name: 'Build', start: '2026-03-11', end: '2026-03-27', progress: 40, dependsOn: ['design'] },
+ *   const plan = document.getElementById('plan');
+ *   plan.columns = ['assignee', 'status'];
+ *   plan.tasks = [
+ *     { id: 'design', name: 'Design', start: '2026-03-02', end: '2026-03-10', progress: 100, status: 'done', assignee: { name: 'Ada Lovelace' } },
+ *     { id: 'build', name: 'Build', start: '2026-03-11', end: '2026-03-27', progress: 40, status: 'in-progress', dependsOn: ['design'] },
  *     { id: 'launch', name: 'Launch', start: '2026-03-30', end: '2026-03-30', milestone: true, dependsOn: ['build'] },
  *   ];
  * </script>
@@ -147,14 +207,20 @@ export class GanttChart extends LitElement {
 
   // ── Properties
 
-  /** The tasks. Their order is the order of the rows. */
+  /** The tasks. Their order is the order of the rows, with children under their parent. */
   @property({ attribute: false }) tasks: GanttTask[] = [];
 
-  /** How wide a day is: `day`, `week` or `month`. */
+  /** How wide a day is: `day`, `week`, `month` or `quarter`. */
   @property({ type: String, reflect: true }) zoom: GanttZoom = 'week';
 
   /** The accessible name of the chart. Defaults to "Gantt chart". */
   @property({ type: String }) label = '';
+
+  /** Columns of the task list besides the name: `assignee`, `status`, `start`, `end`, `progress`. */
+  @property({ type: Array }) columns: GanttColumn[] = [];
+
+  /** Ids of the collapsed groups. */
+  @property({ type: Array }) collapsed: string[] = [];
 
   /** First day shown, `YYYY-MM-DD`. Defaults to a few days before the first task. */
   @property({ type: String }) from = '';
@@ -168,6 +234,9 @@ export class GanttChart extends LitElement {
   /** Hides the line that marks today. */
   @property({ type: Boolean, attribute: 'hide-today' }) hideToday = false;
 
+  /** Hides the toolbar with Today, Previous, Next and the zoom switcher. */
+  @property({ type: Boolean, attribute: 'hide-toolbar' }) hideToolbar = false;
+
   // ── State
 
   /** The dates of the task being dragged. */
@@ -179,11 +248,20 @@ export class GanttChart extends LitElement {
   /** The live region's text. */
   @state() private announcement = '';
 
+  /** The task whose details show. */
+  @state() private tip: Tip | null = null;
+
   // ── Private fields
 
+  /** Every row, collapsed or not. */
+  private allRows: Row[] = [];
+
+  /** The rows shown. */
   private rows: Row[] = [];
 
   private press: Press | null = null;
+
+  private scrollPending = true;
 
   private readonly instructionsId = `wc-gantt-chart-instructions-${(instructionsCount += 1)}`;
 
@@ -193,22 +271,42 @@ export class GanttChart extends LitElement {
 
   protected override willUpdate(changed: PropertyValues<this>) {
     super.willUpdate(changed);
-    this.rows = this.__computeRows();
+    this.allRows = this.__computeRows();
+    const collapsed = new Set(this.collapsed);
+    this.rows = this.allRows.filter(
+      row => !row.ancestors.some(id => collapsed.has(id)),
+    );
     if (!this.rows.some(row => row.task.id === this.activeId)) {
       this.activeId = this.rows[0]?.task.id ?? '';
     }
+    if (changed.has('tasks') || changed.has('zoom')) this.scrollPending = true;
+  }
+
+  protected override updated() {
+    if (!this.scrollPending || !this.rows.length) return;
+    this.scrollPending = false;
+    this.__scrollToStart();
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.press = null;
     this.pending = null;
+    this.tip = null;
   }
 
   // ── Layout
 
+  private get __zoom(): GanttZoom {
+    return ZOOMS.includes(this.zoom) ? this.zoom : 'week';
+  }
+
   private get __pixelsPerDay(): number {
-    return PIXELS_PER_DAY[this.zoom] ?? PIXELS_PER_DAY.week;
+    return PIXELS_PER_DAY[this.__zoom];
+  }
+
+  private get __columns(): GanttColumn[] {
+    return this.columns.filter(key => key in COLUMN_REM);
   }
 
   private __computeRows(): Row[] {
@@ -250,15 +348,53 @@ export class GanttChart extends LitElement {
       const end = task.milestone ? start : parseGanttDate(task.end);
       return [start, Number.isNaN(end) ? start : Math.max(start, end)];
     };
-    const visit = (task: GanttTask, depth: number) => {
+    const visit = (task: GanttTask, depth: number, ancestors: string[]) => {
       if (seen.has(task.id)) return;
       seen.add(task.id);
       const kids = children.get(task.id) ?? [];
       const [from, to] = span(task);
-      rows.push({ task, depth, summary: kids.length > 0, from, to });
-      kids.forEach(kid => visit(kid, depth + 1));
+      rows.push({
+        task,
+        depth,
+        summary: kids.length > 0,
+        ancestors,
+        from,
+        to,
+        progress: 0,
+      });
+      kids.forEach(kid => visit(kid, depth + 1, [task.id, ...ancestors]));
     };
-    roots.forEach(task => visit(task, 0));
+    roots.forEach(task => visit(task, 0, []));
+    const rowById = new Map(rows.map(row => [row.task.id, row]));
+    const weigh = (row: Row, trail: Set<string>): [number, number] => {
+      const kids = children.get(row.task.id) ?? [];
+      if (!kids.length || trail.has(row.task.id)) {
+        const length = row.task.milestone ? 0 : row.to - row.from + 1;
+        return [length * this.__progress(row.task), length];
+      }
+      trail.add(row.task.id);
+      let done = 0;
+      let total = 0;
+      kids.forEach(kid => {
+        const child = rowById.get(kid.id);
+        if (!child) return;
+        const [d, t] = weigh(child, trail);
+        done += d;
+        total += t;
+      });
+      trail.delete(row.task.id);
+      return [done, total];
+    };
+    rows.forEach(row => {
+      if (!row.summary) {
+        Object.assign(row, { progress: this.__progress(row.task) });
+        return;
+      }
+      const [done, total] = weigh(row, new Set());
+      Object.assign(row, {
+        progress: total > 0 ? Math.round(done / total) : 0,
+      });
+    });
     return rows.filter(row => !Number.isNaN(row.from));
   }
 
@@ -266,7 +402,7 @@ export class GanttChart extends LitElement {
   private __range(): [number, number] {
     let lo = Infinity;
     let hi = -Infinity;
-    this.rows.forEach(row => {
+    this.allRows.forEach(row => {
       lo = Math.min(lo, row.from);
       hi = Math.max(hi, row.to);
     });
@@ -277,8 +413,9 @@ export class GanttChart extends LitElement {
       lo = today;
       hi = today + 30;
     }
-    const start = Number.isNaN(from) ? lo - 3 : from;
-    const end = Number.isNaN(to) ? hi + 3 : to;
+    const pad = this.__zoom === 'quarter' ? 14 : 3;
+    const start = Number.isNaN(from) ? lo - pad : from;
+    const end = Number.isNaN(to) ? hi + pad : to;
     return [start, Math.max(start, end)];
   }
 
@@ -286,6 +423,62 @@ export class GanttChart extends LitElement {
     const p = this.pending;
     if (p && p.taskId === row.task.id) return { from: p.from, to: p.to };
     return { from: row.from, to: row.to };
+  }
+
+  // ── Scrolling
+
+  private get __scroller(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>('.scroller');
+  }
+
+  private __scrollToStart() {
+    const scroller = this.__scroller;
+    if (!scroller) return;
+    const [first, last] = this.__range();
+    const today = Math.floor(Date.now() / DAY_MS);
+    // Open on today when it is in range, else on the first task.
+    if (!this.hideToday && today >= first && today <= last) {
+      this.__scrollToDay(today, false);
+    } else {
+      scroller.scrollLeft = 0;
+    }
+  }
+
+  private __scrollToDay(day: number, smooth = true) {
+    const scroller = this.__scroller;
+    if (!scroller) return;
+    const [first] = this.__range();
+    const x = (day - first) * this.__pixelsPerDay;
+    const list = scroller.querySelector<HTMLElement>('.list')?.offsetWidth ?? 0;
+    const visible = scroller.clientWidth - list;
+    const target = Math.max(0, x - visible / 2);
+    scroller.scrollTo({
+      left: isRtl(this) ? -target : target,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
+  }
+
+  private __scrollBy(direction: 1 | -1) {
+    const scroller = this.__scroller;
+    if (!scroller) return;
+    const list = scroller.querySelector<HTMLElement>('.list')?.offsetWidth ?? 0;
+    const step = (scroller.clientWidth - list) * 0.8 * direction;
+    scroller.scrollBy({
+      left: isRtl(this) ? -step : step,
+      behavior: 'smooth',
+    });
+  }
+
+  private __changeZoom(value: string) {
+    if (!ZOOMS.includes(value as GanttZoom) || value === this.zoom) return;
+    this.zoom = value as GanttZoom;
+    this.dispatchEvent(
+      new CustomEvent<GanttZoomChangeDetail>('zoom-change', {
+        detail: { zoom: this.zoom },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   // ── Formatting
@@ -301,6 +494,10 @@ export class GanttChart extends LitElement {
     return this.__fmt(day, { dateStyle: 'medium' });
   }
 
+  private __short(day: number): string {
+    return this.__fmt(day, { month: 'short', day: 'numeric' });
+  }
+
   private __percent(value: number): string {
     return new Intl.NumberFormat(this.i18n.locale, {
       style: 'percent',
@@ -313,6 +510,20 @@ export class GanttChart extends LitElement {
     return Math.min(100, Math.max(0, value));
   }
 
+  private __rangeLabel(): string {
+    const [first, last] = this.__range();
+    return new Intl.DateTimeFormat(this.i18n.locale, {
+      timeZone: 'UTC',
+      dateStyle: 'medium',
+    }).formatRange(new Date(first * DAY_MS), new Date(last * DAY_MS));
+  }
+
+  private __zoomLabel(zoom: GanttZoom): string {
+    const t = this.i18n;
+    if (zoom === 'quarter') return t.t('ganttQuarter');
+    return t.t(zoom);
+  }
+
   private __announce(text: string) {
     this.announcement = '';
     setTimeout(() => {
@@ -320,10 +531,35 @@ export class GanttChart extends LitElement {
     }, 30);
   }
 
+  // ── Groups
+
+  private __toggle(row: Row, expanded?: boolean) {
+    const { id } = row.task;
+    const isCollapsed = this.collapsed.includes(id);
+    const next = expanded ?? isCollapsed;
+    if (next === !isCollapsed) return;
+    this.collapsed = next
+      ? this.collapsed.filter(item => item !== id)
+      : [...this.collapsed, id];
+    this.dispatchEvent(
+      new CustomEvent<GanttTaskToggleDetail>('task-toggle', {
+        detail: { taskId: id, expanded: next },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
+  private __toggleAll() {
+    const groups = this.allRows.filter(row => row.summary);
+    const expandAll = groups.some(row => this.collapsed.includes(row.task.id));
+    groups.forEach(row => this.__toggle(row, expandAll));
+  }
+
   // ── Editing
 
   private __canEdit(row: Row): boolean {
-    return !this.readonly && !row.summary;
+    return !this.readonly && !row.summary && row.task.editable !== false;
   }
 
   private __commit(
@@ -427,7 +663,19 @@ export class GanttChart extends LitElement {
   ) {
     if (event.button !== 0) return;
     this.activeId = row.task.id;
-    if (!this.__canEdit(row)) return;
+    this.tip = null;
+    if (!this.__canEdit(row)) {
+      this.press = {
+        pointerId: event.pointerId,
+        taskId: row.task.id,
+        mode: 'move',
+        x: event.clientX,
+        from: row.from,
+        to: row.to,
+        moved: false,
+      };
+      return;
+    }
     event.stopPropagation();
     const target = event.currentTarget as HTMLElement;
     target.setPointerCapture?.(event.pointerId);
@@ -445,6 +693,8 @@ export class GanttChart extends LitElement {
   private __handlePointerMove(event: PointerEvent) {
     const { press } = this;
     if (!press || press.pointerId !== event.pointerId) return;
+    const row = this.rows.find(item => item.task.id === press.taskId);
+    if (!row || !this.__canEdit(row)) return;
     const dx = (event.clientX - press.x) * (isRtl(this) ? -1 : 1);
     if (!press.moved && Math.abs(dx) < DRAG_DISTANCE) return;
     press.moved = true;
@@ -489,6 +739,24 @@ export class GanttChart extends LitElement {
     this.pending = null;
   }
 
+  private __showTip(event: Event, row: Row) {
+    if (this.press?.moved) return;
+    const chart = this.renderRoot.querySelector<HTMLElement>('.chart');
+    const bar = event.currentTarget as HTMLElement;
+    if (!chart) return;
+    const c = chart.getBoundingClientRect();
+    const b = bar.getBoundingClientRect();
+    this.tip = {
+      taskId: row.task.id,
+      x: Math.min(Math.max(b.left - c.left, 8), Math.max(8, c.width - 280)),
+      y: b.bottom - c.top + 6,
+    };
+  }
+
+  private __hideTip() {
+    this.tip = null;
+  }
+
   // ── Render
 
   protected override render() {
@@ -499,19 +767,56 @@ export class GanttChart extends LitElement {
     const today = Math.floor(Date.now() / DAY_MS);
     const showToday = !this.hideToday && today >= first && today <= last;
     const rtl = isRtl(this);
+    const columns = this.__columns;
+    const extra = columns.reduce((sum, key) => sum + COLUMN_REM[key], 0);
+    const groupsCollapsed = this.allRows.some(
+      row => row.summary && this.collapsed.includes(row.task.id),
+    );
+    const hasGroups = this.allRows.some(row => row.summary);
 
     return html`
+      ${this.hideToolbar
+        ? nothing
+        : html`<div class="calendar-header">${this.__renderToolbar()}</div>`}
       <div
         class="chart"
         role="treegrid"
         aria-label=${this.label || this.i18n.t('ganttLabel')}
         aria-rowcount=${this.rows.length}
-        style=${styleMap({ '--_timeline-inline-size': `${width}px` })}
+        style=${styleMap({
+          '--_timeline-inline-size': `${width}px`,
+          '--_list-size': `calc(var(--gantt-chart-list-inline-size, 14rem) + ${extra}rem)`,
+          '--_list-columns': `minmax(0, 1fr) ${columns
+            .map(key => `${COLUMN_REM[key]}rem`)
+            .join(' ')}`.trim(),
+        })}
       >
         <div class="scroller">
           <div class="head" role="row">
             <div class="list-head" role="columnheader">
-              ${this.i18n.t('ganttTaskColumn')}
+              <span class="name-head">
+                ${hasGroups
+                  ? html`<wc-icon-button
+                      variant="text"
+                      size="sm"
+                      aria-label=${this.i18n.t(
+                        groupsCollapsed ? 'ganttExpandAll' : 'ganttCollapseAll',
+                      )}
+                      @click=${() => this.__toggleAll()}
+                    >
+                      <wc-icon
+                        name=${groupsCollapsed ? 'unfold_more' : 'unfold_less'}
+                      ></wc-icon>
+                    </wc-icon-button>`
+                  : nothing}
+                ${this.i18n.t('ganttTaskColumn')}
+              </span>
+              ${columns.map(
+                key =>
+                  html`<span class="col-head"
+                    >${this.i18n.t(this.__columnLabelKey(key))}</span
+                  >`,
+              )}
             </div>
             <div class="scale" aria-hidden="true">
               ${this.__renderScale(first, last, ppd)}
@@ -519,21 +824,7 @@ export class GanttChart extends LitElement {
           </div>
           <div class="body">
             <div class="list">
-              ${this.rows.map(
-                (row, index) => html`
-                  <div
-                    class=${row.summary ? 'name summary' : 'name'}
-                    role="row"
-                    aria-rowindex=${index + 1}
-                    aria-level=${row.depth + 1}
-                    style=${styleMap({
-                      '--_depth': String(row.depth),
-                    })}
-                  >
-                    <span role="rowheader">${row.task.name}</span>
-                  </div>
-                `,
-              )}
+              ${this.rows.map((row, index) => this.__renderListRow(row, index))}
             </div>
             <div class="timeline">
               <div class="grid" aria-hidden="true"></div>
@@ -555,6 +846,7 @@ export class GanttChart extends LitElement {
             </div>
           </div>
         </div>
+        ${this.__renderTip()}
         <span id=${this.instructionsId} class="visually-hidden"
           >${this.i18n.t('ganttInstructions')}</span
         >
@@ -565,57 +857,198 @@ export class GanttChart extends LitElement {
     `;
   }
 
-  private __renderScale(first: number, last: number, ppd: number) {
-    const upper: unknown[] = [];
-    const lower: unknown[] = [];
-    let monthStart = first;
-    const flush = (end: number) => {
-      upper.push(
-        html`<div
-          class="tick upper"
-          style=${styleMap({
-            insetInlineStart: `${(monthStart - first) * ppd}px`,
-            inlineSize: `${(end - monthStart + 1) * ppd}px`,
-          })}
-        >
-          ${this.__fmt(monthStart, { month: 'long', year: 'numeric' })}
-        </div>`,
-      );
-    };
-    for (let day = first; day <= last; day += 1) {
-      const date = new Date(day * DAY_MS);
-      if (day > first && date.getUTCDate() === 1) {
-        flush(day - 1);
-        monthStart = day;
-      }
-      const weekStart = this.zoom === 'week' && date.getUTCDay() === 1;
-      if (this.zoom === 'day') {
-        lower.push(this.__tick(day, first, ppd, 1, String(date.getUTCDate())));
-      } else if (weekStart) {
-        lower.push(this.__tick(day, first, ppd, 7, String(date.getUTCDate())));
-      }
+  private __columnLabelKey(
+    key: GanttColumn,
+  ):
+    | 'ganttAssigneeColumn'
+    | 'ganttStatusColumn'
+    | 'ganttStartColumn'
+    | 'ganttEndColumn'
+    | 'ganttProgressColumn' {
+    switch (key) {
+      case 'assignee':
+        return 'ganttAssigneeColumn';
+      case 'status':
+        return 'ganttStatusColumn';
+      case 'start':
+        return 'ganttStartColumn';
+      case 'end':
+        return 'ganttEndColumn';
+      default:
+        return 'ganttProgressColumn';
     }
-    flush(last);
-    return html`<div class="row upper-row">${upper}</div>
-      <div class="row lower-row">${lower}</div>`;
   }
 
-  private __tick(
-    day: number,
-    first: number,
-    ppd: number,
-    span: number,
-    text: string,
-  ) {
+  private __renderToolbar() {
+    return renderCalendarHeader({
+      title: this.__rangeLabel(),
+      views: ZOOMS.map(zoom => ({
+        value: zoom,
+        label: this.__zoomLabel(zoom),
+      })),
+      view: this.__zoom,
+      labels: {
+        today: this.i18n.t('today'),
+        previous: this.i18n.t('previousPeriod'),
+        next: this.i18n.t('nextPeriod'),
+      },
+      onToday: () => this.__scrollToDay(Math.floor(Date.now() / DAY_MS)),
+      onPrevious: () => this.__scrollBy(-1),
+      onNext: () => this.__scrollBy(1),
+      onViewChange: value => this.__changeZoom(value),
+    });
+  }
+
+  private __renderStatus(status: string | undefined) {
+    if (!status) return nothing;
+    return html`<span class="status" data-status=${status}
+      >${status.replace(/[-_]+/g, ' ')}</span
+    >`;
+  }
+
+  private __renderAvatar(assignee: GanttAssignee | undefined) {
+    if (!assignee) return nothing;
+    return html`<wc-avatar
+      size="sm"
+      name=${assignee.name}
+      src=${assignee.src ?? ''}
+      label=${assignee.name}
+    ></wc-avatar>`;
+  }
+
+  private __renderListRow(row: Row, index: number) {
+    const { task } = row;
+    const isCollapsed = this.collapsed.includes(task.id);
     return html`<div
-      class="tick lower"
-      style=${styleMap({
-        insetInlineStart: `${(day - first) * ppd}px`,
-        inlineSize: `${span * ppd}px`,
-      })}
+      class=${row.summary ? 'name summary' : 'name'}
+      role="row"
+      aria-rowindex=${index + 1}
+      aria-level=${row.depth + 1}
+      aria-expanded=${row.summary ? String(!isCollapsed) : nothing}
+      style=${styleMap({ '--_depth': String(row.depth) })}
     >
-      ${text}
+      <span class="name-cell" role="rowheader">
+        ${row.summary
+          ? html`<wc-icon-button
+              class="toggle"
+              variant="text"
+              size="sm"
+              aria-label=${this.i18n.t(
+                isCollapsed ? 'ganttExpand' : 'ganttCollapse',
+              )(task.name)}
+              @click=${() => this.__toggle(row)}
+            >
+              <wc-icon
+                name=${isCollapsed ? 'chevron_right' : 'expand_more'}
+              ></wc-icon>
+            </wc-icon-button>`
+          : html`<span class="toggle-spacer"></span>`}
+        <span class="name-text">${task.name}</span>
+      </span>
+      ${this.__columns.map(key => {
+        let content: unknown = nothing;
+        if (key === 'assignee' && task.assignee) {
+          content = html`${this.__renderAvatar(task.assignee)}<span
+              class="name-text"
+              >${task.assignee.name}</span
+            >`;
+        } else if (key === 'status') {
+          content = this.__renderStatus(task.status);
+        } else if (key === 'start') {
+          content = this.__date(row.from);
+        } else if (key === 'end') {
+          content = this.__date(row.to);
+        } else if (key === 'progress' && !task.milestone) {
+          content = this.__percent(row.progress);
+        }
+        return html`<span class="cell cell-${key}" role="gridcell"
+          >${content}</span
+        >`;
+      })}
     </div>`;
+  }
+
+  private __renderScale(first: number, last: number, ppd: number) {
+    const zoom = this.__zoom;
+    const upper: unknown[] = [];
+    const lower: unknown[] = [];
+    const tick = (
+      kind: 'upper' | 'lower',
+      from: number,
+      to: number,
+      text: string,
+    ) =>
+      html`<div
+        class="tick ${kind}"
+        style=${styleMap({
+          insetInlineStart: `${(from - first) * ppd}px`,
+          inlineSize: `${(to - from + 1) * ppd}px`,
+        })}
+      >
+        <span class="tick-text">${text}</span>
+      </div>`;
+
+    const monthKey = (day: number) => {
+      const date = new Date(day * DAY_MS);
+      return date.getUTCFullYear() * 12 + date.getUTCMonth();
+    };
+    const quarterKey = (day: number) => Math.floor(monthKey(day) / 3);
+    const group = (
+      key: (day: number) => number,
+      label: (day: number) => string,
+      into: unknown[],
+      kind: 'upper' | 'lower',
+    ) => {
+      let start = first;
+      for (let day = first + 1; day <= last + 1; day += 1) {
+        if (day > last || key(day) !== key(start)) {
+          into.push(tick(kind, start, day - 1, label(start)));
+          start = day;
+        }
+      }
+    };
+
+    if (zoom === 'quarter') {
+      group(
+        quarterKey,
+        day => {
+          const quarter = (quarterKey(day) % 4) + 1;
+          return `Q${quarter} ${new Date(day * DAY_MS).getUTCFullYear()}`;
+        },
+        upper,
+        'upper',
+      );
+      group(
+        monthKey,
+        day => this.__fmt(day, { month: 'short' }),
+        lower,
+        'lower',
+      );
+    } else {
+      group(
+        monthKey,
+        day => this.__fmt(day, { month: 'long', year: 'numeric' }),
+        upper,
+        'upper',
+      );
+      for (let day = first; day <= last; day += 1) {
+        const date = new Date(day * DAY_MS);
+        if (zoom === 'day') {
+          lower.push(tick('lower', day, day, String(date.getUTCDate())));
+        } else if (date.getUTCDay() === 1) {
+          lower.push(
+            tick(
+              'lower',
+              day,
+              Math.min(day + 6, last),
+              String(date.getUTCDate()),
+            ),
+          );
+        }
+      }
+    }
+    return html`<div class="row upper-row">${upper}</div>
+      <div class="row lower-row">${lower}</div>`;
   }
 
   private __renderBar(row: Row, index: number, first: number, ppd: number) {
@@ -626,14 +1059,17 @@ export class GanttChart extends LitElement {
     const barWidth = (to - from + 1) * ppd;
     const progress = this.__progress(task);
     const dragging = this.pending?.taskId === task.id;
-    const label = task.milestone
-      ? this.i18n.t('ganttMilestoneName')(task.name, this.__date(from))
-      : this.i18n.t('ganttTaskName')(
-          task.name,
-          this.__date(from),
-          this.__date(to),
-          progress > 0 ? this.__percent(progress) : undefined,
-        );
+    let label: string;
+    if (task.milestone) {
+      label = this.i18n.t('ganttMilestoneName')(task.name, this.__date(from));
+    } else {
+      label = this.i18n.t('ganttTaskName')(
+        task.name,
+        this.__date(from),
+        this.__date(to),
+        progress > 0 ? this.__percent(progress) : undefined,
+      );
+    }
     let kindClass = 'task';
     if (task.milestone) kindClass = 'milestone';
     else if (row.summary) kindClass = 'summary';
@@ -648,29 +1084,30 @@ export class GanttChart extends LitElement {
 
     const style = task.milestone
       ? { insetInlineStart: `${left + ppd / 2}px` }
-      : {
-          insetInlineStart: `${left}px`,
-          inlineSize: `${barWidth}px`,
-        };
+      : { insetInlineStart: `${left}px`, inlineSize: `${barWidth}px` };
+    const avatarAt = task.milestone ? left + ppd / 2 + 16 : left + barWidth + 6;
 
     return html`<div
       class="row-slot"
-      style=${styleMap({
-        insetBlockStart: `calc(${index} * var(--_row-size))`,
-      })}
+      style=${styleMap({ insetBlockStart: `${index * ROW_SIZE}px` })}
     >
       <div
         class=${classes}
         style=${styleMap(style)}
         data-task=${task.id}
+        data-status=${task.status ?? nothing}
         role="gridcell"
         tabindex=${task.id === this.activeId ? '0' : '-1'}
         aria-label=${label}
         aria-describedby=${editable ? this.instructionsId : nothing}
         @keydown=${(event: KeyboardEvent) => this.__handleKeyDown(event, row)}
-        @focus=${() => {
+        @focus=${(event: FocusEvent) => {
           this.activeId = task.id;
+          this.__showTip(event, row);
         }}
+        @blur=${() => this.__hideTip()}
+        @pointerenter=${(event: PointerEvent) => this.__showTip(event, row)}
+        @pointerleave=${() => this.__hideTip()}
         @pointerdown=${(event: PointerEvent) =>
           this.__handlePointerDown(event, row, 'move')}
         @pointermove=${this.__handlePointerMove}
@@ -689,6 +1126,11 @@ export class GanttChart extends LitElement {
               ${barWidth > 56 || row.summary
                 ? html`<span class="bar-label">${task.name}</span>`
                 : nothing}
+              ${barWidth > 220
+                ? html`<span class="bar-dates"
+                    >${this.__short(from)} – ${this.__short(to)}</span
+                  >`
+                : nothing}
               ${editable
                 ? html`<span
                       class="handle start"
@@ -703,6 +1145,65 @@ export class GanttChart extends LitElement {
                 : nothing}
             `}
       </div>
+      ${task.assignee
+        ? html`<span
+            class="bar-avatar"
+            style=${styleMap({ insetInlineStart: `${avatarAt}px` })}
+            >${this.__renderAvatar(task.assignee)}</span
+          >`
+        : nothing}
+    </div>`;
+  }
+
+  private __renderTip() {
+    const { tip } = this;
+    if (!tip) return nothing;
+    const row = this.rows.find(item => item.task.id === tip.taskId);
+    if (!row) return nothing;
+    const { task } = row;
+    const { from, to } = this.__rowOf(row);
+    const byId = new Map(this.allRows.map(item => [item.task.id, item.task]));
+    const waits = (task.dependsOn ?? [])
+      .map(id => byId.get(id)?.name)
+      .filter(Boolean);
+    const days = to - from + 1;
+    return html`<div
+      class="tip"
+      aria-hidden="true"
+      style=${styleMap({
+        insetInlineStart: `${tip.x}px`,
+        insetBlockStart: `${tip.y}px`,
+      })}
+    >
+      <div class="tip-title">${task.name}</div>
+      <div class="tip-line">
+        ${task.milestone
+          ? this.__date(from)
+          : `${this.__date(from)} – ${this.__date(to)}`}
+      </div>
+      ${task.milestone
+        ? nothing
+        : html`<div class="tip-line">
+            ${this.i18n.t('ganttDuration')(
+              days,
+              new Intl.NumberFormat(this.i18n.locale).format(days),
+            )}${row.progress > 0
+              ? html` · ${this.__percent(row.progress)}`
+              : nothing}
+          </div>`}
+      ${task.status || task.assignee
+        ? html`<div class="tip-line tip-meta">
+            ${this.__renderStatus(task.status)}
+            ${task.assignee
+              ? html`<span>${task.assignee.name}</span>`
+              : nothing}
+          </div>`
+        : nothing}
+      ${waits.length
+        ? html`<div class="tip-line">
+            ${this.i18n.t('ganttWaitsFor')}: ${waits.join(', ')}
+          </div>`
+        : nothing}
     </div>`;
   }
 
@@ -712,28 +1213,41 @@ export class GanttChart extends LitElement {
     width: number,
     rtl: boolean,
   ) {
-    const index = new Map(this.rows.map((row, i) => [row.task.id, i]));
-    const rowSize = 40;
+    // A task inside a collapsed group is drawn on the row of its nearest visible group.
+    const index = new Map<string, number>();
+    this.rows.forEach((row, i) => index.set(row.task.id, i));
+    this.allRows.forEach(row => {
+      if (index.has(row.task.id)) return;
+      const visible = row.ancestors.find(id => index.has(id));
+      if (visible !== undefined)
+        index.set(row.task.id, index.get(visible) ?? 0);
+    });
     const gap = 8;
     const paths: unknown[] = [];
-    this.rows.forEach((row, to) => {
+    this.allRows.forEach(row => {
+      const to = index.get(row.task.id);
+      if (to === undefined) return;
       (row.task.dependsOn ?? []).forEach(id => {
         const fromIndex = index.get(id);
-        if (fromIndex === undefined) return;
-        const source = this.rows[fromIndex];
+        if (fromIndex === undefined || fromIndex === to) return;
+        const source = this.allRows.find(item => item.task.id === id);
+        if (!source) return;
         const a = this.__rowOf(source);
         const b = this.__rowOf(row);
+        // The arrow leaves after the assignee's avatar, which sits beside the bar.
+        const avatar = source.task.assignee ? 30 : 0;
         const x1 =
-          (a.to - first + 1) * ppd - (source.task.milestone ? ppd / 2 : 0);
+          (a.to - first + 1) * ppd -
+          (source.task.milestone ? ppd / 2 - 16 : 0) +
+          avatar;
         const x2 = (b.from - first) * ppd + (row.task.milestone ? ppd / 2 : 0);
-        const y1 = fromIndex * rowSize + rowSize / 2;
-        const y2 = to * rowSize + rowSize / 2;
+        const y1 = fromIndex * ROW_SIZE + ROW_SIZE / 2;
+        const y2 = to * ROW_SIZE + ROW_SIZE / 2;
         const direction = y2 >= y1 ? 1 : -1;
-        const elbow = Math.max(x1 + gap, Math.min(x2 - gap, x1 + gap));
         const d =
           x2 >= x1 + gap * 2
             ? `M${x1} ${y1} H${x1 + gap} V${y2} H${x2 - 4}`
-            : `M${x1} ${y1} H${elbow} V${y1 + direction * (rowSize / 2)} H${x2 - gap} V${y2} H${x2 - 4}`;
+            : `M${x1} ${y1} H${x1 + gap} V${y1 + direction * (ROW_SIZE / 2)} H${x2 - gap} V${y2} H${x2 - 4}`;
         paths.push(
           svg`<path d=${d} class="dep" marker-end="url(#gantt-arrow)" />`,
         );
@@ -742,7 +1256,7 @@ export class GanttChart extends LitElement {
     return html`<svg
       class=${rtl ? 'deps rtl' : 'deps'}
       width=${width}
-      height=${this.rows.length * rowSize}
+      height=${this.rows.length * ROW_SIZE}
       aria-hidden="true"
     >
       <defs>

@@ -52,9 +52,9 @@ const bar = (el: GanttChart, id: string) =>
 describe('wc-gantt-chart', () => {
   it('renders a row per task, with the group first and children indented', async () => {
     const el = await mount();
-    const names = [...el.shadowRoot!.querySelectorAll('.name span')].map(
-      n => n.textContent,
-    );
+    const names = [
+      ...el.shadowRoot!.querySelectorAll('.name-cell .name-text'),
+    ].map(n => n.textContent);
     expect(names).to.deep.equal(['Group', 'Design', 'Build', 'Launch']);
     expect(bar(el, 'g').classList.contains('summary')).to.equal(true);
     expect(bar(el, 'm').classList.contains('milestone')).to.equal(true);
@@ -134,5 +134,65 @@ describe('wc-gantt-chart', () => {
     );
     await el.updateComplete;
     expect(bar(el, 'b').getAttribute('tabindex')).to.equal('0');
+  });
+
+  it('collapses a group, hides its children and fires task-toggle', async () => {
+    const el = await mount();
+    let detail: { taskId: string; expanded: boolean } | undefined;
+    el.addEventListener('task-toggle', e => {
+      detail = (e as CustomEvent<{ taskId: string; expanded: boolean }>).detail;
+    });
+    el.shadowRoot!.querySelector<HTMLElement>('.toggle')!.click();
+    await el.updateComplete;
+    expect(detail).to.deep.equal({ taskId: 'g', expanded: false });
+    expect(el.collapsed).to.deep.equal(['g']);
+    expect(bar(el, 'a')).to.equal(null);
+    expect(bar(el, 'g')).to.not.equal(null);
+    // The arrow between the hidden tasks is gone; there is no other.
+    expect(el.shadowRoot!.querySelectorAll('path.dep').length).to.equal(0);
+  });
+
+  it('shows the extra columns, status badges and assignees', async () => {
+    const el = await mount();
+    el.columns = ['assignee', 'status', 'progress'];
+    el.tasks = tasks().map(t =>
+      t.id === 'a'
+        ? { ...t, status: 'done', assignee: { name: 'Ada Lovelace' } }
+        : t,
+    );
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelectorAll('.col-head').length).to.equal(3);
+    expect(
+      el.shadowRoot!.querySelector('.cell .status')?.textContent?.trim(),
+    ).to.equal('done');
+    expect(el.shadowRoot!.querySelectorAll('.bar-avatar').length).to.equal(1);
+  });
+
+  it('switches zoom from the toolbar and supports the quarter view', async () => {
+    const el = await mount();
+    let zoom = '';
+    el.addEventListener('zoom-change', e => {
+      zoom = (e as CustomEvent<{ zoom: string }>).detail.zoom;
+    });
+    const buttons = el.shadowRoot!.querySelectorAll('wc-segmented-button');
+    expect(buttons.length).to.equal(4);
+    el.zoom = 'quarter';
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.upper')?.textContent).to.contain(
+      'Q1',
+    );
+    el.shadowRoot!.querySelector('wc-segmented-button-group')!.dispatchEvent(
+      new CustomEvent('change', { detail: { value: 'day' } }),
+    );
+    expect(zoom).to.equal('day');
+  });
+
+  it('shows details when a task is focused', async () => {
+    const el = await mount();
+    bar(el, 'b').dispatchEvent(new FocusEvent('focus'));
+    await el.updateComplete;
+    const tip = el.shadowRoot!.querySelector('.tip');
+    expect(tip?.textContent).to.contain('Build');
+    expect(tip?.textContent).to.contain('Waits for: Design');
   });
 });

@@ -11,7 +11,7 @@ export const order = 300;
   applies the change and replaces <code>tasks</code> with a new array; cancel it to confirm with a
   server first, then set the new <code>tasks</code> yourself. <code>readonly</code> turns editing
   off. <code>task-click</code> fires when a task is clicked or <kbd>Enter</kbd> is pressed on it.
-  Group bars are never editable. Dragging a task does not move the tasks that depend on it.
+  Group bars are never editable, and neither is a task with <code>editable: false</code>. Dragging a task does not move the tasks that depend on it.
 </p>
 <p>
   The chart is a <code>treegrid</code>: each row has its task name as a row header, and each bar is
