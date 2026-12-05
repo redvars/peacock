@@ -157,6 +157,10 @@ const COLUMN_REM: Record<GanttColumn, number> = {
   progress: 5,
 };
 const ROW_SIZE = 40;
+/** The default width of the name column, in pixels. */
+const NAME_PX = 224;
+/** The narrowest the timeline may get beside the extra columns, in pixels. */
+const MIN_TIMELINE = 320;
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_DISTANCE = 4;
 
@@ -289,6 +293,9 @@ export class GanttChart extends LitElement {
   /** Whether something is slotted into the `actions` slot. */
   @state() private hasActions = false;
 
+  /** Width of the chart, to leave room for the timeline beside the task list. */
+  @state() private width = 0;
+
   /** The task whose details show. */
   @state() private tip: Tip | null = null;
 
@@ -302,6 +309,10 @@ export class GanttChart extends LitElement {
 
   private press: Press | null = null;
 
+  private compact = false;
+
+  private resizeObserver?: ResizeObserver;
+
   private scrollPending = true;
 
   private readonly instructionsId = `wc-gantt-chart-instructions-${(instructionsCount += 1)}`;
@@ -310,8 +321,22 @@ export class GanttChart extends LitElement {
 
   // ── Lifecycle
 
+  override connectedCallback() {
+    super.connectedCallback();
+    if (typeof ResizeObserver === 'undefined') return;
+    this.resizeObserver = new ResizeObserver(entries => {
+      const width = Math.round(entries[0]?.contentRect.width ?? 0);
+      if (width !== this.width) this.width = width;
+    });
+    this.resizeObserver.observe(this);
+  }
+
   protected override willUpdate(changed: PropertyValues<this>) {
     super.willUpdate(changed);
+    // The extra columns are dropped when less than MIN_TIMELINE would be left beside the list.
+    const extra = this.__allColumns().reduce((sum, c) => sum + c.rem, 0);
+    this.compact =
+      this.width > 0 && this.width - (NAME_PX + extra * 16) < MIN_TIMELINE;
     this.allRows = this.__computeRows();
     const collapsed = new Set(this.collapsed);
     this.rows = this.allRows.filter(
@@ -331,6 +356,7 @@ export class GanttChart extends LitElement {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.resizeObserver?.disconnect();
     this.press = null;
     this.pending = null;
     this.tip = null;
@@ -346,7 +372,12 @@ export class GanttChart extends LitElement {
     return PIXELS_PER_DAY[this.__zoom];
   }
 
+  /** The columns shown: none when the chart is too narrow to leave room for the timeline. */
   private get __columns(): ColumnSpec[] {
+    return this.compact ? [] : this.__allColumns();
+  }
+
+  private __allColumns(): ColumnSpec[] {
     const specs: ColumnSpec[] = [];
     this.columns.forEach(column => {
       if (typeof column === 'string') {
@@ -874,7 +905,9 @@ export class GanttChart extends LitElement {
         aria-rowcount=${this.rows.length}
         style=${styleMap({
           '--_timeline-inline-size': `${width}px`,
-          '--_list-size': `calc(var(--gantt-chart-list-inline-size, 14rem) + ${extra}rem)`,
+          '--_list-size': this.width
+            ? `min(calc(var(--gantt-chart-list-inline-size, 14rem) + ${extra}rem), ${Math.floor(this.width * 0.6)}px)`
+            : `calc(var(--gantt-chart-list-inline-size, 14rem) + ${extra}rem)`,
           '--_list-columns': `minmax(0, 1fr) ${columns
             .map(column => `${column.rem}rem`)
             .join(' ')}`.trim(),
