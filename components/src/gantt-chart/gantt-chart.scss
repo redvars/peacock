@@ -1,11 +1,24 @@
 @use '../../scss/mixin';
+@use '../calendar/calendar-header';
 
 @include mixin.base-styles;
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   position: relative;
   block-size: auto;
+  border: 0.0625rem solid var(--color-outline-variant);
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.calendar-header {
+  @include calendar-header.styles;
+
+  flex: none;
+  border-block-end: 0.0625rem solid var(--color-outline-variant);
 }
 
 .chart {
@@ -15,12 +28,11 @@
   --_bar-color: var(--gantt-chart-bar-color, var(--color-primary));
   --_summary-color: var(--gantt-chart-summary-color, var(--color-on-surface));
 
+  position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  block-size: 100%;
-  border: 0.0625rem solid var(--color-outline-variant);
-  border-radius: var(--shape-corner-medium);
-  background-color: var(--color-surface);
+  min-block-size: 0;
   overflow: hidden;
 }
 
@@ -57,10 +69,26 @@
 .list-head {
   @include mixin.get-typography(label-large);
 
-  display: flex;
-  align-items: flex-end;
-  padding: var(--spacing-100) var(--spacing-200);
+  display: grid;
+  grid-template-columns: var(--_list-columns);
+  align-items: end;
+  padding: var(--spacing-100) var(--spacing-200) var(--spacing-100)
+    var(--spacing-100);
+  gap: var(--spacing-100);
   color: var(--color-on-surface-variant);
+}
+
+.name-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-050);
+  min-inline-size: 0;
+}
+
+.col-head {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .scale {
@@ -89,6 +117,14 @@
   border-inline-start: 0.0625rem solid var(--color-outline-variant);
 
   &.upper {
+    // The month name stays in view beside the task list while its month scrolls past.
+    overflow: clip;
+
+    .tick-text {
+      position: sticky;
+      inset-inline-start: calc(var(--_list-size) + var(--spacing-075));
+    }
+
     @include mixin.get-typography(label-medium);
 
     color: var(--color-on-surface);
@@ -108,28 +144,87 @@
 .name {
   @include mixin.get-typography(body-medium);
 
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--_list-columns);
   align-items: center;
+  gap: var(--spacing-100);
   box-sizing: border-box;
   block-size: var(--_row-size);
-  padding-inline-start: calc(var(--spacing-200) + var(--_depth, 0) * 1.25rem);
-  padding-inline-end: var(--spacing-100);
+  padding-inline: var(--spacing-100) var(--spacing-200);
   color: var(--color-on-surface);
   border-block-end: 0.0625rem solid var(--color-outline-variant);
 
   &.summary {
     @include mixin.get-typography(title-small);
   }
+}
 
-  span {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+.name-cell {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline-start: calc(var(--_depth, 0) * 1.25rem);
+}
+
+.toggle {
+  flex: none;
+  --icon-button-icon-size: 1.25rem;
+}
+
+.toggle-spacer {
+  flex: none;
+  inline-size: 2rem;
+}
+
+.name-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+}
+
+.cell {
+  @include mixin.get-typography(body-small);
+
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-075);
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-on-surface-variant);
+}
+
+.status {
+  @include mixin.get-typography(label-small);
+
+  padding: 0.125rem var(--spacing-100);
+  border-radius: var(--shape-corner-full);
+  background-color: var(--color-surface-container-highest);
+  color: var(--color-on-surface-variant);
+  text-transform: capitalize;
+  white-space: nowrap;
+
+  &[data-status='in-progress'] {
+    background-color: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+  }
+
+  &[data-status='done'] {
+    background-color: var(--color-tertiary-container);
+    color: var(--color-on-tertiary-container);
+  }
+
+  &[data-status='blocked'] {
+    background-color: var(--color-error-container);
+    color: var(--color-on-error-container);
   }
 }
 
 .timeline {
   position: relative;
+  // Own stacking context, so bars and arrows scroll under the sticky task list.
+  z-index: 0;
   flex: none;
   inline-size: var(--_timeline-inline-size);
 }
@@ -241,6 +336,71 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+}
+
+.bar.task[data-status='done'] {
+  --_bar-color: var(--color-tertiary);
+}
+
+.bar.task[data-status='blocked'] {
+  --_bar-color: var(--color-error);
+}
+
+.bar-avatar {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+
+  wc-avatar {
+    --avatar-size: 1.5rem;
+  }
+}
+
+.bar-dates {
+  @include mixin.get-typography(label-small);
+
+  position: relative;
+  margin-inline-start: auto;
+  padding-inline-end: var(--spacing-100);
+  white-space: nowrap;
+  color: var(--color-on-surface-variant);
+}
+
+.bar.summary .bar-dates {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.tip {
+  @include mixin.get-typography(body-small);
+
+  position: absolute;
+  z-index: 5;
+  inline-size: max-content;
+  max-inline-size: 17.5rem;
+  padding: var(--spacing-100) var(--spacing-150);
+  border-radius: var(--shape-corner-small);
+  background-color: var(--color-inverse-surface);
+  color: var(--color-inverse-on-surface);
+  box-shadow: var(--elevation-level2);
+  pointer-events: none;
+}
+
+.tip-title {
+  @include mixin.get-typography(label-large);
+}
+
+.tip-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-100);
+}
+
+.tip .status {
+  background-color: var(--color-inverse-on-surface);
+  color: var(--color-inverse-surface);
 }
 
 .progress {

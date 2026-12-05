@@ -1,0 +1,23 @@
+---
+export const title = 'Toolbar and zoom';
+export const order = 250;
+---
+
+<p>
+  The toolbar is the one <code>wc-calendar</code> and <code>wc-calendar-timeline</code> use: a
+  <strong>Today</strong> button, <strong>Previous</strong> and <strong>Next</strong>, the span of dates the chart covers, and a switcher
+  for <code>zoom</code>. Today scrolls the timeline to today, and Previous and Next scroll it by most
+  of a screen. The chart opens on today when today is in range.
+</p>
+<ul>
+  <li><code>day</code>: a column per day, with the day number.</li>
+  <li><code>week</code> (the default): each week is labeled by its Monday.</li>
+  <li><code>month</code>: a narrower day, still labeled by week.</li>
+  <li><code>quarter</code>: months under the quarter, for a year-long roadmap.</li>
+</ul>
+<p>
+  Choosing a zoom in the toolbar sets <code>zoom</code> and fires <code>zoom-change</code> with
+  <code>{'{'} zoom {'}'}</code>. Add <code>hide-toolbar</code> to drive the chart from your own controls.
+  The chart covers the span of its tasks plus a few days; set <code>from</code> and <code>to</code>
+  (<code>YYYY-MM-DD</code>) to show a fixed range. <code>hide-today</code> removes the line that marks today.
+</p>

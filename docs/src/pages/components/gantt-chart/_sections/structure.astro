@@ -1,34 +1,43 @@
 ---
-export const title = 'Progress, dependencies and groups';
+export const title = 'Tree, columns and status';
 export const order = 200;
 import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 ---
 
 <p>
-  <code>progress</code> (0 to 100) fills part of a bar. A task listed in <code>dependsOn</code>
-  gets an arrow from the end of that task to its own start; ids that are not in
-  <code>tasks</code> are ignored. A task whose id is another task's <code>parentId</code> is a
-  group: it is indented under its parent, drawn as a summary bar spanning its children, and
-  cannot be dragged. Set <code>milestone</code> to draw a diamond on the <code>start</code> day.
-  A line marks today; <code>hide-today</code> removes it.
+  A task whose id is another task's <code>parentId</code> is a group: it is indented under its
+  parent, drawn as a dark summary bar spanning its children, and cannot be dragged. A button beside
+  its name collapses or expands it and fires <code>task-toggle</code> with
+  <code>{'{'} taskId, expanded {'}'}</code>; the button at the top of the list collapses or expands
+  every group. Set <code>collapsed</code> to the ids of the groups that start collapsed. When a
+  group is collapsed, arrows to and from its children run to the group's row. A group's progress is
+  the progress of its children, weighted by their length.
 </p>
 <p>
-  <code>zoom</code> sets the width of a day: <code>day</code>, <code>week</code> (the default) or
-  <code>month</code>. The chart covers the span of its tasks plus a few days; set
-  <code>from</code> and <code>to</code> to show a fixed range.
+  The task list always shows the name. <code>columns</code> adds more:
+  <code>assignee</code> (avatar and name), <code>status</code> (a badge), <code>start</code>,
+  <code>end</code> and <code>progress</code>, in the order you give them. A task's
+  <code>status</code> is any string; <code>todo</code>, <code>in-progress</code>,
+  <code>done</code> and <code>blocked</code> have colors of their own, and a <code>done</code> or
+  <code>blocked</code> task's bar takes that color too. An <code>assignee</code>
+  (<code>{'{'} name, src? {'}'}</code>) also shows as an avatar beside the bar.
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-gantt-chart id='gantt-zoom' label='Roadmap' zoom='month' readonly style='width: 100%; height: 14rem;'></wc-gantt-chart>
+  <wc-gantt-chart id='gantt-tree' label='Roadmap' zoom='quarter' readonly style='width: 100%; height: 20rem;'></wc-gantt-chart>
   <script is:inline>
-    const $zoom = document.getElementById('gantt-zoom');
-    $zoom.from = '2026-01-01';
-    $zoom.to = '2026-12-31';
-    $zoom.tasks = [
-      { id: 'q1', name: 'Foundations', start: '2026-01-05', end: '2026-03-27', progress: 100 },
-      { id: 'q2', name: 'Charts and data', start: '2026-04-01', end: '2026-06-26', progress: 80, dependsOn: ['q1'] },
-      { id: 'q3', name: 'Expressive', start: '2026-07-06', end: '2026-09-25', progress: 40, dependsOn: ['q2'] },
-      { id: 'q4', name: 'Stabilize', start: '2026-10-05', end: '2026-12-18', dependsOn: ['q3'] },
+    const $tree = document.getElementById('gantt-tree');
+    $tree.from = '2026-01-01';
+    $tree.to = '2026-12-31';
+    $tree.columns = ['status', 'start', 'end'];
+    $tree.collapsed = ['h2'];
+    $tree.tasks = [
+      { id: 'h1', name: 'First half', start: '2026-01-05', end: '2026-06-26' },
+      { id: 'q1', name: 'Foundations', parentId: 'h1', start: '2026-01-05', end: '2026-03-27', progress: 100, status: 'done' },
+      { id: 'q2', name: 'Charts and data', parentId: 'h1', start: '2026-04-01', end: '2026-06-26', progress: 80, status: 'in-progress', dependsOn: ['q1'] },
+      { id: 'h2', name: 'Second half', start: '2026-07-06', end: '2026-12-18' },
+      { id: 'q3', name: 'Expressive', parentId: 'h2', start: '2026-07-06', end: '2026-09-25', progress: 40, status: 'in-progress', dependsOn: ['q2'] },
+      { id: 'q4', name: 'Stabilize', parentId: 'h2', start: '2026-10-05', end: '2026-12-18', status: 'todo', dependsOn: ['q3'] },
     ];
   </script>
 </DemoComponentCard>

@@ -897,6 +897,31 @@ export const defaultStrings = {
   ganttTaskColumn: 'Task',
   /** Label of the line that marks today. */
   ganttToday: 'Today',
+  /** Label of the quarter view's button. */
+  ganttQuarter: 'Quarter',
+  /** Header of the assignee column. */
+  ganttAssigneeColumn: 'Assignee',
+  /** Header of the status column. */
+  ganttStatusColumn: 'Status',
+  /** Header of the start date column. */
+  ganttStartColumn: 'Start',
+  /** Header of the end date column. */
+  ganttEndColumn: 'End',
+  /** Header of the progress column. */
+  ganttProgressColumn: 'Progress',
+  /** Accessible name of the button that collapses every group. */
+  ganttCollapseAll: 'Collapse all groups',
+  /** Accessible name of the button that expands every group. */
+  ganttExpandAll: 'Expand all groups',
+  /** Accessible name of a group's button when it is expanded, for example "Collapse Planning". */
+  ganttCollapse: (name: string): string => `Collapse ${name}`,
+  /** Accessible name of a group's button when it is collapsed, for example "Expand Planning". */
+  ganttExpand: (name: string): string => `Expand ${name}`,
+  /** Length of a task in the hover details, for example "5 days". */
+  ganttDuration: (days: number, formatted: string): string =>
+    days === 1 ? '1 day' : `${formatted} days`,
+  /** Label of the dependencies line in the hover details. */
+  ganttWaitsFor: 'Waits for',
   /** Read with each task bar, from `aria-describedby`. */
   ganttInstructions:
     'Use the left and right arrow keys to move the task by a day, Shift with the arrow keys to change its end date, and Enter to open it.',
