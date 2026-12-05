@@ -49,7 +49,7 @@ export interface CommentComposerSubmitDetail {
  * @slot avatar - Shown before the box, such as the current person's `wc-avatar`.
  * @slot start - Controls in the footer after the formatting tools, such as a visibility select or an attach button.
  *
- * @cssprop --comment-composer-background - Background of the box.
+ * @cssprop --comment-composer-background - Background of the box. Defaults to the text field container color.
  * @cssprop --prose-mention-background - Background of mention chips.
  * @cssprop --prose-mention-color - Text color of mention chips.
  * @cssprop --mention-list-width - Width of the mention suggestion list.

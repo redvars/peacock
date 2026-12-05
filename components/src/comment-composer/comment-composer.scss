@@ -15,27 +15,39 @@
   margin-block-start: var(--spacing-050, 0.25rem);
 }
 
+// The box follows the text field: same fill, outline, corner and hover/focus/error states.
 .box {
+  --_outline-color: var(--field-outline-color, var(--color-outline));
+  --_outline-width: var(--field-outline-width, 0.0675rem);
+
   flex: 1;
   min-inline-size: 0;
-  border: 1px solid var(--color-outline-variant);
-  border-radius: var(--shape-corner-medium);
-  background: var(--comment-composer-background, var(--color-surface));
+  border: var(--_outline-width) solid var(--_outline-color);
+  border-radius: var(
+    --comment-composer-shape,
+    var(--field-container-shape-start-start, var(--shape-corner-extra-small))
+  );
+  background: var(
+    --comment-composer-background,
+    var(--field-container-color, var(--color-surface-container-lowest))
+  );
   transition: border-color var(--motion-spring-fast-effects-duration)
     var(--motion-spring-fast-effects-easing);
 }
 
 .composer:hover .box {
-  border-color: var(--color-outline);
+  --_outline-color: var(--color-on-surface);
 }
 
 .composer.focused .box {
-  border-color: var(--color-primary);
-  outline: 1px solid var(--color-primary);
+  --_outline-color: var(--color-primary);
+  // 2px, as a focused field, without shifting the content.
+  box-shadow: 0 0 0 0.0625rem var(--color-primary);
 }
 
 .composer.invalid .box {
-  border-color: var(--color-error);
+  --_outline-color: var(--color-error);
+  box-shadow: 0 0 0 0.0625rem var(--color-error);
 }
 
 .editor-area {
