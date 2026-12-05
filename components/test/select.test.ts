@@ -2,6 +2,7 @@
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
 import { Field } from '../src/field/index.js';
+import { Input } from '../src/input/index.js';
 import { Item } from '../src/item/index.js';
 import { Menu, MenuItem } from '../src/menu/index.js';
 import { Select, SelectOptionElement } from '../src/select/index.js';
@@ -16,6 +17,10 @@ if (!customElements.get('wc-menu')) {
 
 if (!customElements.get('wc-menu-item')) {
   customElements.define('wc-menu-item', MenuItem);
+}
+
+if (!customElements.get('wc-input')) {
+  customElements.define('wc-input', Input);
 }
 
 if (!customElements.get('wc-field')) {
@@ -712,6 +717,12 @@ describe('Select', () => {
       return el;
     }
 
+    it('uses a wc-input for the search field', async () => {
+      const el = await openSelect();
+      expect(el.shadowRoot!.querySelector('wc-menu wc-input.menu-search-input'))
+        .to.exist;
+    });
+
     it('shows the search field in the list, not in the field', async () => {
       const el = await openSelect();
       const inputs = el.shadowRoot!.querySelectorAll('.search-input');
@@ -736,10 +747,15 @@ describe('Select', () => {
 
     it('filters the options and picks the best match on Enter', async () => {
       const el = await openSelect();
-      const input =
-        el.shadowRoot!.querySelector<HTMLInputElement>('.menu-search-input')!;
+      const input = el.shadowRoot!.querySelector<Input>('.menu-search-input')!;
       input.value = 'ger';
-      input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      input.dispatchEvent(
+        new CustomEvent('input', {
+          detail: { value: 'ger' },
+          bubbles: true,
+          composed: true,
+        }),
+      );
       await el.updateComplete;
       const options = [
         ...el.querySelectorAll<SelectOptionElement>('wc-option'),

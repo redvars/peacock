@@ -3,6 +3,7 @@ import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
 import { Field } from '../src/field/index.js';
 import { IconButton } from '../src/button/index.js';
+import { Input } from '../src/input/index.js';
 import { Item } from '../src/item/index.js';
 import { Menu, MenuItem } from '../src/menu/index.js';
 import { Select, SelectOptionElement } from '../src/select/index.js';
@@ -16,6 +17,7 @@ import {
 for (const [tag, element] of [
   ['wc-field', Field],
   ['wc-icon-button', IconButton],
+  ['wc-input', Input],
   ['wc-item', Item],
   ['wc-menu', Menu],
   ['wc-menu-item', MenuItem],

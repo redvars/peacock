@@ -62,7 +62,8 @@ interface ParsedText {
  * Anything else shows "Enter a valid phone number" and blocks form submission, as does an empty
  * <code>required</code> field. Inside a <code>&lt;form&gt;</code> the E.164 value is submitted under
  * its <code>name</code>.</p>
- * <p>The country list holds every ITU calling code, named in the field's locale (the nearest
+ * <p>The selector is a <code>wc-select</code> with a search field at the top of its list, matching the
+ * country name, the calling code and the ISO code. The country list holds every ITU calling code, named in the field's locale (the nearest
  * <code>lang</code>, else the browser's). <code>country</code> starts as the locale's region (so
  * <code>lang="en-GB"</code> starts on the United Kingdom), else the United States. Countries that
  * share a code, such as the +1 countries, keep the one the person selected. Limit or order the list

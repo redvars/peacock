@@ -175,7 +175,7 @@ export class Select extends FieldBase {
   private _menu?: Menu;
 
   @query('.search-input')
-  private _searchInputEl?: HTMLInputElement;
+  private _searchInputEl?: HTMLElement & { value: string };
 
   @query('.chips-container')
   private _chipsContainer?: HTMLElement;
@@ -611,7 +611,9 @@ export class Select extends FieldBase {
         const input = this._searchInputEl;
         if (!input) return;
         input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
+        if (input instanceof HTMLInputElement) {
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
       });
       return;
     }
@@ -926,15 +928,10 @@ export class Select extends FieldBase {
   private _renderMenuSearch() {
     if (!this._searchInMenu) return nothing;
     const name = this._i18n.t('searchOptions');
+    // A wc-input, so the field follows the theme like every other field.
     return html`<div class="menu-search">
-      <wc-icon
-        class="menu-search-icon"
-        name="search"
-        aria-hidden="true"
-      ></wc-icon>
-      <input
+      <wc-input
         class="search-input menu-search-input"
-        type="text"
         autocomplete="off"
         .value=${this._searchQuery}
         placeholder=${name}
@@ -943,7 +940,9 @@ export class Select extends FieldBase {
         aria-autocomplete="list"
         @input=${this._handleSearchInput}
         @keydown=${this._handleMenuSearchKeyDown}
-      />
+      >
+        <wc-icon slot="start" name="search" aria-hidden="true"></wc-icon>
+      </wc-input>
     </div>`;
   }
 

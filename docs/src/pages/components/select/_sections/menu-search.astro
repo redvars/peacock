@@ -1,0 +1,49 @@
+---
+export const title = 'Search in the list';
+export const order = 210;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p>
+  Add <code>menu-search</code> to put the search field at the top of the open list. The field stays
+  a plain dropdown, which suits narrow selects and long lists such as country codes, and the list
+  can be wider than the field with <code>--select-menu-min-width</code>. Typing filters the options
+  by their text and by their <code>keywords</code>; Enter picks the best match (a label that starts
+  with the text first), and Arrow Down moves into the list. <code>search="managed"</code> works the
+  same way in the list.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-select
+    label="Saved filters"
+    placeholder="Saved filters"
+    menu-search
+    style="width: 20rem"
+  >
+    <wc-option value="default">Default</wc-option>
+    <wc-option value="open" keywords="unresolved">Open issues</wc-option>
+    <wc-option value="mine">Assigned to me</wc-option>
+    <wc-option value="recent">Recently updated</wc-option>
+  </wc-select>
+</DemoComponentCard>
+
+<h3>Short text in the field</h3>
+<p>
+  Give an option a <code>display-label</code> to show shorter text in the field when it is chosen,
+  while the list keeps the full label. The phone field uses this to show the flag and calling code
+  (<code>🇬🇧 +44</code>) for "United Kingdom (+44)", with the ISO code and calling code as
+  <code>keywords</code>.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-select
+    label="Calling code"
+    value="GB"
+    menu-search
+    style="width: 10rem; --select-menu-min-width: 18rem"
+  >
+    <wc-option value="GB" display-label="+44" keywords="GB 44">United Kingdom (+44)</wc-option>
+    <wc-option value="DE" display-label="+49" keywords="DE 49">Germany (+49)</wc-option>
+    <wc-option value="FR" display-label="+33" keywords="FR 33">France (+33)</wc-option>
+    <wc-option value="US" display-label="+1" keywords="US 1">United States (+1)</wc-option>
+  </wc-select>
+</DemoComponentCard>
