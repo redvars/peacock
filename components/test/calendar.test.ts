@@ -1054,3 +1054,39 @@ describe('calendar editing', () => {
     expect(byId[1].start).to.deep.equal(end);
   });
 });
+
+describe('Calendar period transition (M3 Expressive)', () => {
+  const moves = (target: Element) =>
+    target
+      .getAnimations()
+      .flatMap(a => (a.effect as KeyframeEffect).getKeyframes())
+      .map(frame => frame.translate)
+      .filter(Boolean);
+
+  it('brings the next period in from the end and the previous from the start', async () => {
+    const el = await mount(
+      html`<wc-calendar view="month" date="2026-11-04"></wc-calendar>`,
+    );
+    const container = el.shadowRoot!.querySelector('.view-container')!;
+    expect(container.getAnimations()).to.have.length(0);
+
+    el.next();
+    await settle(el);
+    expect(moves(container)[0]).to.equal('32px');
+
+    el.previous();
+    await settle(el);
+    expect(moves(container)[0]).to.equal('-32px');
+  });
+
+  it('only fades when the view changes', async () => {
+    const el = await mount(
+      html`<wc-calendar view="month" date="2026-11-04"></wc-calendar>`,
+    );
+    el.view = 'week';
+    await settle(el);
+    const container = el.shadowRoot!.querySelector('.view-container')!;
+    expect(container.getAnimations()).to.have.length(1);
+    expect(moves(container)).to.deep.equal([]);
+  });
+});

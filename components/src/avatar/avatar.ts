@@ -48,6 +48,17 @@ export class Avatar extends LitElement {
   /** Size of the avatar: `sm` (1.5rem), `md` (2rem, default) or `lg` (3rem). */
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
 
+  /**
+   * Shape of the avatar: `circle` and `square` (rounded), or the M3 Expressive shapes `cookie`,
+   * `clover` and `burst`. Without it the theme's avatar shape applies.
+   */
+  @property({ type: String, reflect: true }) shape?:
+    | 'circle'
+    | 'square'
+    | 'cookie'
+    | 'clover'
+    | 'burst';
+
   /** True after the image at `src` failed to load, until `src` changes. */
   @state() private __imageFailed = false;
 

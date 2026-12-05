@@ -124,10 +124,19 @@
                 color: inherit;
                 font: inherit;
                 cursor: pointer;
-                transition: background var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
+                // M3 Expressive: the day number squares off while pressed and rounds back on the
+                // fast spatial spring; its fill fades on the effects spring.
+                transition:
+                  background var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing),
+                  color var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing),
+                  border-radius var(--motion-spring-fast-spatial-duration) var(--motion-spring-fast-spatial-easing);
 
                 &:hover {
                   background: var(--color-surface-container-highest);
+                }
+
+                &:active {
+                  border-radius: var(--shape-corner-small);
                 }
 
                 &:focus-visible {
@@ -228,6 +237,10 @@
       border-top-color: var(--color-primary);
     }
   }
+
+  transition:
+    background var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing),
+    box-shadow var(--motion-spring-fast-effects-duration) var(--motion-spring-fast-effects-easing);
 
   // The days a drag would give an event, or that a new event waits on.
   &.drop-target {

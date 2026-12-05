@@ -10,6 +10,11 @@ Nothing to migrate.
 - **Date picker:** changing month moves the shown month out and the new one in from the side it comes from. With reduced motion the two months cross-fade.
 - **Tab panels:** the panel being replaced moves out while the new one moves in, instead of vanishing. With reduced motion the two cross-fade.
 - **Reduced motion:** `prefers-reduced-motion: reduce` now calms motion instead of removing it. The spring tokens run 200ms (spatial) and 150ms (effects) on the standard easing, with no overshoot, where they were 0ms and 100ms linear. Dialogs, sheets, the modal navigation drawer, menus and hover cards fade without moving or scaling.
+- **Lists:** the current row rounds fully, and a pressed row rounds more while pressed, with its corners morphing on a spring. Set `--list-item-selected-container-shape` or `--list-item-pressed-container-shape` to change them.
+- **Avatar:** new `shape` attribute: `circle`, `square`, or the M3 Expressive shapes `cookie`, `clover` and `burst`.
+- **Badge, rating, copy button:** a badge pops when its count changes, the star you pick pops, and the copy button's check or error icon pops in.
+- **PIN input:** typed characters rise into their cells, and the focused cell's indicator grows on a spring.
+- **Calendar:** Previous, Next and Today bring the new period in from the side it lies on; changing view fades. An event being moved lifts off the grid. Day numbers square off while pressed.
 
 ## New in 4.8: Material 3 Expressive
 

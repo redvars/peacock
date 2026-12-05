@@ -25,6 +25,8 @@ import {
   weekStart,
   type WeekDay,
 } from '@/__internal/utils/date.js';
+import { isRtl } from '@/__internal/i18n/locale.js';
+import { prefersReducedMotion, spring } from '@/__internal/utils/motion.js';
 import styles from './calendar.scss';
 
 export type {
@@ -288,6 +290,11 @@ export class Calendar extends LitElement {
     this._syncDate(changed);
   }
 
+  override updated(changed: PropertyValues<this>) {
+    super.updated(changed);
+    this._animatePeriodChange(changed);
+  }
+
   // ── Public methods
 
   /** Moves back one period: a day or week in column views, a month in the month view. */
@@ -358,6 +365,42 @@ export class Calendar extends LitElement {
   /** Whether events can be dragged: `editable` and not `events-readonly`. */
   private _eventsEditable(): boolean {
     return this.editable && this._eventsInteractive();
+  }
+
+  /**
+   * M3 Expressive: a new period comes in from the side it lies on (later from the end, earlier from
+   * the start) and fades in; a change of view only fades. With reduced motion periods only fade.
+   */
+  private _animatePeriodChange(changed: PropertyValues<this>) {
+    const container =
+      this.renderRoot.querySelector<HTMLElement>('.view-container');
+    if (!container || typeof container.animate !== 'function') return;
+    const oldView = changed.get('view');
+    const viewChanged = changed.has('view') && oldView !== undefined;
+    let step = 0;
+    const oldDate = changed.get('contextDate');
+    if (!viewChanged && oldDate instanceof Date && this.contextDate) {
+      const view = this._currentView;
+      if (view?.type === 'month') {
+        const months = (date: Date) =>
+          date.getFullYear() * 12 + date.getMonth();
+        step = Math.sign(months(this.contextDate) - months(oldDate));
+      } else if (view?.days) {
+        const days =
+          (this.contextDate.getTime() - oldDate.getTime()) / 86_400_000;
+        if (Math.abs(days) >= view.days) step = Math.sign(days);
+      }
+    }
+    if (!viewChanged && !step) return;
+    container.getAnimations().forEach(animation => animation.cancel());
+    container.animate({ opacity: [0, 1] }, spring(this, 'default', 'effects'));
+    if (step && !prefersReducedMotion()) {
+      const distance = 32 * step * (isRtl(this) ? -1 : 1);
+      container.animate(
+        { translate: [`${distance}px 0`, '0 0'] },
+        spring(this, 'default', 'spatial'),
+      );
+    }
   }
 
   private _step(direction: 1 | -1) {

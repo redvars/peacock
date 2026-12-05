@@ -75,6 +75,16 @@
     --icon-size: var(--rating-icon-size, var(--_star-size));
   }
 
+  // M3 Expressive: an interactive star grows a little under the pointer, on the fast spatial spring.
+  transition: scale var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
+
+  @media (hover: hover) {
+    :host(:not([readonly], [disabled])) &:hover {
+      scale: 1.15;
+    }
+  }
+
   .empty-icon {
     --icon-color: var(--_empty-color);
   }

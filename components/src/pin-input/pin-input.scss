@@ -54,9 +54,17 @@
     color: var(--color-on-surface-variant);
   }
 
+  // M3 Expressive: the focused cell tints and its indicator rises from the bottom edge on springs.
+  box-shadow: inset 0 0 0 var(--color-primary);
+  transition:
+    background-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    box-shadow var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
+
   &:focus {
     background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
-    box-shadow: inset 0 -0.125rem 0 var(--color-primary);
+    box-shadow: inset 0 -0.1875rem 0 var(--color-primary);
   }
 
   &:disabled {

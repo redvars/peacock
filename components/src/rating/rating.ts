@@ -14,6 +14,7 @@ import type { Size } from '@/__internal/utils/size.js';
 
 import InputBase, { type ControlValidity } from '@/__internal/input-base.js';
 import styles from './rating.scss';
+import { pop } from '@/__internal/utils/motion.js';
 
 /** `detail` of `input` and `change`. */
 export interface RatingChangeDetail {
@@ -212,6 +213,15 @@ export class Rating extends InputBase {
   private commit(value: number) {
     if (!this.isInteractive || value === this.shownValue) return;
     this.value = value;
+    // M3 Expressive: the star at the new score pops once it has rendered filled.
+    if (value > 0) {
+      const index = Math.ceil(value) - 1;
+      this.updateComplete.then(() =>
+        pop(this, this.renderRoot.querySelectorAll('.star')[index], {
+          from: 0.7,
+        }),
+      );
+    }
     for (const type of ['input', 'change']) {
       this.dispatchEvent(
         new CustomEvent<RatingChangeDetail>(type, {
