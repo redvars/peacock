@@ -378,12 +378,12 @@ export class PhoneField extends FieldBase {
     const names = this.__displayNames();
     const { pinned, rest } = this.__countryOptions(names);
     // A compact wc-select shows the flag and calling code; its list shows the full names and
-    // searches them, the calling code and the ISO code.
+    // searches them, the calling code and the ISO code, in a field at the top of the list.
     return html`<span class="country" slot="field-start">
       <wc-select
         class="country-select"
         size=${this.size}
-        search="contains"
+        menu-search
         aria-label=${this.i18n.t('phoneCountry')}
         autocomplete="tel-country-code"
         .value=${this.country}

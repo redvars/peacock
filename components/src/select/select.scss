@@ -134,3 +134,34 @@
 :host([readonly]) .select-field {
   cursor: default;
 }
+
+/* The search field at the top of the open list (`menu-search`); it stays put while options scroll. */
+.menu-search {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  margin: var(--spacing-050) var(--spacing-100) var(--spacing-100);
+  padding-inline: var(--spacing-150);
+  min-block-size: 2.5rem;
+  box-sizing: border-box;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--shape-corner-small);
+  background-color: var(--color-surface-container-high);
+
+  &:focus-within {
+    border-color: var(--color-primary);
+  }
+}
+
+.menu-search-icon {
+  --icon-size: 1.25rem;
+  --icon-color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.menu-search-input {
+  cursor: text;
+}

@@ -235,7 +235,7 @@ describe('PhoneField', () => {
       html`<wc-phone-field lang="en" country="GB"></wc-phone-field>`,
     );
     const select = countrySelect(el);
-    expect(select.search).to.equal('contains');
+    expect(select.menuSearch).to.be.true;
     const visible = async (text: string) => {
       (select as unknown as { _searchQuery: string })._searchQuery = text;
       await select.updateComplete;
