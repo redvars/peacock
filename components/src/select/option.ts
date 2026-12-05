@@ -27,6 +27,19 @@ export class SelectOptionElement extends MenuItem {
   @property({ type: String, reflect: true })
   icon: string = '';
 
+  /**
+   * Shorter text the select shows in its field when this option is chosen (single select), for
+   * example `+44` for "United Kingdom (+44)". The list still shows the full label.
+   */
+  @property({ type: String, attribute: 'display-label' })
+  displayLabel: string = '';
+
+  /**
+   * Extra words a select's search matches besides the label, such as an ISO code. Not shown.
+   */
+  @property({ type: String })
+  keywords: string = '';
+
   // ── Managed by wc-select ──────────────────────────────────────────────────
 
   /** Whether the option belongs to a multi-select, which shows a checkbox. Set by wc-select. */

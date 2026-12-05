@@ -2,6 +2,7 @@
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
 import { Field } from '../src/field/index.js';
+import { Input } from '../src/input/index.js';
 import { Item } from '../src/item/index.js';
 import { Menu, MenuItem } from '../src/menu/index.js';
 import { Select, SelectOptionElement } from '../src/select/index.js';
@@ -16,6 +17,10 @@ if (!customElements.get('wc-menu')) {
 
 if (!customElements.get('wc-menu-item')) {
   customElements.define('wc-menu-item', MenuItem);
+}
+
+if (!customElements.get('wc-input')) {
+  customElements.define('wc-input', Input);
 }
 
 if (!customElements.get('wc-field')) {
@@ -51,7 +56,7 @@ describe('Select', () => {
     expect(menu.open).to.be.true;
     expect(menu.anchorElement).to.equal(fieldBody);
     expect(menu.style.getPropertyValue('--menu-min-width')).to.equal(
-      `${Math.ceil(fieldBody.getBoundingClientRect().width)}px`,
+      `max(var(--select-menu-min-width, 0px), ${Math.ceil(fieldBody.getBoundingClientRect().width)}px)`,
     );
   });
 
@@ -696,5 +701,73 @@ describe('Select', () => {
     await settle(el);
     expect(el.value).to.equal('apple');
     expect(changes).to.deep.equal(['banana', 'blueberry', 'cherry', 'apple']);
+  });
+
+  describe('menu-search', () => {
+    async function openSelect() {
+      const el = await fixture<Select>(html`
+        <wc-select label="Country" menu-search>
+          <wc-option value="DZ">Algeria</wc-option>
+          <wc-option value="DE">Germany</wc-option>
+          <wc-option value="NG">Nigeria</wc-option>
+        </wc-select>
+      `);
+      el.shadowRoot!.querySelector<HTMLElement>('.select-trigger')!.click();
+      await el.updateComplete;
+      return el;
+    }
+
+    it('uses a wc-input for the search field', async () => {
+      const el = await openSelect();
+      expect(el.shadowRoot!.querySelector('wc-menu wc-input.menu-search-input'))
+        .to.exist;
+    });
+
+    it('shows the search field in the list, not in the field', async () => {
+      const el = await openSelect();
+      const inputs = el.shadowRoot!.querySelectorAll('.search-input');
+      expect(inputs.length).to.equal(1);
+      expect(inputs[0].closest('wc-menu')).to.exist;
+      expect(el.shadowRoot!.querySelector('.select-trigger input')).to.be.null;
+    });
+
+    it('returns focus to the field when Escape closes the list', async () => {
+      const el = await openSelect();
+      const menu = el.shadowRoot!.querySelector<Menu>('wc-menu')!;
+      el.querySelector<SelectOptionElement>('wc-option')!.focus();
+      menu.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await el.updateComplete;
+      await menu.updateComplete;
+      expect(el.shadowRoot!.activeElement).to.equal(
+        el.shadowRoot!.querySelector('.select-trigger'),
+      );
+    });
+
+    it('filters the options and picks the best match on Enter', async () => {
+      const el = await openSelect();
+      const input = el.shadowRoot!.querySelector<Input>('.menu-search-input')!;
+      input.value = 'ger';
+      input.dispatchEvent(
+        new CustomEvent('input', {
+          detail: { value: 'ger' },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+      await el.updateComplete;
+      const options = [
+        ...el.querySelectorAll<SelectOptionElement>('wc-option'),
+      ];
+      // "ger" is in all three names; Enter prefers the one that starts with it.
+      expect(options.filter(o => !o.filtered)).to.have.length(3);
+
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      await el.updateComplete;
+      expect(el.value).to.equal('DE');
+    });
   });
 });

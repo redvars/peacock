@@ -43,6 +43,8 @@ const OVERFLOW_CHIP_RESERVE_PX = 56;
  * <ul>
  * <li>Single and multi-select modes; a multi-select shows a checkbox on every option.</li>
  * <li>Client-side typeahead with <code>search="contains"</code>.</li>
+ * <li><code>menu-search</code> puts the search field at the top of the open list, so the field
+ * stays a plain dropdown (a good fit for long lists such as countries).</li>
  * <li>Server-side typeahead with <code>search="managed"</code>: listen to <code>search</code>,
  * replace the options and set <code>loading</code> while they load; "No results" shows when the
  * search leaves no option.</li>
@@ -71,6 +73,8 @@ const OVERFLOW_CHIP_RESERVE_PX = 56;
  *
  * @slot start - Leading content, such as an icon.
  * @slot end - Trailing content, before the dropdown arrow.
+ *
+ * @cssprop --select-menu-min-width - Least width of the open list; it is never narrower than the field.
  *
  * @fires {CustomEvent<{value: string, values: string[]}>} change - Dispatched when the selection changes. `values` is set with `multiple`.
  * @fires {CustomEvent<{value: string}>} search - Dispatched as the user types when `search="managed"`.
@@ -122,6 +126,14 @@ export class Select extends FieldBase {
   search: '' | 'contains' | 'managed' = '';
 
   /**
+   * Puts the search field at the top of the open list instead of in the field, so the field stays
+   * a plain dropdown and the list can be as wide as its options need. Turns on `contains` search
+   * when `search` is not set. Ignored with `allow-custom`, which types into the field.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'menu-search' })
+  menuSearch = false;
+
+  /**
    * Lets typed text that matches no option become the value (or one of the values with
    * `multiple`). Turns on the search input (as `search="contains"` when `search` is not set).
    * With `multiple`, custom values must not contain commas.
@@ -163,7 +175,7 @@ export class Select extends FieldBase {
   private _menu?: Menu;
 
   @query('.search-input')
-  private _searchInputEl?: HTMLInputElement;
+  private _searchInputEl?: HTMLElement & { value: string };
 
   @query('.chips-container')
   private _chipsContainer?: HTMLElement;
@@ -334,7 +346,9 @@ export class Select extends FieldBase {
       opt.suggested = suggestedValues.includes(opt.value);
       const filtered =
         filtering &&
-        !(opt.textContent?.trim().toLowerCase() ?? '').includes(searchText);
+        !`${opt.textContent?.trim() ?? ''} ${opt.keywords}`
+          .toLowerCase()
+          .includes(searchText);
       if (opt.filtered !== filtered) {
         opt.filtered = filtered;
         filterChanged = true;
@@ -401,6 +415,10 @@ export class Select extends FieldBase {
   private get _displayLabel(): string {
     const firstValue = this._selectedValues[0];
     if (!firstValue) return '';
+    if (!this.multiple) {
+      const option = this._optionElements.find(opt => opt.value === firstValue);
+      if (option?.displayLabel) return option.displayLabel;
+    }
     return this._getLabelForValue(firstValue);
   }
 
@@ -414,7 +432,14 @@ export class Select extends FieldBase {
 
   /** How the search input filters; `allow-custom` turns on `contains` when `search` is unset. */
   private get _searchMode(): '' | 'contains' | 'managed' {
-    return this.search || (this.allowCustom ? 'contains' : '');
+    return (
+      this.search || (this.allowCustom || this.menuSearch ? 'contains' : '')
+    );
+  }
+
+  /** Whether the search field sits in the open list rather than in the field. */
+  private get _searchInMenu(): boolean {
+    return this.menuSearch && !this.allowCustom && this._searchMode !== '';
   }
 
   /** The enabled option whose label (or value) is the given text, ignoring case. */
@@ -458,7 +483,7 @@ export class Select extends FieldBase {
     menu.anchorElement = anchor;
     menu.style.setProperty(
       '--menu-min-width',
-      `${Math.ceil(anchor.getBoundingClientRect().width)}px`,
+      `max(var(--select-menu-min-width, 0px), ${Math.ceil(anchor.getBoundingClientRect().width)}px)`,
     );
     // With search, focus goes to the input; otherwise the menu focuses the selected option.
     menu.noAutofocus = this._searchMode !== '';
@@ -586,7 +611,9 @@ export class Select extends FieldBase {
         const input = this._searchInputEl;
         if (!input) return;
         input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
+        if (input instanceof HTMLInputElement) {
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
       });
       return;
     }
@@ -656,9 +683,14 @@ export class Select extends FieldBase {
           }
           break;
         }
-        const first = this._optionElements.find(
+        // Prefer an option whose label starts with the query, so "ger" picks Germany.
+        const matches = this._optionElements.filter(
           opt => !opt.filtered && !opt.disabled,
         );
+        const first =
+          matches.find(opt =>
+            opt.typeaheadText.startsWith(text.toLowerCase()),
+          ) ?? matches[0];
         if (first) this._pick(first.value);
         break;
       }
@@ -693,9 +725,12 @@ export class Select extends FieldBase {
     event.stopPropagation();
     // A sub-menu's `close` bubbles through the list; only the list's own counts.
     if (event.target !== event.currentTarget) return;
+    const escaped = (event as CustomEvent).detail?.reason === 'escape';
     this._open = false;
     this._focused = false;
     this._searchQuery = '';
+    // Escape in the list returns focus to the field, whichever element had it.
+    if (escaped) this._triggerEl?.focus();
   }
 
   private _handleMenuItemActivate(event: CustomEvent) {
@@ -889,6 +924,34 @@ export class Select extends FieldBase {
     </div>`;
   }
 
+  /** The search field at the top of the open list (`menu-search`). */
+  private _renderMenuSearch() {
+    if (!this._searchInMenu) return nothing;
+    const name = this._i18n.t('searchOptions');
+    // A wc-input, so the field follows the theme like every other field.
+    return html`<div class="menu-search">
+      <wc-input
+        class="search-input menu-search-input"
+        autocomplete="off"
+        .value=${this._searchQuery}
+        placeholder=${name}
+        aria-label=${name}
+        aria-controls=${this._menuId}
+        aria-autocomplete="list"
+        @input=${this._handleSearchInput}
+        @keydown=${this._handleMenuSearchKeyDown}
+      >
+        <wc-icon slot="start" name="search" aria-hidden="true"></wc-icon>
+      </wc-input>
+    </div>`;
+  }
+
+  /** Keys in the list's search field stay there; the menu must not read them as item keys. */
+  private _handleMenuSearchKeyDown(event: KeyboardEvent) {
+    this._handleSearchKeyDown(event);
+    event.stopPropagation();
+  }
+
   /** The "Create …" row of `allow-custom`. */
   private _renderCreateOption() {
     if (!this._showCreateOption) return nothing;
@@ -933,7 +996,7 @@ export class Select extends FieldBase {
 
   private _renderTriggerContent() {
     // Typeahead: when open, show a text input for filtering
-    if (this._searchMode && this._open) {
+    if (this._searchMode && this._open && !this._searchInMenu) {
       return html`<input
         class="search-input"
         .value=${this._searchQuery}
@@ -1033,6 +1096,7 @@ export class Select extends FieldBase {
         @menu-item-activate=${this._handleMenuItemActivate}
         @keydown=${this._handleMenuKeyDownCapture}
       >
+        ${this._renderMenuSearch()}
         <slot @slotchange=${this._handleSlotChange}></slot>
         ${this._renderCreateOption()} ${this._renderStatusRow()}
       </wc-menu>
