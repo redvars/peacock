@@ -6,8 +6,8 @@ import DemoComponentCard from '../../components/DemoComponentCard.astro';
 ---
 
 <Layout
-  title='Material 3 Expressive'
-  description='Peacock follows Material 3 Expressive by default, with no attribute or class to turn on: spring motion, bigger and morphing shapes, new components, emphasized labels, high-contrast colors and haptics. Each section below is live, so press, toggle and drag to see it.'
+  title='Expressive'
+  description='Peacock is Expressive by default, following Material 3 Expressive, with no attribute or class to turn on: spring motion, bigger and morphing shapes, new components, emphasized labels, high-contrast colors and haptics. Each section below is live, so press, toggle and drag to see it.'
 >
   <section class='foundation-section' aria-labelledby='xp-motion'>
     <h2 class='text-headline-small' id='xp-motion'>Spring motion</h2>
@@ -287,6 +287,35 @@ import DemoComponentCard from '../../components/DemoComponentCard.astro';
     <a class='text-label-large' href='/components/stat/'>Stat</a>
     <a class='text-label-large' href='/components/badge/'>Badge</a>
     <a class='text-label-large' href='/components/alert/'>Alert</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-charts'>
+    <h2 class='text-headline-small' id='xp-charts'>Charts and boards</h2>
+    <p class='text-body-large'>
+      Chart marks grow in one after another, overshoot a little and settle. A kanban card lifts while you
+      drag it and glides into place when you let go.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack' style='width: 100%;'>
+        <wc-chart-bar id='xp-chart' category-key='month' label='Visitors by month' height='200'></wc-chart-bar>
+        <wc-button id='xp-chart-randomize' variant='tonal'>Randomize</wc-button>
+      </div>
+      <script is:inline>
+        const xpChart = document.getElementById('xp-chart');
+        xpChart.config = { desktop: { label: 'Desktop' }, mobile: { label: 'Mobile' } };
+        const xpRow = month => ({
+          month,
+          desktop: Math.round(Math.random() * 300) + 20,
+          mobile: Math.round(Math.random() * 250) + 20,
+        });
+        xpChart.data = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map(xpRow);
+        document.getElementById('xp-chart-randomize').addEventListener('click', () => {
+          xpChart.data = xpChart.data.map(row => xpRow(row.month));
+        });
+      </script>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/charts/bar/'>Bar chart</a>
+    <a class='text-label-large' href='/components/kanban/'>Kanban</a>
   </section>
 
   <section class='foundation-section' aria-labelledby='xp-contrast'>

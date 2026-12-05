@@ -34,13 +34,6 @@ export const FOUNDATION_PAGES: FoundationPage[] = [
     description: 'The design tokens behind every Peacock component.',
   },
   {
-    label: 'Material 3 Expressive',
-    href: '/foundations/expressive/',
-    icon: 'auto_awesome',
-    description:
-      'What changed with Material 3 Expressive, live: springs, shape morphing, new components and haptics.',
-  },
-  {
     label: 'Color',
     href: '/foundations/color/',
     icon: 'palette',
@@ -81,6 +74,13 @@ export const FOUNDATION_PAGES: FoundationPage[] = [
     href: '/foundations/typography/',
     icon: 'font_download',
     description: 'The type scale: display, headline, title, body, label and code styles.',
+  },
+  {
+    label: 'Expressive',
+    href: '/foundations/expressive/',
+    icon: 'auto_awesome',
+    description:
+      'What changed with Expressive, live: springs, shape morphing, new components and haptics.',
   },
 ];
 

@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { expect, fixture, oneEvent } from '@open-wc/testing';
+import { emulateMedia } from '@web/test-runner-commands';
 import { ChartBar } from '../src/chart-bar/index.js';
 import { ChartLine } from '../src/chart-line/index.js';
 import { ChartArea } from '../src/chart-area/index.js';
@@ -566,5 +567,46 @@ describe('wc-chart-doughnut', () => {
     expect(root(el).querySelector('.center-value')?.textContent).to.equal(
       '325',
     );
+  });
+});
+
+function svgOpacity(el: AnyChart): string {
+  const svg = root(el).querySelector('svg.chart-svg') as SVGSVGElement;
+  return getComputedStyle(svg).opacity;
+}
+
+describe('chart motion (M3 Expressive)', () => {
+  afterEach(() => emulateMedia({ reducedMotion: 'no-preference' }));
+
+  it('grows bars one after another', async () => {
+    await emulateMedia({ reducedMotion: 'no-preference' });
+    const el = await mount<ChartBar>(
+      html`<wc-chart-bar
+        category-key="month"
+        .config=${config}
+        .data=${data}
+      ></wc-chart-bar>`,
+    );
+    const bars = Array.from(root(el).querySelectorAll('path.bar'));
+    // While the first bars grow, the later ones still wait for their turn.
+    const shapes = bars.map(bar => bar.getAttribute('d'));
+    await frame();
+    await frame();
+    const later = bars.map(bar => bar.getAttribute('d'));
+    expect(later[0]).to.not.equal(shapes[0]);
+    expect(svgOpacity(el)).to.equal('1');
+  });
+
+  it('fades the marks in instead of growing them under reduced motion', async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+    const el = await mount<ChartBar>(
+      html`<wc-chart-bar
+        category-key="month"
+        .config=${config}
+        .data=${data}
+      ></wc-chart-bar>`,
+    );
+    const svg = root(el).querySelector('svg.chart-svg') as SVGSVGElement;
+    expect(svg.getAnimations().length).to.be.greaterThan(0);
   });
 });

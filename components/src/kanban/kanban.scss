@@ -135,7 +135,17 @@
   outline-offset: 2px;
 }
 
+// M3 Expressive: a lifted card grows a little and rises on the fast spatial spring.
+::slotted([data-kanban-card]) {
+  transition:
+    scale var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    box-shadow var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
+}
+
 ::slotted([data-dragging]) {
+  scale: 1.03;
   box-shadow: var(--elevation-level3) !important;
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

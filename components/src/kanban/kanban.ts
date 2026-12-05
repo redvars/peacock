@@ -4,6 +4,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isRtl } from '@/__internal/i18n/locale.js';
 import styles from './kanban.scss';
+import { prefersReducedMotion, spring } from '@/__internal/utils/motion.js';
 
 /** A column of the board. */
 export interface KanbanColumn {
@@ -107,13 +108,6 @@ export function applyKanbanMove(
   else at = rest.length;
   rest.splice(at, 0, moved);
   return rest;
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  );
 }
 
 /**
@@ -264,8 +258,32 @@ export class Kanban extends LitElement {
     render(this.__renderCards(), this);
   }
 
+  /** The card just dropped, and where it was under the pointer, for the settle animation. */
+  private __settle: { cardId: string; from?: DOMRect } | null = null;
+
+  /**
+   * M3 Expressive: a dropped card glides from where it was let go into its place on the default
+   * spatial spring and shrinks back from its lifted size. With reduced motion it only settles.
+   */
+  private __settleCard() {
+    const settle = this.__settle;
+    this.__settle = null;
+    if (!settle) return;
+    const card = this.__cardElement(settle.cardId);
+    if (!card || typeof card.animate !== 'function') return;
+    const timing = spring(this, 'default', 'spatial');
+    card.animate({ scale: ['1.03', '1'] }, spring(this, 'fast', 'spatial'));
+    if (!settle.from || prefersReducedMotion()) return;
+    const to = card.getBoundingClientRect();
+    const dx = settle.from.left - to.left;
+    const dy = settle.from.top - to.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    card.animate({ translate: [`${dx}px ${dy}px`, '0 0'] }, timing);
+  }
+
   protected override updated(changed: PropertyValues<this>) {
     super.updated(changed);
+    this.__settleCard();
     if (this.revealLifted && this.drag) {
       this.revealLifted = false;
       const card = this.__cardElement(this.drag.cardId);
@@ -434,6 +452,7 @@ export class Kanban extends LitElement {
     const { drag } = this;
     if (!drag) return;
     this.drag = null;
+    this.__settle ??= { cardId: drag.cardId };
     const { cardId, fromColumn, toColumn, fromIndex, toIndex } = drag;
     if (fromColumn === toColumn && fromIndex === toIndex) {
       const total = this.__cardsIn(toColumn).length;
@@ -468,6 +487,7 @@ export class Kanban extends LitElement {
     const { drag } = this;
     if (!drag) return;
     this.drag = null;
+    this.__settle ??= { cardId: drag.cardId };
     const total = this.__cardsIn(drag.fromColumn).length;
     this.__announceAt(
       'kanbanCanceled',
@@ -828,6 +848,10 @@ export class Kanban extends LitElement {
     if (press.holdTimer) clearTimeout(press.holdTimer);
     if (press.frame !== undefined) cancelAnimationFrame(press.frame);
     if (press.lifted) {
+      const cardId = press.card.dataset.kanbanCard;
+      if (cardId) {
+        this.__settle = { cardId, from: press.card.getBoundingClientRect() };
+      }
       [
         'position',
         'inline-size',
