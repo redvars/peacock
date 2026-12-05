@@ -4,7 +4,7 @@ Peacock 4.0 cleans up the component APIs so that every component follows the sam
 
 ## Next release
 
-One change may need yours: see "Redvars loader".
+Two changes may need yours: see "Redvars loader" and "Navigation rail".
 
 - **Haptics:** on phones that support it (Chrome on Android), switches, checkboxes and radios give a short vibration when a person changes them, a stepped slider ticks at each step (up to 20 steps), and `wc-fab-menu` pulses when it opens. Changes from script stay silent. Set `data-haptics="off"` on `<html>` to turn them off.
 - **Date picker:** changing month moves the shown month out and the new one in from the side it comes from. With reduced motion the two months cross-fade.
@@ -28,6 +28,7 @@ One change may need yours: see "Redvars loader".
 - **Command palette:** the highlight glides between rows on a spring and stretches to each row's height. `--command-palette-highlight-shape` sets its corners (large by default).
 - **Chat:** a message added to `wc-chat-thread` rises and grows out of its bubble's corner (with reduced motion it fades in). When an answer finishes, its quick replies pop in one after another and its actions rise. A picked rating pops. Jump to latest pops in.
 - **Page header:** the headline uses the emphasized headline style, and a new headline lifts in.
+- **Navigation rail:** now a real M3 Expressive rail. `mode` is `collapsed` (the default: a narrow rail, label below each icon, which is what `expanded` used to look like) or `expanded` (a wide rail with the label beside the icon in a full-width pill; the width animates). To keep the old look do nothing; to hide the labels of the old `collapsed` rail use the new `icon-only` attribute, which keeps them in the accessible name (the old rail removed them from it). Item `collapsed` is replaced by `expanded` and `icon-only`, both set by the rail. New: `menu` and `fab` slots, `modal` with a `close` event and `toggle()`, `badge-dot` on items, `--nav-rail-expanded-width`. The rail's `role="navigation"` is no longer an attribute (it comes from ElementInternals) and the items are a list. The current label uses the emphasized label style, and the item no longer turns its transitions off under reduced motion. The `header` slot's bottom gap shrank from 40px to 24px.
 - **Password field and rules:** the show/hide icon pops and the characters fade as they switch between dots and text; a rule's icon pops as it turns met or unmet.
 - **Redvars loader:** one Material 3 Expressive look replaces the five variants: the tile turns and rounds into a circle on a spring while the r builds itself. The `variant` attribute and the `RedvarsLoaderVariant` type are gone; remove `variant="…"` from your markup (it is now ignored).
 

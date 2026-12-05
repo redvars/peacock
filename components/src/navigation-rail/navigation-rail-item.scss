@@ -12,6 +12,7 @@
   border: none;
   appearance: none;
   margin: 0;
+  padding: 0;
   outline: none;
   text-decoration: none;
   text-align: unset;
@@ -155,9 +156,17 @@
         var(--motion-spring-fast-effects-easing);
   }
 
-  /* Hide label when collapsed via class */
-  .label.hidden {
-    display: none;
+  /* Hidden visually, still part of the accessible name (icon-only rail) */
+  .label.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   /* Active icon slot: hidden by default */
@@ -199,7 +208,8 @@
 
     .label {
       color: var(--_active-label-color);
-      font-weight: var(--font-weight-bold) !important;
+      // M3 Expressive: the current label is emphasized.
+      @include mixin.get-typography('label-medium-emphasized');
     }
   }
 
@@ -211,6 +221,73 @@
 
     .icon-slot {
       display: none;
+    }
+  }
+
+  /* Dot badge: no text, flags something new */
+  &.badge-dot .badge {
+    min-inline-size: 0.5rem;
+    block-size: 0.5rem;
+    padding: 0;
+    inset-block-start: var(--spacing-050);
+    inset-inline-start: calc(50% + var(--spacing-100));
+    font-size: 0 !important;
+    line-height: 0 !important;
+  }
+
+  /* Expanded layout: the pill spans the item, the label sits beside the icon */
+  &.layout-expanded {
+    min-height: 3.5rem;
+    padding-block: 0;
+
+    .item-content {
+      position: relative;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      height: 3.5rem; /* 56dp */
+      padding-inline: 1rem;
+      box-sizing: border-box;
+      border-radius: var(--_indicator-shape);
+      overflow: hidden;
+    }
+
+    // The indicator no longer sizes the pill; its pseudo-element and ripple fill the item.
+    .indicator {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+    }
+
+    .label {
+      flex: 1;
+      text-align: start;
+      white-space: nowrap;
+      @include mixin.get-typography('label-large');
+    }
+
+    &.current .label {
+      @include mixin.get-typography('label-large-emphasized');
+    }
+
+    .badge {
+      inset-block-start: 50%;
+      inset-inline-start: auto;
+      inset-inline-end: 1rem;
+      transform: translateY(-50%);
+    }
+
+    &.badge-dot .badge {
+      inset-block-start: 50%;
+      inset-inline-start: auto;
+    }
+
+    .focus-ring {
+      --focus-ring-container-shape-start-start: var(--shape-corner-full);
+      --focus-ring-container-shape-start-end: var(--shape-corner-full);
+      --focus-ring-container-shape-end-start: var(--shape-corner-full);
+      --focus-ring-container-shape-end-end: var(--shape-corner-full);
     }
   }
 
@@ -235,16 +312,6 @@
 
     .ripple {
       display: none;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .item {
-    .indicator,
-    .indicator::before,
-    .label {
-      transition: none;
     }
   }
 }

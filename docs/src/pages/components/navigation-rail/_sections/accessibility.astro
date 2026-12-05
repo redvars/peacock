@@ -1,0 +1,37 @@
+---
+export const title = 'Accessibility';
+export const order = 300;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  <code>wc-navigation-rail</code> is a <code>navigation</code> landmark, set
+  through <code>ElementInternals</code> so an author <code>role</code> attribute
+  is never fighting it. It is labelled "Main navigation" until you set your own
+  <code>aria-label</code>; give each rail on a page a distinct label.
+</p>
+<p>
+  The items sit in a list, so screen readers announce "list, 5 items" and the
+  position of each destination. Each item is a button, or a link when it has
+  an <code>href</code>. The current one carries <code>aria-current="page"</code>.
+  Every item is a tab stop, and Enter and Space activate it. Disabled items are
+  skipped; <code>disabled-reason</code> is read to screen reader users.
+</p>
+<p>
+  In an <code>icon-only</code> rail the label is hidden visually but stays in
+  the accessible name. A <code>badge</code> is part of the name, so "Inbox 3" is
+  read. A <code>badge-dot</code> has no text: describe what it means in the
+  label.
+</p>
+<p>
+  A <code>modal</code> expanded rail closes on Escape and on a scrim click but
+  does not trap focus or make the page inert. Move focus into the rail when you
+  open it, and back to the trigger when it closes.
+</p>
+
+<h3>Reduced motion</h3>
+<p>
+  With <code>prefers-reduced-motion: reduce</code> the rail keeps moving, calmly:
+  the width, indicator and label changes use the reduced spring tokens (200ms
+  spatial, 150ms effects, no overshoot) instead of being switched off.
+</p>
