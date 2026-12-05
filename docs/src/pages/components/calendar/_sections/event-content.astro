@@ -1,0 +1,82 @@
+---
+export const title = 'Event content';
+export const order = 350;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  An event shows its title by default. Per-event fields add to it: <code>avatar</code> (a picture URL) or
+  <code>avatarName</code> (the initials show when there is no picture), <code>icon</code> (an icon name, used when
+  there is no avatar), and <code>variant</code>, which is <code>tonal</code> (the default), <code>filled</code>,
+  <code>outlined</code> or <code>striped</code>. Together with <code>color</code> they cover most needs: an on-call
+  calendar can show a person's avatar on their shift, and draw holidays in a striped, distinct color.
+</p>
+
+<p>
+  For full control, set <code>eventRenderer</code> to a function that receives
+  <code>&#123; event, title, start, end, allDay, view &#125;</code> (<code>view</code> is <code>column</code>,
+  <code>month</code> or <code>timeline</code>) and returns a Lit template, a DOM node or a string. It replaces the content inside
+  the block; the block's color, resize handles, drag and accessible name stay the calendar's, and the content is
+  hidden from assistive technology as the default is. Return <code>undefined</code> to keep the default content for an
+  event. <code>wc-calendar-timeline</code> has the same fields and <code>eventRenderer</code>.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-calendar id='oncall-calendar' view='month' style='height: 640px; width: 100%'></wc-calendar>
+  <script is:inline>
+    (function() {
+      const $calendar = document.getElementById('oncall-calendar');
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const day = function(d) { return new Date(year, month, d); };
+
+      const people = {
+        ada: { avatarName: 'Ada Lovelace', color: 'blue' },
+        grace: { avatarName: 'Grace Hopper', color: 'green' },
+        linus: { avatarName: 'Linus Torvalds', color: 'purple' },
+      };
+
+      function shift(who, from, to) {
+        return Object.assign({ title: people[who].avatarName, start: day(from), end: day(to) }, people[who]);
+      }
+
+      $calendar.events = [
+        shift('ada', 1, 8),
+        shift('grace', 8, 15),
+        shift('linus', 15, 22),
+        shift('ada', 22, 29),
+        { title: 'Company holiday', start: day(12), end: day(14), color: 'red', variant: 'striped', icon: 'celebration' },
+        { title: 'Release freeze', start: day(18), end: day(19), color: 'orange', variant: 'outlined', icon: 'lock' },
+      ];
+    })();
+  </script>
+</DemoComponentCard>
+
+<p>A renderer shows anything. This one adds a badge to events that have a <code>note</code>:</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-calendar id='renderer-calendar' view='week' style='height: 480px; width: 100%'></wc-calendar>
+  <script is:inline>
+    (function() {
+      const $calendar = document.getElementById('renderer-calendar');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      function at(hours) { const d = new Date(today); d.setHours(hours); return d; }
+
+      $calendar.events = [
+        { title: 'Deploy window', start: at(9), end: at(11), color: 'blue', note: 'Needs approval' },
+        { title: 'Retro', start: at(13), end: at(14), color: 'green' },
+      ];
+      $calendar.eventRenderer = function(ctx) {
+        if (!ctx.event.note) return undefined;
+        const content = document.createElement('div');
+        content.style.cssText = 'padding: 0.25rem 0.375rem; font-size: 0.75rem';
+        const strong = document.createElement('strong');
+        strong.textContent = ctx.title;
+        content.append(strong, document.createElement('br'), ctx.event.note);
+        return content;
+      };
+    })();
+  </script>
+</DemoComponentCard>

@@ -1,0 +1,49 @@
+// Event content and variants shared by the calendar's views and the timeline. `$prefix` is the
+// name of the view's event custom properties, such as `--calendar-event`.
+@mixin content($avatar-size: 1.125rem) {
+  // The wrapper takes no box: a default title and time, or a renderer's own elements, lay out as
+  // children of the event, as before.
+  .event-content {
+    display: contents;
+  }
+
+  .event-avatar {
+    --avatar-size: #{$avatar-size};
+
+    flex: none;
+    margin-inline-start: 0.25rem;
+  }
+
+  .event-icon {
+    flex: none;
+    margin-inline-start: 0.25rem;
+    font-size: 1rem;
+    color: inherit;
+  }
+}
+
+@mixin variants($prefix) {
+  &[data-variant='filled'] {
+    background: var(#{$prefix}-border-color);
+    color: var(#{$prefix}-text-color--solid, var(--color-on-primary));
+
+    .event-title,
+    .event-time {
+      color: inherit;
+    }
+  }
+
+  &[data-variant='outlined'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(#{$prefix}-border-color);
+  }
+
+  // Diagonal stripes in the event's color: reads as "not a working block", for holidays and leave.
+  &[data-variant='striped'] {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(#{$prefix}-bg-color) 0 0.5rem,
+      color-mix(in srgb, var(#{$prefix}-border-color) 28%, var(#{$prefix}-bg-color)) 0.5rem 1rem
+    );
+  }
+}

@@ -13,6 +13,7 @@ import { CalendarEvent } from './calendar-event.js';
 import { renderCalendarHeader } from './calendar-header.js';
 import type {
   CalendarEventAddDetail,
+  CalendarEventRenderer,
   CalendarEventChangeDetail,
   CalendarViewType,
   EventType,
@@ -31,6 +32,9 @@ import styles from './calendar.scss';
 
 export type {
   CalendarEventAddDetail,
+  CalendarEventRenderContext,
+  CalendarEventRenderer,
+  CalendarEventVariant,
   CalendarEventChangeAction,
   CalendarEventChangeDetail,
 } from './types.js';
@@ -148,6 +152,14 @@ export class Calendar extends LitElement {
   /** Calendar events array. */
   @property({ type: Array })
   events: EventType[] = [];
+
+  /**
+   * Draws the content of each event block, in place of its avatar, icon and title. Receives
+   * `{ event, title, start, end, allDay, view }` and returns a Lit template or string, or
+   * `undefined` to keep the default content for that event.
+   */
+  @property({ attribute: false })
+  eventRenderer?: CalendarEventRenderer;
 
   /**
    * Available views configuration. A view without a `label` shows Peacock's `day`, `week` or
@@ -627,6 +639,7 @@ export class Calendar extends LitElement {
           .defaultDuration=${this.defaultDuration}
           .placeholder=${this._placeholder}
           .untitledLabel=${untitled}
+          .eventRenderer=${this.eventRenderer}
           .newEventLabel=${this._i18n.t('calendarNewEvent')}
           ?events-readonly=${readonly}
           @date-click=${this._onViewDateClick}
@@ -648,6 +661,7 @@ export class Calendar extends LitElement {
           .addable=${this.addable}
           .placeholder=${this._placeholder}
           .untitledLabel=${untitled}
+          .eventRenderer=${this.eventRenderer}
           ?events-readonly=${readonly}
           @date-click=${this._onMonthDateClick}
           @event-click=${this._onViewEventClick}

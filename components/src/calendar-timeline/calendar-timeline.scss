@@ -1,4 +1,5 @@
 @use '../../scss/mixin';
+@use '../calendar/event-variants';
 @use '../calendar/calendar-header';
 
 @include mixin.base-styles;
@@ -403,6 +404,8 @@
   transition: background var(--motion-spring-fast-effects-duration)
     var(--motion-spring-fast-effects-easing);
   container-type: inline-size;
+  @include event-variants.content;
+  @include event-variants.variants(--calendar-timeline-event);
 
   .event-title {
     flex: 0 1 auto;

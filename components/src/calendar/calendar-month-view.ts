@@ -22,11 +22,13 @@ import {
   type CalendarDragAction,
   type DragPoint,
 } from './calendar-drag.js';
+import { renderEventContent } from './event-content.js';
 import { MonthEventManager } from './event-manager.js';
 import type { ColumnEvent } from './event-manager.js';
 import type {
   CalendarEventAddDetail,
   CalendarEventChangeDetail,
+  CalendarEventRenderer,
   EventType,
 } from './types.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
@@ -109,6 +111,10 @@ export class CalendarMonthView extends LitElement {
   /** Title shown for an event without one. */
   @property({ attribute: false })
   untitledLabel: string = '(no title)';
+
+  /** Draws the content of each event block; see `wc-calendar`'s `eventRenderer`. */
+  @property({ attribute: false })
+  eventRenderer?: CalendarEventRenderer;
 
   /** Now, which marks today. */
   @property({ type: Object, attribute: false })
@@ -251,6 +257,7 @@ export class CalendarMonthView extends LitElement {
       '--calendar-event-border-color': `var(--color-${color})`,
       '--calendar-event-text-color': `var(--color-on-${color}-container)`,
       '--calendar-event-text-color--hover': `var(--color-on-${color})`,
+      '--calendar-event-text-color--solid': `var(--color-on-${color})`,
     };
   }
 
@@ -544,6 +551,7 @@ export class CalendarMonthView extends LitElement {
           editable,
           'drag-source': dragged,
         })}
+        data-variant=${node.data?.variant ?? nothing}
         style=${this._styleMap(evtStyles)}
         role=${interactive ? 'button' : 'note'}
         tabindex=${interactive ? '0' : nothing}
@@ -563,8 +571,21 @@ export class CalendarMonthView extends LitElement {
           : nothing}
       >
         ${handle('start')}
-        <div class="event-title" aria-hidden="true">
-          ${node.title || this.untitledLabel}
+        <div class="event-content" aria-hidden="true">
+          ${renderEventContent(
+            this.eventRenderer,
+            {
+              event: node.data,
+              title: node.title || this.untitledLabel,
+              start: node.start,
+              end: node.end,
+              allDay,
+              view: 'month',
+            },
+            html`<div class="event-title">
+              ${node.title || this.untitledLabel}
+            </div>`,
+          )}
         </div>
         ${handle('end')}
       </div>

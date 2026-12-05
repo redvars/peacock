@@ -29,11 +29,13 @@ import {
   type CalendarDragAction,
   type DragPoint,
 } from './calendar-drag.js';
+import { renderEventContent } from './event-content.js';
 import { EventManager } from './event-manager.js';
 import type { ColumnEvent } from './event-manager.js';
 import type {
   CalendarEventAddDetail,
   CalendarEventChangeDetail,
+  CalendarEventRenderer,
   EventType,
 } from './types.js';
 import { resolveLocale } from '@/__internal/i18n/locale.js';
@@ -140,6 +142,10 @@ export class CalendarColumnView extends LitElement {
   /** A range waiting for its new event, drawn as one. */
   @property({ attribute: false })
   placeholder: CalendarEventAddDetail | null = null;
+
+  /** Draws the content of each event block; see `wc-calendar`'s `eventRenderer`. */
+  @property({ attribute: false })
+  eventRenderer?: CalendarEventRenderer;
 
   /** Title shown for an event without one. */
   @property({ attribute: false })
@@ -362,6 +368,7 @@ export class CalendarColumnView extends LitElement {
       '--calendar-event-border-color': `var(--color-${color})`,
       '--calendar-event-text-color': `var(--color-on-${color}-container)`,
       '--calendar-event-text-color--hover': `var(--color-on-${color})`,
+      '--calendar-event-text-color--solid': `var(--color-on-${color})`,
     };
   }
 
@@ -798,6 +805,7 @@ export class CalendarColumnView extends LitElement {
           'drag-source': role === 'source',
           lifted: role === 'lifted',
         })}
+        data-variant=${node.data?.variant ?? nothing}
         style=${this._styleMap(declarations)}
         role=${interactive ? 'button' : 'note'}
         tabindex=${interactive ? '0' : nothing}
@@ -818,14 +826,27 @@ export class CalendarColumnView extends LitElement {
           : nothing}
       >
         ${handle('start')}
-        <div class="event-title" aria-hidden="true">
-          ${node.title || this.untitledLabel}
+        <div class="event-content" aria-hidden="true">
+          ${renderEventContent(
+            this.eventRenderer,
+            {
+              event: node.data,
+              title: node.title || this.untitledLabel,
+              start: range.start,
+              end: range.end,
+              allDay: section === 'all-day',
+              view: 'column',
+            },
+            html`<div class="event-title">
+                ${node.title || this.untitledLabel}
+              </div>
+              ${resizing
+                ? html`<div class="event-time">
+                    ${formatTimeRange(range.start, range.end, this._locale)}
+                  </div>`
+                : nothing}`,
+          )}
         </div>
-        ${resizing
-          ? html`<div class="event-time" aria-hidden="true">
-              ${formatTimeRange(range.start, range.end, this._locale)}
-            </div>`
-          : nothing}
         ${handle('end')}
       </div>
     `;

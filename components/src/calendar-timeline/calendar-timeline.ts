@@ -47,6 +47,8 @@ import {
   type AxisSpan,
   type TimelineRange,
 } from './layout.js';
+import { renderEventContent } from '@/calendar/event-content.js';
+import type { CalendarEventRenderer } from '@/calendar/types.js';
 import type {
   CalendarTimelineEvent,
   CalendarTimelineEventAddDetail,
@@ -239,6 +241,14 @@ export class CalendarTimeline extends LitElement {
   /** The rows, in order. */
   @property({ attribute: false })
   resources: CalendarTimelineResource[] = [];
+
+  /**
+   * Draws the content of each event block, in place of its avatar, icon, title and time. Receives
+   * `{ event, title, start, end, allDay, view }` and returns a Lit template or string, or
+   * `undefined` to keep the default content for that event.
+   */
+  @property({ attribute: false })
+  eventRenderer?: CalendarEventRenderer;
 
   /** The events. Each one is shown in the row of the resource its `resourceId` names. */
   @property({ attribute: false })
@@ -695,6 +705,7 @@ export class CalendarTimeline extends LitElement {
       '--calendar-timeline-event-border-color': `var(--color-${color})`,
       '--calendar-timeline-event-text-color': `var(--color-on-${color}-container)`,
       '--calendar-timeline-event-text-color--hover': `var(--color-on-${color})`,
+      '--calendar-timeline-event-text-color--solid': `var(--color-on-${color})`,
     };
   }
 
@@ -1286,6 +1297,7 @@ export class CalendarTimeline extends LitElement {
           'drag-source': dragged && !resized,
           lifted: !!resized,
         })}
+        data-variant=${data.variant ?? nothing}
         style=${this._styleMap({
           ...this._position(span),
           '--_lane-index': String(placed.lane),
@@ -1306,10 +1318,22 @@ export class CalendarTimeline extends LitElement {
           : nothing}
       >
         ${handle('start')}
-        <span class="event-title" aria-hidden="true">${title}</span>
-        ${time
-          ? html`<span class="event-time" aria-hidden="true">${time}</span>`
-          : nothing}
+        <span class="event-content" aria-hidden="true">
+          ${renderEventContent(
+            this.eventRenderer,
+            {
+              event: data,
+              title,
+              start,
+              end,
+              allDay: slot === 'day',
+              view: 'timeline',
+            },
+            html`<span class="event-title">${title}</span> ${time
+                ? html`<span class="event-time">${time}</span>`
+                : nothing}`,
+          )}
+        </span>
         ${handle('end')}
       </div>
     `;

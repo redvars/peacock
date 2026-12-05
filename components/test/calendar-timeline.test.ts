@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { html } from 'lit';
 import { expect, fixture } from '@open-wc/testing';
 import {
   CalendarTimeline,
@@ -164,6 +165,30 @@ async function mount(
 }
 
 describe('wc-calendar-timeline', () => {
+  it('renders avatar, variant and eventRenderer content of an event', async () => {
+    const el = await mount(
+      [
+        {
+          ...review(),
+          avatar: '/a.png',
+          avatarName: 'Ada',
+          variant: 'outlined',
+        },
+      ],
+      '',
+    );
+    const [block] = eventsIn(el, 0);
+    expect(block.dataset.variant).to.equal('outlined');
+    expect(block.querySelector('.event-avatar')).to.exist;
+    el.eventRenderer = ({ title, view }) =>
+      html`<i class="custom">${title} ${view}</i>`;
+    await el.updateComplete;
+    expect(block.querySelector('.custom')?.textContent).to.equal(
+      'Design review timeline',
+    );
+    expect(block.querySelector('.event-avatar')).to.not.exist;
+  });
+
   it('renders a row per resource with its events on the time axis', async () => {
     const el = await mount(
       [
