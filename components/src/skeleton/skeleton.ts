@@ -34,6 +34,34 @@ export class Skeleton extends LitElement {
    */
   @property({ type: Boolean, reflect: true }) visible: boolean = false;
 
+  /**
+   * Optional accessible name, for example "Loading comments". When set, the skeleton is exposed
+   * to assistive technology as a status region; when empty it is purely decorative and hidden
+   * from it. Prefer setting `aria-busy="true"` on the container being filled in as well.
+   */
+  @property({ type: String }) label: string = '';
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.#syncSemantics();
+  }
+
+  updated() {
+    this.#syncSemantics();
+  }
+
+  #syncSemantics() {
+    if (this.label) {
+      this.removeAttribute('aria-hidden');
+      this.setAttribute('role', 'status');
+      this.setAttribute('aria-label', this.label);
+    } else {
+      this.setAttribute('aria-hidden', 'true');
+      this.removeAttribute('role');
+      this.removeAttribute('aria-label');
+    }
+  }
+
   render() {
     return html` <div class="skeleton"></div>`;
   }

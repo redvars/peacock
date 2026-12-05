@@ -8,7 +8,9 @@
 :host {
   position: relative;
   inset: 0;
-  --skeleton-container-color: var(--color-surface-container);
+  // Visible against any surface: a tint of the outline colour (about 2:1 on its own, 3:1+ in
+  // high-contrast, where the full outline role is used) instead of a barely-there surface step.
+  --skeleton-container-color: color-mix(in srgb, var(--color-outline) 55%, var(--color-surface));
   --skeleton-element: var(--color-on-surface);
   display: flex;
   pointer-events: none;
@@ -31,7 +33,7 @@
 
   // M3 Expressive: a soft highlight sweeps across in the reading direction on an emphasized curve,
   // and the block breathes a little between sweeps.
-  animation: skeleton-breathe 2s cubic-bezier(0.2, 0, 0, 1) infinite;
+  animation: skeleton-breathe 1.6s cubic-bezier(0.2, 0, 0, 1) infinite;
 
   &::before {
     content: '';
@@ -41,11 +43,11 @@
     background: linear-gradient(
       90deg,
       transparent,
-      color-mix(in srgb, var(--skeleton-element) 10%, transparent) 50%,
+      color-mix(in srgb, var(--skeleton-element) 26%, transparent) 50%,
       transparent
     );
     translate: -100% 0;
-    animation: skeleton-sweep 2s cubic-bezier(0.3, 0, 0, 1) infinite;
+    animation: skeleton-sweep 1.6s cubic-bezier(0.3, 0, 0, 1) infinite;
   }
 }
 
@@ -82,18 +84,44 @@
   }
 
   50% {
-    opacity: 0.7;
+    opacity: 0.55;
   }
 }
 
-// Reduced motion: no sweep; the block only breathes, more slowly.
+// Reduced motion: calm, not none. No sweep; the block fades gently between two clearly different
+// levels, slowly and without any travel.
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
-    animation-duration: 3s;
+    animation-duration: 2.4s;
+    animation-timing-function: ease-in-out;
   }
 
   .skeleton::before {
     display: none;
+  }
+}
+
+// High contrast: the full outline role, no fading below it, and a visible edge.
+@media (prefers-contrast: more) {
+  :host {
+    --skeleton-container-color: var(--color-outline);
+  }
+
+  .skeleton {
+    animation-name: skeleton-breathe-contrast;
+    outline: 1px solid var(--color-on-surface);
+    outline-offset: -1px;
+  }
+}
+
+@keyframes skeleton-breathe-contrast {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.8;
   }
 }
 
