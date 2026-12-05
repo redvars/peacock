@@ -1061,6 +1061,13 @@
       "dependencies": []
     },
     {
+      "tag": "wc-gantt-chart",
+      "source": "gantt-chart/gantt-chart",
+      "load": "eager",
+      "export": "GanttChart",
+      "dependencies": []
+    },
+    {
       "tag": "wc-kanban",
       "source": "kanban/kanban",
       "load": "eager",

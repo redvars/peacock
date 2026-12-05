@@ -1,0 +1,331 @@
+@use '../../scss/mixin';
+
+@include mixin.base-styles;
+
+:host {
+  display: block;
+  position: relative;
+  block-size: auto;
+}
+
+.chart {
+  --_row-size: 40px;
+  --_head-size: 4rem;
+  --_list-size: var(--gantt-chart-list-inline-size, 14rem);
+  --_bar-color: var(--gantt-chart-bar-color, var(--color-primary));
+  --_summary-color: var(--gantt-chart-summary-color, var(--color-on-surface));
+
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  border: 0.0625rem solid var(--color-outline-variant);
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.scroller {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  display: flex;
+  inline-size: calc(var(--_list-size) + var(--_timeline-inline-size));
+  block-size: var(--_head-size);
+  background-color: var(--color-surface-container);
+  border-block-end: 0.0625rem solid var(--color-outline-variant);
+}
+
+.list-head,
+.list {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--_list-size);
+  border-inline-end: 0.0625rem solid var(--color-outline-variant);
+  background-color: inherit;
+}
+
+.list-head {
+  @include mixin.get-typography(label-large);
+
+  display: flex;
+  align-items: flex-end;
+  padding: var(--spacing-100) var(--spacing-200);
+  color: var(--color-on-surface-variant);
+}
+
+.scale {
+  position: relative;
+  flex: none;
+  inline-size: var(--_timeline-inline-size);
+}
+
+.row {
+  position: relative;
+  block-size: 50%;
+}
+
+.tick {
+  @include mixin.get-typography(label-small);
+
+  position: absolute;
+  inset-block: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--spacing-075);
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-on-surface-variant);
+  border-inline-start: 0.0625rem solid var(--color-outline-variant);
+
+  &.upper {
+    @include mixin.get-typography(label-medium);
+
+    color: var(--color-on-surface);
+  }
+}
+
+.body {
+  position: relative;
+  display: flex;
+  inline-size: calc(var(--_list-size) + var(--_timeline-inline-size));
+}
+
+.list {
+  background-color: var(--color-surface);
+}
+
+.name {
+  @include mixin.get-typography(body-medium);
+
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--_row-size);
+  padding-inline-start: calc(var(--spacing-200) + var(--_depth, 0) * 1.25rem);
+  padding-inline-end: var(--spacing-100);
+  color: var(--color-on-surface);
+  border-block-end: 0.0625rem solid var(--color-outline-variant);
+
+  &.summary {
+    @include mixin.get-typography(title-small);
+  }
+
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.timeline {
+  position: relative;
+  flex: none;
+  inline-size: var(--_timeline-inline-size);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--_row-size) - 0.0625rem),
+    var(--color-outline-variant) calc(var(--_row-size) - 0.0625rem),
+    var(--color-outline-variant) var(--_row-size)
+  );
+}
+
+.today {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0.125rem;
+  margin-inline-start: -0.0625rem;
+  background-color: var(--color-error);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.deps {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  z-index: 1;
+
+  &.rtl {
+    transform: scaleX(-1);
+  }
+
+  .dep {
+    fill: none;
+    stroke: var(--color-on-surface-variant);
+    stroke-width: 1.5;
+  }
+
+  .arrow {
+    fill: var(--color-on-surface-variant);
+  }
+}
+
+.row-slot {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--_row-size);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0.5rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--shape-corner-small);
+  pointer-events: auto;
+  outline: none;
+  user-select: none;
+  touch-action: pan-y;
+  transition:
+    box-shadow var(--motion-spring-fast-effects-duration, 150ms)
+      var(--motion-spring-fast-effects-easing, ease-out),
+    scale var(--motion-spring-fast-spatial-duration, 250ms)
+      var(--motion-spring-fast-spatial-easing, ease-out);
+
+  &.task {
+    background-color: color-mix(in srgb, var(--_bar-color) 30%, transparent);
+    color: var(--color-on-surface);
+  }
+
+  &.summary {
+    inset-block: 0.8125rem;
+    background-color: var(--_summary-color);
+    color: var(--color-surface);
+    border-radius: var(--shape-corner-extra-small);
+  }
+
+  &.milestone {
+    inset-block: 0.625rem;
+    inline-size: 1.25rem;
+    margin-inline-start: -0.625rem;
+    border-radius: var(--shape-corner-extra-small);
+    background-color: var(--_bar-color);
+    rotate: 45deg;
+  }
+
+  &.editable {
+    cursor: grab;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+    scale: 1.02;
+    box-shadow: var(--elevation-level2);
+    transition: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.progress {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background-color: color-mix(in srgb, var(--_bar-color) 60%, transparent);
+  border-radius: inherit;
+}
+
+.bar-label {
+  @include mixin.get-typography(label-medium);
+
+  position: relative;
+  padding-inline: var(--spacing-100);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bar.task .bar-label {
+  color: var(--color-on-surface);
+}
+
+.handle {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0.5rem;
+  cursor: ew-resize;
+
+  &.start {
+    inset-inline-start: 0;
+  }
+
+  &.end {
+    inset-inline-end: 0;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar.dragging {
+    scale: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .bar.task,
+  .bar.summary,
+  .bar.milestone,
+  .progress {
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .bar.task {
+    background-color: Canvas;
+    border: 1px solid Highlight;
+  }
+
+  .bar-label {
+    color: CanvasText;
+  }
+
+  .deps .dep {
+    stroke: CanvasText;
+  }
+
+  .deps .arrow {
+    fill: CanvasText;
+  }
+
+  .today {
+    background-color: Highlight;
+  }
+
+  .bar:focus-visible {
+    outline-color: Highlight;
+  }
+}

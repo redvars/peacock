@@ -214,7 +214,7 @@ const GROUPS: { name: string; components: string[] }[] = [
   },
   {
     name: 'Diagrams',
-    components: ['workflow', 'workflow-timeline', 'tree-chart', 'dependency-map', 'erd', 'diagram', 'diagram-controls', 'diagram-minimap'],
+    components: ['workflow', 'workflow-timeline', 'tree-chart', 'dependency-map', 'gantt-chart', 'erd', 'diagram', 'diagram-controls', 'diagram-minimap'],
   },
   {
     // ADR-030002: building blocks for AI-native pages that also work without AI.
