@@ -13,21 +13,15 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <div style='display: flex; flex-wrap: wrap; gap: 2rem; align-items: center;'>
-    <wc-redvars-loader></wc-redvars-loader>
-    <wc-redvars-loader variant='trace'></wc-redvars-loader>
-    <wc-redvars-loader variant='fill'></wc-redvars-loader>
-    <wc-redvars-loader variant='pulse'></wc-redvars-loader>
-    <wc-redvars-loader variant='orbit'></wc-redvars-loader>
-  </div>
+  <wc-redvars-loader></wc-redvars-loader>
 </DemoComponentCard>
 
-<h3>Variants</h3>
+<h3>Motion</h3>
 <p>
-  <code>variant</code> picks how the mark moves: <code>build</code> (the default: the stem rises
-  and the arm swings out), <code>trace</code> (the outline draws itself and fills),
-  <code>fill</code> (the r fills from the bottom), <code>pulse</code> (the tile beats and sends out
-  a ring) or <code>orbit</code> (a runner chases round the tile).
+  The loader moves in the Material 3 Expressive style: the red tile turns a quarter on a spring
+  as it rounds into a circle, then turns again back into a rounded square. Meanwhile the stem of
+  the r rises, its arm springs out, and both fold away before the next loop. There is one look,
+  so there is nothing to choose.
 </p>
 
 <h3>Progress</h3>
@@ -56,13 +50,14 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   <code>--redvars-loader-tile-color</code> and <code>--redvars-loader-mark-color</code> the colors,
   and <code>--redvars-loader-duration</code> the length of one loop. Add
   <code>respect-reduced-motion</code> to follow the system's reduced-motion setting (on Windows,
-  "Animation effects" turned off): every variant then becomes a slow fill of the r with nothing
-  moving.
+  "Animation effects" turned off): the tile then holds still and the r fills slowly.
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-redvars-loader
-    variant='orbit'
-    style='--redvars-loader-size: 6rem; --redvars-loader-duration: 3s;'
-  ></wc-redvars-loader>
+  <div style='display: flex; flex-wrap: wrap; gap: 2rem; align-items: center;'>
+    <wc-redvars-loader
+      style='--redvars-loader-size: 6rem; --redvars-loader-duration: 3s;'
+    ></wc-redvars-loader>
+    <wc-redvars-loader respect-reduced-motion label='Loading, calm'></wc-redvars-loader>
+  </div>
 </DemoComponentCard>

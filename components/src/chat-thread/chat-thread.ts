@@ -1,8 +1,13 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
+import {
+  pop,
+  prefersReducedMotion,
+  spring,
+} from '@/__internal/utils/motion.js';
 import type { ChatMessage } from '../chat-message/chat-message.js';
 import styles from './chat-thread.scss';
 
@@ -130,6 +135,13 @@ export class ChatThread extends LitElement {
     this._resize?.disconnect();
   }
 
+  protected updated(changed: PropertyValues) {
+    // The Jump to latest button pops in when the reader leaves the end.
+    if (changed.has('_pinned') && changed.get('_pinned') === true) {
+      pop(this, this.renderRoot.querySelector('.jump'), { fade: true });
+    }
+  }
+
   protected firstUpdated() {
     // New content and a resized thread (a rotated phone, a resized window) both keep the end in view.
     this._resize = new ResizeObserver(() => {
@@ -210,7 +222,11 @@ export class ChatThread extends LitElement {
         finished.add(record.target as ChatMessage);
       } else {
         record.addedNodes.forEach(node => {
-          if ((node as Element).localName === 'wc-chat-message') {
+          const element = node as Element;
+          if (element.parentElement === this && this.hasUpdated) {
+            this._arrive(element);
+          }
+          if (element.localName === 'wc-chat-message') {
             finished.add(node as ChatMessage);
           }
         });
@@ -222,6 +238,31 @@ export class ChatThread extends LitElement {
         this._announce(message),
       );
     }
+  }
+
+  /**
+   * M3 Expressive: a new message rises from below and grows out of its bubble's corner, the end
+   * corner for the person's own messages and the start corner for everyone else's. With reduced
+   * motion it only fades in.
+   */
+  private _arrive(element: Element) {
+    const kind = element.localName;
+    if (kind !== 'wc-chat-message' && kind !== 'wc-chat-event') return;
+    if (typeof element.animate !== 'function') return;
+    element.animate({ opacity: [0, 1] }, spring(this, 'default', 'effects'));
+    if (prefersReducedMotion()) return;
+    const end =
+      kind === 'wc-chat-message' && (element as ChatMessage).from === 'user';
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const origin = `${end !== rtl ? 'right' : 'left'} bottom`;
+    element.animate(
+      {
+        translate: ['0 16px', '0 0'],
+        scale: kind === 'wc-chat-message' ? ['0.94', '1'] : ['1', '1'],
+        transformOrigin: [origin, origin],
+      },
+      spring(this, 'default', 'spatial'),
+    );
   }
 
   private _announce(message: ChatMessage) {

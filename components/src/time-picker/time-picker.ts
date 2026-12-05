@@ -11,6 +11,7 @@ import {
   toIsoTime,
 } from '@/__internal/utils/date.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
+import { pop, prefersReducedMotion } from '@/__internal/utils/motion.js';
 import styles from './time-picker.scss';
 
 type Column = 'hour' | 'minute' | 'second' | 'period';
@@ -43,6 +44,7 @@ const toSeconds = ({ hour, minute, second }: TimeParts) =>
  * with a form. In a form, use <code>wc-time-field</code> or <code>wc-datetime-field</code>.</p>
  *
  * @cssprop --time-picker-height - Height of the columns. Defaults to 14rem.
+ * @cssprop --time-picker-selected-shape - Corner radius of the picked entry. Defaults to a pill.
  *
  * @fires {CustomEvent<{value: string}>} input - Dispatched when an hour, minute or second is picked.
  * @fires {CustomEvent<{value: string}>} change - Dispatched when the last column is picked or Enter is pressed.
@@ -100,7 +102,24 @@ export class TimePicker extends LitElement {
   // ── Lifecycle ────────────────────────────────────────────────────────────
 
   protected override updated(changed: Map<PropertyKey, unknown>) {
-    if (changed.has('value')) this.scrollToSelected();
+    if (!changed.has('value')) return;
+    // A pick after the first render glides the columns and pops the entries that changed.
+    const picked = changed.get('value') !== undefined;
+    this.scrollToSelected(picked ? 'smooth' : 'instant');
+    const before = parseIsoTime(String(changed.get('value') ?? ''));
+    const after = parseIsoTime(this.value);
+    if (!picked || !after) return;
+    this.columns
+      .filter(
+        column =>
+          !before ||
+          this.columnValue(column, before) !== this.columnValue(column, after),
+      )
+      .forEach(column =>
+        pop(this, this.columnFor(column)?.querySelector('.option.selected'), {
+          from: 0.8,
+        }),
+      );
   }
 
   // ── Public methods ───────────────────────────────────────────────────────
@@ -115,13 +134,15 @@ export class TimePicker extends LitElement {
    * Scrolls each column so its selected entry (or, with no value, the current time's) sits in
    * the middle row, so the picked time reads across the columns.
    */
-  scrollToSelected() {
+  scrollToSelected(behavior: 'smooth' | 'instant' = 'instant') {
+    // Reduced motion jumps instead of scrolling the column past the eye.
+    const how = prefersReducedMotion() ? 'instant' : behavior;
     this.columnElements.forEach(column => {
       const anchor = column.querySelector<HTMLElement>('.option.anchor');
       if (!anchor) return;
       const top =
         anchor.offsetTop - (column.clientHeight - anchor.offsetHeight) / 2;
-      column.scrollTo({ top });
+      column.scrollTo({ top, behavior: how });
     });
   }
 

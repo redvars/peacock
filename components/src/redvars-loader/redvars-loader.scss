@@ -10,11 +10,14 @@
   --_tile: var(--redvars-loader-tile-color, #ff0000);
   --_mark: var(--redvars-loader-mark-color, #ffffff);
   --_duration: var(--redvars-loader-duration, 2.4s);
+  // Spring-like curves: one that overshoots a little for movement, one that settles for exits.
+  --_spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --_settle: cubic-bezier(0.2, 0, 0, 1);
+  --_exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 }
 
 .redvars-loader {
   position: relative;
-  isolation: isolate;
   inline-size: var(--_size);
   block-size: var(--_size);
   line-height: 0;
@@ -29,6 +32,10 @@ svg {
 
 .tile {
   fill: var(--_tile);
+  // A rounded square at rest; the loop morphs it.
+  rx: 64px;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
 }
 
 .mark,
@@ -38,71 +45,60 @@ svg {
   fill: var(--_mark);
 }
 
-// ── Trace: the outline draws itself, fills, then rubs out in the same direction
+// ── Loop (M3 Expressive): the tile turns a quarter on a spring while it rounds into a circle,
+// then turns again back into a rounded square; meanwhile the stem rises and the arm springs out,
+// holds, and both fold away. A square turned half way round looks the same, so the loop is seamless.
 
-.trace .mark {
-  fill-opacity: 0;
-  stroke: var(--_mark);
-  stroke-width: 5;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  animation: redvars-loader-trace var(--_duration) infinite;
+.loop .tile {
+  animation: redvars-loader-tile var(--_duration) infinite;
 }
 
-@keyframes redvars-loader-trace {
-  0% {
-    stroke-dashoffset: 1;
-    fill-opacity: 0;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  42% {
-    stroke-dashoffset: 0;
-    fill-opacity: 0;
-    animation-timing-function: ease-out;
-  }
-
-  56%,
-  78% {
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  100% {
-    stroke-dashoffset: -1;
-    fill-opacity: 0;
-  }
-}
-
-// ── Build: the stem rises from the baseline, the arm swings out, then both fold away
-
-.build .stem {
+.loop .stem {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: redvars-loader-stem var(--_duration) infinite;
 }
 
-.build .arm {
+.loop .arm {
   transform-box: fill-box;
   transform-origin: 9% 40%;
   animation: redvars-loader-arm var(--_duration) infinite;
 }
 
+@keyframes redvars-loader-tile {
+  0% {
+    rx: 64px;
+    transform: rotate(0deg) scale(1);
+    animation-timing-function: var(--_spring);
+  }
+
+  40%,
+  50% {
+    rx: 128px;
+    transform: rotate(90deg) scale(0.88);
+    animation-timing-function: var(--_spring);
+  }
+
+  90%,
+  100% {
+    rx: 64px;
+    transform: rotate(180deg) scale(1);
+  }
+}
+
 @keyframes redvars-loader-stem {
   0% {
     transform: scaleY(0);
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation-timing-function: var(--_spring);
   }
 
   24%,
   70% {
     transform: scaleY(1);
-    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+    animation-timing-function: var(--_exit);
   }
 
-  88%,
+  86%,
   100% {
     transform: scaleY(0);
   }
@@ -110,37 +106,33 @@ svg {
 
 @keyframes redvars-loader-arm {
   0%,
-  16% {
+  14% {
     transform: rotate(60deg) scale(0);
-    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation-timing-function: var(--_spring);
   }
 
-  44%,
-  60% {
+  42%,
+  62% {
     transform: rotate(0deg) scale(1);
-    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+    animation-timing-function: var(--_exit);
   }
 
-  74%,
+  76%,
   100% {
     transform: rotate(60deg) scale(0);
   }
 }
 
-// ── Fill and progress: a faint r with a solid one clipped over it
+// ── Progress: a faint r with a solid one clipped over it, rising on a spring
 
 .ghost {
   opacity: 0.3;
 }
 
-.fill .mark {
-  animation: redvars-loader-fill var(--_duration)
-    cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-
 .progress .mark {
   clip-path: inset(calc((1 - var(--_progress, 0)) * 100%) 0 0 0);
-  transition: clip-path 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: clip-path var(--motion-spring-default-spatial-duration, 0.5s)
+    var(--motion-spring-default-spatial-easing, var(--_settle));
 }
 
 @keyframes redvars-loader-fill {
@@ -158,126 +150,15 @@ svg {
   }
 }
 
-// ── Pulse: the tile beats twice and sends out a ring, a little faster than the other loops
-
-.pulse svg {
-  animation: redvars-loader-beat calc(var(--_duration) * 0.75) infinite;
-}
-
-.pulse::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: calc(var(--_size) / 24) solid var(--_tile);
-  opacity: 0;
-  animation: redvars-loader-ring calc(var(--_duration) * 0.75)
-    cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-
-@keyframes redvars-loader-beat {
-  0%,
-  40%,
-  100% {
-    transform: scale(1);
-  }
-
-  8% {
-    transform: scale(0.9);
-  }
-
-  16% {
-    transform: scale(1.05);
-  }
-
-  24% {
-    transform: scale(0.95);
-  }
-
-  32% {
-    transform: scale(1.02);
-  }
-}
-
-@keyframes redvars-loader-ring {
-  0%,
-  14% {
-    transform: scale(1);
-    opacity: 0;
-  }
-
-  16% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-
-  72%,
-  100% {
-    transform: scale(1.7);
-    opacity: 0;
-  }
-}
-
-// ── Orbit: the mark holds still while a runner chases round a track outside it
-
-.track,
-.runner {
-  fill: none;
-  stroke: var(--_tile);
-  stroke-width: 10;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.track {
-  stroke-opacity: 0.16;
-}
-
-.runner {
-  stroke-dasharray: 0.04 0.96;
-  animation: redvars-loader-orbit var(--_duration)
-    cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes redvars-loader-orbit {
-  0% {
-    stroke-dasharray: 0.04 0.96;
-    stroke-dashoffset: 0;
-  }
-
-  50% {
-    stroke-dasharray: 0.4 0.6;
-    stroke-dashoffset: -0.3;
-  }
-
-  100% {
-    stroke-dasharray: 0.04 0.96;
-    stroke-dashoffset: -1;
-  }
-}
-
-// ── Reduced motion, with respect-reduced-motion: every variant becomes a slow fill of the r. Nothing
-// moves, scales or turns, yet it still reads as loading (a fade in and out looked like blinking).
+// ── Reduced motion, with respect-reduced-motion: the tile holds still and the r fills slowly.
+// Nothing moves, scales or turns, yet it still reads as loading (a fade looked like blinking).
 
 @media (prefers-reduced-motion: reduce) {
-  :host([respect-reduced-motion]) .redvars-loader *,
-  :host([respect-reduced-motion]) .redvars-loader::before {
-    animation: none;
-  }
+  :host([respect-reduced-motion]) .loop {
+    .tile {
+      animation: none;
+    }
 
-  :host([respect-reduced-motion]) .runner,
-  :host([respect-reduced-motion]) .track,
-  :host([respect-reduced-motion]) .pulse::before {
-    display: none;
-  }
-
-  :host([respect-reduced-motion]) .trace .mark {
-    fill-opacity: 1;
-    stroke: none;
-  }
-
-  :host([respect-reduced-motion]) .redvars-loader:not(.progress) {
-    .mark,
     .stem,
     .arm {
       transform: none;
@@ -287,7 +168,7 @@ svg {
   }
 }
 
-// ── High contrast: the tile and track take the text color, the r the background
+// ── High contrast: the tile takes the text color, the r the background
 
 @media (forced-colors: active) {
   .tile {
@@ -299,16 +180,5 @@ svg {
   .arm,
   .ghost {
     fill: Canvas;
-  }
-
-  .trace .mark {
-    stroke: Canvas;
-  }
-
-  .track,
-  .runner,
-  .pulse::before {
-    stroke: CanvasText;
-    border-color: CanvasText;
   }
 }

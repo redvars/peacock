@@ -1,8 +1,9 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
+import { rise } from '@/__internal/utils/motion.js';
 import styles from './page-header.scss';
 
 /** Heading levels the headline can take. */
@@ -106,6 +107,14 @@ export class PageHeader extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     this.syncSlots();
+  }
+
+  protected override updated(changed: PropertyValues) {
+    // A new title (moving to another page in an app) rises into place with its supporting text.
+    if (changed.has('headline') && changed.get('headline')) {
+      const titles = this.renderRoot.querySelector('.titles');
+      if (titles) rise(titles, 6);
+    }
   }
 
   // ── Private methods ──────────────────────────────────────────────────────

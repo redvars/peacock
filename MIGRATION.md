@@ -4,7 +4,7 @@ Peacock 4.0 cleans up the component APIs so that every component follows the sam
 
 ## Next release
 
-Nothing to migrate.
+One change may need yours: see "Redvars loader".
 
 - **Haptics:** on phones that support it (Chrome on Android), switches, checkboxes and radios give a short vibration when a person changes them, a stepped slider ticks at each step (up to 20 steps), and `wc-fab-menu` pulses when it opens. Changes from script stay silent. Set `data-haptics="off"` on `<html>` to turn them off.
 - **Date picker:** changing month moves the shown month out and the new one in from the side it comes from. With reduced motion the two months cross-fade.
@@ -24,6 +24,12 @@ Nothing to migrate.
 - **Kanban:** a lifted card grows a little; when dropped it glides from where you let go into its place and settles.
 - **Skeleton:** a soft highlight sweeps across in the reading direction and the block breathes. With reduced motion it only breathes, slowly.
 - **Spring easings:** the generated `--motion-spring-*-easing` curves now ease all the way to rest. Before, each one ended in a straight line, so sheets, drawers and anything else on a spring raced most of the way and then crawled the last stretch.
+- **Time picker:** the picked entries round into pills (`--time-picker-selected-shape`) and pop, and the columns glide to them. With reduced motion the columns jump.
+- **Command palette:** the highlight glides between rows on a spring and stretches to each row's height. `--command-palette-highlight-shape` sets its corners (large by default).
+- **Chat:** a message added to `wc-chat-thread` rises and grows out of its bubble's corner (with reduced motion it fades in). When an answer finishes, its quick replies pop in one after another and its actions rise. A picked rating pops. Jump to latest pops in.
+- **Page header:** the headline uses the emphasized headline style, and a new headline lifts in.
+- **Password field and rules:** the show/hide icon pops and the characters fade as they switch between dots and text; a rule's icon pops as it turns met or unmet.
+- **Redvars loader:** one Material 3 Expressive look replaces the five variants: the tile turns and rounds into a circle on a spring while the r builds itself. The `variant` attribute and the `RedvarsLoaderVariant` type are gone; remove `variant="…"` from your markup (it is now ignored).
 
 ## New in 4.8: Material 3 Expressive
 

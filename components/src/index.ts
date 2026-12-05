@@ -537,7 +537,6 @@ export type {
   RelativeTimeStyle,
 } from './relative-time/index.js';
 
-export type { RedvarsLoaderVariant } from './redvars-loader/index.js';
 export {
   registerIllustration,
   illustrationNames,

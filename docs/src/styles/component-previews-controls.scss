@@ -925,8 +925,8 @@
   // The Redvars r on its tile, with the orbit variant's track (brand colors, not theme roles).
   .cp-rv-loader {
     display: block;
-    width: 4.5rem;
-    height: 4.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
     overflow: visible;
   }
 
@@ -936,23 +936,6 @@
 
   .cp-rv-mark {
     fill: #ffffff;
-  }
-
-  .cp-rv-track,
-  .cp-rv-runner {
-    fill: none;
-    stroke: #ff0000;
-    stroke-width: 10;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .cp-rv-track {
-    stroke-opacity: 0.16;
-  }
-
-  .cp-rv-runner {
-    stroke-dasharray: 0.3 0.7;
   }
 
   .cp-empty-art {

@@ -94,10 +94,37 @@
   min-block-size: var(--_option-height);
   padding: var(--spacing-050, 0.25rem) var(--spacing-150, 0.75rem);
   scroll-margin-block: var(--spacing-100, 0.5rem);
+  position: relative;
+  isolation: isolate;
+  transition: color var(--motion-spring-fast-effects-duration)
+    var(--motion-spring-fast-effects-easing);
+
+  // The highlight is its own layer so it can glide between rows (see _slideHighlight).
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(
+      --command-palette-highlight-shape,
+      var(--shape-corner-large)
+    );
+    background-color: transparent;
+    transition: border-radius var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
+  }
 
   &.active {
-    background-color: var(--_highlight-color);
     color: var(--color-on-secondary-container);
+
+    &::before {
+      background-color: var(--_highlight-color);
+    }
+
+    // Pressing a row rounds its highlight further.
+    &:active::before {
+      border-radius: var(--shape-corner-extra-large);
+    }
   }
 
   &.disabled {
@@ -194,6 +221,10 @@ mark {
 @media (forced-colors: active) {
   .dialog {
     border: 1px solid CanvasText;
+  }
+
+  .option.active::before {
+    background-color: transparent;
   }
 
   .option.active {

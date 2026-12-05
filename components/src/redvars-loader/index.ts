@@ -1,1 +1,1 @@
-export { RedvarsLoader, type RedvarsLoaderVariant } from './redvars-loader.js';
+export { RedvarsLoader } from './redvars-loader.js';

@@ -3,6 +3,7 @@ import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
+import { pop } from '@/__internal/utils/motion.js';
 
 import styles from './password-rules.scss';
 
@@ -140,6 +141,9 @@ export class PasswordRules extends LitElement {
   /** Rules whose state flipped since the last announcement. */
   private pendingFlips = new Set<string>();
 
+  /** Rules that flipped in the last check, whose icons pop at the next render. */
+  private flipped = new Set<string>();
+
   private announceTimer?: ReturnType<typeof setTimeout>;
 
   /** The document or shadow root whose `input` events are watched. */
@@ -176,6 +180,19 @@ export class PasswordRules extends LitElement {
   }
 
   protected override updated() {
+    // M3 Expressive: a rule's icon pops as it turns met or unmet.
+    this.flipped.forEach(id => {
+      pop(
+        this,
+        this.renderRoot.querySelector(
+          `[data-rule="${CSS.escape(id)}"] .rule-icon`,
+        ),
+        {
+          from: 0.5,
+        },
+      );
+    });
+    this.flipped.clear();
     if (!this.htmlFor) {
       this.setFieldValidity(undefined, '');
       return;
@@ -253,7 +270,10 @@ export class PasswordRules extends LitElement {
     if (!first) {
       for (const [id, met] of results) {
         const before = this.results.get(id);
-        if (before !== undefined && before !== met) this.pendingFlips.add(id);
+        if (before !== undefined && before !== met) {
+          this.pendingFlips.add(id);
+          this.flipped.add(id);
+        }
       }
       if (this.pendingFlips.size) this.scheduleAnnouncement();
     }
@@ -349,7 +369,10 @@ export class PasswordRules extends LitElement {
       <ul class="rules" aria-label=${this.i18n.t('passwordRulesLabel')}>
         ${this.activeRules().map(rule => {
           const met = this.passes(rule);
-          return html`<li class=${classMap({ rule: true, met })}>
+          return html`<li
+            class=${classMap({ rule: true, met })}
+            data-rule=${rule.id}
+          >
             <wc-icon
               class="rule-icon"
               name=${met ? 'check_circle' : 'radio_button_unchecked'}
