@@ -39,6 +39,8 @@ export type ListItemPosition = 'first' | 'middle' | 'last' | 'only';
  * @cssprop --list-item-selected-container-color - Row background when current.
  * @cssprop --list-item-selected-label-text-color - Label color when current.
  * @cssprop --list-item-selected-icon-color - `start` and `end` color when current.
+ * @cssprop --list-item-selected-container-shape - Corner shape of the current row (large by default).
+ * @cssprop --list-item-pressed-container-shape - Corner shape of a row while pressed (extra large by default).
  * @cssprop --list-item-container-shape - Corner radius of the row.
  * @cssprop --list-item-outer-container-shape - Corner radius of the outer corners of the first and last rows (set by `wc-list` in the segmented variant).
  *

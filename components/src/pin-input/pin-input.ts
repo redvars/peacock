@@ -9,6 +9,7 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import FieldBase from '@/__internal/field-base.js';
 import type { ControlValidity } from '@/__internal/input-base.js';
 import styles from './pin-input.scss';
+import { spring } from '@/__internal/utils/motion.js';
 
 /** Which characters a pin input takes: digits only, or letters and digits. */
 export type PinInputType = 'numeric' | 'alphanumeric';
@@ -207,6 +208,7 @@ export class PinInput extends FieldBase {
     // Value first, so the cell focused next counts as reachable.
     this.setValueFromUser(next);
     this.focusCell(index + chars.length);
+    this.updateComplete.then(() => this.popCells(index, chars.length));
   }
 
   /** Removes the character at `index`; the ones after it move up one cell. */
@@ -242,6 +244,22 @@ export class PinInput extends FieldBase {
     if (this.value === this.committedValue) return;
     this.committedValue = this.value;
     this.emitValue('change');
+  }
+
+  /** M3 Expressive: each typed or pasted character rises into its cell on the fast spatial spring. */
+  private popCells(index: number, count: number) {
+    const cells = Array.from(this.cells ?? []).slice(index, index + count);
+    const rise = spring(this, 'fast', 'spatial');
+    const fade = spring(this, 'fast', 'effects');
+    cells.forEach((cell, i) => {
+      if (typeof cell.animate !== 'function' || !cell.value) return;
+      const delay = i * 30;
+      cell.animate({ paddingBlockStart: ['0.75rem', '0'] }, { ...rise, delay });
+      cell.animate(
+        { color: ['transparent', getComputedStyle(cell).color] },
+        { ...fade, delay, fill: 'backwards' },
+      );
+    });
   }
 
   private focusCell(index: number) {

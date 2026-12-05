@@ -1,7 +1,8 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './badge.scss';
+import { pop } from '@/__internal/utils/motion.js';
 
 /**
  * @label Badge
@@ -68,6 +69,16 @@ export class Badge extends LitElement {
       return `${this.max}+`;
     }
     return this.value;
+  }
+
+  protected override updated(changed: PropertyValues<this>) {
+    // M3 Expressive: the badge pops when its count changes or the dot appears, not on first render.
+    const changedNow = (['value', 'dot'] as const).some(
+      key => changed.has(key) && changed.get(key) !== undefined,
+    );
+    if (changedNow && (this.dot || this.displayValue)) {
+      pop(this, this.renderRoot.querySelector('.badge'));
+    }
   }
 
   render() {

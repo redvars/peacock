@@ -57,6 +57,25 @@
     --icon-color: var(--_icon-color);
   }
 
+  // M3 Expressive: the row's corners morph on the default spatial spring when it becomes current
+  // or is pressed, and its colour fades on the effects spring.
+  .background,
+  .ripple {
+    transition:
+      border-start-start-radius var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing),
+      border-start-end-radius var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing),
+      border-end-start-radius var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing),
+      border-end-end-radius var(--motion-spring-default-spatial-duration)
+        var(--motion-spring-default-spatial-easing),
+      background-color var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing),
+      opacity var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
+  }
+
   .background {
     background-color: var(--_container-color);
     opacity: var(--_container-opacity);
@@ -147,6 +166,33 @@
   --_state-color: var(
     --list-item-selected-label-text-color,
     var(--color-on-secondary-container)
+  );
+}
+
+// ── Expressive shape ─────────────────────────────────────────────────────
+// The current row rounds fully, and a pressed row rounds while the press lasts, whatever its
+// place in the list.
+
+:host([current]) {
+  --_shape-top: var(
+    --list-item-selected-container-shape,
+    var(--shape-corner-large)
+  );
+  --_shape-bottom: var(
+    --list-item-selected-container-shape,
+    var(--shape-corner-large)
+  );
+}
+
+:host([actionable]:active:not([disabled], [soft-disabled], [skeleton])),
+:host([href]:active:not([disabled], [soft-disabled], [skeleton])) {
+  --_shape-top: var(
+    --list-item-pressed-container-shape,
+    var(--shape-corner-extra-large)
+  );
+  --_shape-bottom: var(
+    --list-item-pressed-container-shape,
+    var(--shape-corner-extra-large)
   );
 }
 

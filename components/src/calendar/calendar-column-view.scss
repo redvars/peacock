@@ -415,6 +415,23 @@
     box-shadow: var(--elevation-level3);
   }
 
+  // M3 Expressive: the copy of an event being moved lifts off the grid, a little larger and higher,
+  // on the fast spatial spring.
+  .calendar-column-view.drag-move &.preview {
+    scale: 1.03;
+    box-shadow: var(--elevation-level3);
+    transition:
+      scale var(--motion-spring-fast-spatial-duration)
+        var(--motion-spring-fast-spatial-easing),
+      box-shadow var(--motion-spring-fast-effects-duration)
+        var(--motion-spring-fast-effects-easing);
+
+    @starting-style {
+      scale: 1;
+      box-shadow: var(--elevation-level2);
+    }
+  }
+
   .event-time {
     padding: 0 0.375rem 0.25rem;
     font-size: 0.75rem;

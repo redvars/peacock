@@ -1,6 +1,7 @@
-import { html, LitElement } from 'lit';
+import { html, LitElement, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import styles from './copy-button.scss';
+import { pop } from '@/__internal/utils/motion.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type {
   ButtonColor,
@@ -183,6 +184,18 @@ export class CopyButton extends LitElement {
 
   private __handleClick() {
     this.copy();
+  }
+
+  protected override updated(changed: PropertyValues) {
+    // M3 Expressive: the new icon (check, error, or back to copy) pops in.
+    if (changed.has('__status')) {
+      if (changed.get('__status') !== undefined) {
+        pop(this, this.renderRoot.querySelector('.icon'), {
+          from: 0.4,
+          fade: true,
+        });
+      }
+    }
   }
 
   // ── Render ───────────────────────────────────────────────────────────────
