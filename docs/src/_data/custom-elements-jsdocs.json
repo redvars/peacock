@@ -1036,7 +1036,7 @@
     "summary": "A person's picture, or their initials or a person icon when there is no picture.",
     "overview": "<p>The avatar shows the image at <code>src</code>. Without one, or when the image fails to\r\nload, it shows the initials of <code>name</code> (the first letters of its first and last\r\nwords), and without a name a person icon.</p>\r\n<p>The avatar is named by <code>label</code>, or else <code>name</code>: the image gets it as\r\n<code>alt</code>, the initials and the icon as <code>role=\"img\"</code> with\r\n<code>aria-label</code>. An avatar with neither is decorative and hidden from assistive\r\ntechnology.</p>\r\n<p><code>size</code> (<code>sm</code>, <code>md</code>, <code>lg</code>) sets\r\n<code>--avatar-size</code>; setting the custom property directly still wins.</p>",
     "cssprop": "--avatar-text-color - Controls the color of the text inside the avatar.",
-    "example": "```html\r\n<wc-avatar name=\"Ada Lovelace\" src=\"https://peacock.redvars.com/assets/img/avatar.xs.webp\" size=\"lg\"></wc-avatar>\r\n<wc-avatar name=\"Grace Brewster Hopper\"></wc-avatar>\r\n```",
+    "example": "```html\r\n<wc-avatar name=\"Ada Lovelace\" src=\"/assets/img/avatar.svg\" size=\"lg\"></wc-avatar>\r\n<wc-avatar name=\"Grace Brewster Hopper\"></wc-avatar>\r\n```",
     "tags": "display",
     "customElement": {
       "kind": "class",
