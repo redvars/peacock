@@ -1089,4 +1089,50 @@ describe('Calendar period transition (M3 Expressive)', () => {
     expect(container.getAnimations()).to.have.length(1);
     expect(moves(container)).to.deep.equal([]);
   });
+
+  it('renders avatar, icon and variant of an event, and eventRenderer content', async () => {
+    const data: EventType[] = [
+      {
+        start: new Date(2026, 10, 4, 9),
+        end: new Date(2026, 10, 4, 10),
+        title: 'On call',
+        avatar: '/a.png',
+        avatarName: 'Ada Lovelace',
+        variant: 'filled',
+      },
+      {
+        start: new Date(2026, 10, 4),
+        end: new Date(2026, 10, 5),
+        title: 'Holiday',
+        icon: 'celebration',
+        variant: 'striped',
+      },
+    ];
+    const el = await mount(
+      html`<wc-calendar
+        view="week"
+        date="2026-11-04"
+        .events=${data}
+      ></wc-calendar>`,
+    );
+    const blocks = () =>
+      Array.from(viewRoot(el).querySelectorAll<HTMLElement>('.event'));
+    expect(blocks().map(b => b.dataset.variant)).to.have.members([
+      'filled',
+      'striped',
+    ]);
+    expect(viewRoot(el).querySelector('.event-avatar')).to.exist;
+    expect(viewRoot(el).querySelector('.event-icon')).to.exist;
+
+    el.eventRenderer = ({ event, title, view: kind }) =>
+      event.title === 'Holiday'
+        ? undefined
+        : html`<b class="custom">${title} (${kind})</b>`;
+    await settle(el);
+    const custom = viewRoot(el).querySelector('.custom');
+    expect(custom?.textContent).to.equal('On call (column)');
+    expect(viewRoot(el).querySelector('.event-avatar')).to.not.exist;
+    // Returning undefined keeps the default content.
+    expect(viewRoot(el).querySelector('.event-icon')).to.exist;
+  });
 });

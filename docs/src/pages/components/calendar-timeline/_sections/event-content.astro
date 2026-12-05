@@ -1,0 +1,41 @@
+---
+export const title = 'Event content';
+export const order = 275;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  Events take the same content fields as <code>wc-calendar</code>: <code>avatar</code> or <code>avatarName</code>,
+  <code>icon</code> and <code>variant</code> (<code>tonal</code>, <code>filled</code>, <code>outlined</code> or
+  <code>striped</code>), next to <code>color</code>. <code>eventRenderer</code> replaces the content inside an event
+  block with a template, DOM node or string built from <code>&#123; event, title, start, end, allDay, view &#125;</code>
+  (<code>view</code> is <code>timeline</code>), and returns <code>undefined</code> to keep the default for an event.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-calendar-timeline
+    id='oncall-timeline'
+    resource-label='Engineers'
+    view='week'
+    style='height: 320px; width: 100%'
+  ></wc-calendar-timeline>
+  <script is:inline>
+    (function() {
+      const $timeline = document.getElementById('oncall-timeline');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      function day(offset) { const d = new Date(today); d.setDate(d.getDate() + offset); return d; }
+
+      $timeline.resources = [
+        { id: 'ada', title: 'Ada Lovelace' },
+        { id: 'grace', title: 'Grace Hopper' },
+        { id: 'linus', title: 'Linus Torvalds' },
+      ];
+      $timeline.events = [
+        { resourceId: 'ada', title: 'On call', start: day(0), end: day(3), color: 'blue', avatarName: 'Ada Lovelace' },
+        { resourceId: 'grace', title: 'On call', start: day(3), end: day(6), color: 'green', avatarName: 'Grace Hopper' },
+        { resourceId: 'linus', title: 'Holiday', start: day(1), end: day(3), color: 'red', variant: 'striped', icon: 'celebration' },
+      ];
+    })();
+  </script>
+</DemoComponentCard>

@@ -6,6 +6,9 @@ export type {
   CalendarViewType,
   EventType,
   CalendarEventAddDetail,
+  CalendarEventRenderContext,
+  CalendarEventRenderer,
+  CalendarEventVariant,
   CalendarEventChangeAction,
   CalendarEventChangeDetail,
 } from './types.js';
