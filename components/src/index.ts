@@ -502,7 +502,9 @@ export { applyKanbanMove } from './kanban/index.js';
 export type {
   GanttAssignee,
   GanttColumn,
+  GanttCustomColumn,
   GanttTask,
+  GanttTaskAddDetail,
   GanttTaskChangeDetail,
   GanttTaskClickDetail,
   GanttTaskToggleDetail,

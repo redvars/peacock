@@ -346,6 +346,17 @@
   --_bar-color: var(--color-error);
 }
 
+.bar-avatar.inside {
+  position: relative;
+  inset: auto;
+  flex: none;
+  margin-inline-start: 0.125rem;
+
+  wc-avatar {
+    --avatar-size: 1.25rem;
+  }
+}
+
 .bar-avatar {
   position: absolute;
   inset-block: 0;
@@ -438,6 +449,52 @@
   &.end {
     inset-inline-end: 0;
   }
+}
+
+// Weekend days are shaded in the day zoom.
+.weekends {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.weekend {
+  position: absolute;
+  inset-block: 0;
+  background-color: var(--color-surface-container-low);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-100);
+  padding: var(--spacing-100) var(--spacing-200);
+  border-block-end: 0.0625rem solid var(--color-outline-variant);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .add-task {
+    margin-inline-start: auto;
+  }
+}
+
+.add-subtask {
+  flex: none;
+  margin-inline-start: auto;
+  opacity: 0;
+
+  .name:hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.name:hover {
+  background-color: var(--color-surface-container-low);
 }
 
 .visually-hidden {

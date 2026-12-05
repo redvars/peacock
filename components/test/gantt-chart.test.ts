@@ -195,4 +195,62 @@ describe('wc-gantt-chart', () => {
     expect(tip?.textContent).to.contain('Build');
     expect(tip?.textContent).to.contain('Waits for: Design');
   });
+
+  it('toggles every group with the header button', async () => {
+    const el = await mount();
+    const button = () =>
+      el.shadowRoot!.querySelector<HTMLElement>('.name-head wc-icon-button')!;
+    button().click();
+    await el.updateComplete;
+    expect(el.collapsed).to.deep.equal(['g']);
+    button().click();
+    await el.updateComplete;
+    expect(el.collapsed).to.deep.equal([]);
+    expect(bar(el, 'a')).to.not.equal(null);
+  });
+
+  it('draws the avatar inside a wide bar and beside a narrow one', async () => {
+    const el = await mount();
+    el.zoom = 'day';
+    el.tasks = [
+      {
+        id: 'w',
+        name: 'Wide',
+        start: '2026-03-02',
+        end: '2026-03-06',
+        assignee: { name: 'Ada' },
+      },
+      {
+        id: 'n',
+        name: 'Narrow',
+        start: '2026-03-09',
+        end: '2026-03-09',
+        assignee: { name: 'Grace' },
+      },
+    ];
+    await el.updateComplete;
+    expect(bar(el, 'w').querySelector('.bar-avatar.inside')).to.not.equal(null);
+    expect(bar(el, 'n').querySelector('.bar-avatar')).to.equal(null);
+    expect(
+      el.shadowRoot!.querySelectorAll('.bar-avatar:not(.inside)').length,
+    ).to.equal(1);
+  });
+
+  it('renders custom columns and fires task-add', async () => {
+    const el = await mount();
+    el.addable = true;
+    el.columns = [{ id: 'cap', label: 'Capacity', render: t => `${t.name}!` }];
+    await el.updateComplete;
+    expect(el.shadowRoot!.querySelector('.col-head')?.textContent).to.equal(
+      'Capacity',
+    );
+    expect(
+      el.shadowRoot!.querySelector('[data-column="cap"]')?.textContent?.trim(),
+    ).to.equal('Group!');
+    const adds: unknown[] = [];
+    el.addEventListener('task-add', e => adds.push((e as CustomEvent).detail));
+    el.shadowRoot!.querySelector<HTMLElement>('.add-task')!.click();
+    el.shadowRoot!.querySelector<HTMLElement>('.add-subtask')!.click();
+    expect(adds).to.deep.equal([{}, { parentId: 'g' }]);
+  });
 });

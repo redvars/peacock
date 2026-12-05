@@ -45,6 +45,35 @@ export type GanttZoom = 'day' | 'week' | 'month' | 'quarter';
 /** A column of the task list besides the name, which is always shown. */
 export type GanttColumn = 'assignee' | 'status' | 'start' | 'end' | 'progress';
 
+/**
+ * A column of your own in the task list. `render` returns what the cell shows for a task: a
+ * string, a Lit template or a DOM node.
+ */
+export interface GanttCustomColumn {
+  /** Identifies the column. */
+  id: string;
+  /** The column header. */
+  label: string;
+  /** Width in rem. Defaults to `8`. */
+  width?: number;
+  render: (task: GanttTask) => unknown;
+}
+
+/** Detail of the `task-add` event. */
+export interface GanttTaskAddDetail {
+  /** The group the person asked to add a task to; none for the toolbar's button. */
+  parentId?: string;
+}
+
+/** What the list needs to draw a column. */
+interface ColumnSpec {
+  key: string;
+  label: string;
+  rem: number;
+  builtin?: GanttColumn;
+  render?: (task: GanttTask) => unknown;
+}
+
 /** Detail of the `task-change` event. */
 export interface GanttTaskChangeDetail {
   taskId: string;
@@ -168,7 +197,7 @@ let instructionsCount = 0;
  * <code>start</code> day. A line marks today. Hovering or focusing a task shows its details.</p>
  * <p>The toolbar has Today, Previous and Next, which scroll the timeline, and a switcher for
  * <code>zoom</code>: <code>day</code>, <code>week</code>, <code>month</code> or
- * <code>quarter</code>. <code>hide-toolbar</code> removes it. The chart covers the span of its
+ * <code>quarter</code>. <code>hide-toolbar</code> removes it. With <code>addable</code> an "Add task" button joins it, and a group gets its own add button; both fire <code>task-add</code>. Put your own controls, such as filters, in the <code>actions</code> slot. The chart covers the span of its
  * tasks, or <code>from</code> to <code>to</code> when set.</p>
  * <p>Drag a bar to move it, or its ends to change the dates; days snap. With the keyboard, focus a
  * bar and press Left or Right to move it a day, Shift with the arrow keys to move its end. Either
@@ -179,7 +208,10 @@ let instructionsCount = 0;
  * @fires {CustomEvent<{taskId: string, start: string, end: string, previousStart: string, previousEnd: string, kind: 'move' | 'resize'}>} task-change - Dispatched when the person moves or resizes a task. Cancelable: cancel it to keep the dates as they are.
  * @fires {CustomEvent<{taskId: string}>} task-click - Dispatched when the person clicks a task or presses Enter on it.
  * @fires {CustomEvent<{taskId: string, expanded: boolean}>} task-toggle - Dispatched when the person collapses or expands a group.
+ * @fires {CustomEvent<{parentId?: string}>} task-add - Dispatched when the person presses an "Add task" button. Only with `addable`.
  * @fires {CustomEvent<{zoom: 'day' | 'week' | 'month' | 'quarter'}>} zoom-change - Dispatched when the person picks another zoom in the toolbar.
+ *
+ * @slot actions - Controls above the chart, such as filter selects. Shown in a row under the toolbar.
  *
  * @cssprop --gantt-chart-list-inline-size - The width of the task name column. Defaults to `14rem`.
  * @cssprop --gantt-chart-bar-color - The color of a task bar.
@@ -216,8 +248,14 @@ export class GanttChart extends LitElement {
   /** The accessible name of the chart. Defaults to "Gantt chart". */
   @property({ type: String }) label = '';
 
-  /** Columns of the task list besides the name: `assignee`, `status`, `start`, `end`, `progress`. */
-  @property({ type: Array }) columns: GanttColumn[] = [];
+  /**
+   * Columns of the task list besides the name: `assignee`, `status`, `start`, `end`, `progress`, or
+   * a column of your own, `{ id, label, width?, render(task) }`.
+   */
+  @property({ type: Array }) columns: (GanttColumn | GanttCustomColumn)[] = [];
+
+  /** Adds an "Add task" button to the toolbar, and one to every group, which fire `task-add`. */
+  @property({ type: Boolean, reflect: true }) addable = false;
 
   /** Ids of the collapsed groups. */
   @property({ type: Array }) collapsed: string[] = [];
@@ -247,6 +285,9 @@ export class GanttChart extends LitElement {
 
   /** The live region's text. */
   @state() private announcement = '';
+
+  /** Whether something is slotted into the `actions` slot. */
+  @state() private hasActions = false;
 
   /** The task whose details show. */
   @state() private tip: Tip | null = null;
@@ -305,8 +346,27 @@ export class GanttChart extends LitElement {
     return PIXELS_PER_DAY[this.__zoom];
   }
 
-  private get __columns(): GanttColumn[] {
-    return this.columns.filter(key => key in COLUMN_REM);
+  private get __columns(): ColumnSpec[] {
+    const specs: ColumnSpec[] = [];
+    this.columns.forEach(column => {
+      if (typeof column === 'string') {
+        if (!(column in COLUMN_REM)) return;
+        specs.push({
+          key: column,
+          label: this.i18n.t(this.__columnLabelKey(column)),
+          rem: COLUMN_REM[column],
+          builtin: column,
+        });
+      } else if (column && typeof column.render === 'function') {
+        specs.push({
+          key: column.id,
+          label: column.label,
+          rem: column.width ?? 8,
+          render: column.render,
+        });
+      }
+    });
+    return specs;
   }
 
   private __computeRows(): Row[] {
@@ -550,6 +610,16 @@ export class GanttChart extends LitElement {
     );
   }
 
+  private __add(parentId?: string) {
+    this.dispatchEvent(
+      new CustomEvent<GanttTaskAddDetail>('task-add', {
+        detail: parentId ? { parentId } : {},
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   private __toggleAll() {
     const groups = this.allRows.filter(row => row.summary);
     const expandAll = groups.some(row => this.collapsed.includes(row.task.id));
@@ -768,7 +838,7 @@ export class GanttChart extends LitElement {
     const showToday = !this.hideToday && today >= first && today <= last;
     const rtl = isRtl(this);
     const columns = this.__columns;
-    const extra = columns.reduce((sum, key) => sum + COLUMN_REM[key], 0);
+    const extra = columns.reduce((sum, column) => sum + column.rem, 0);
     const groupsCollapsed = this.allRows.some(
       row => row.summary && this.collapsed.includes(row.task.id),
     );
@@ -778,6 +848,25 @@ export class GanttChart extends LitElement {
       ${this.hideToolbar
         ? nothing
         : html`<div class="calendar-header">${this.__renderToolbar()}</div>`}
+      <div class="actions" ?hidden=${!this.addable && !this.hasActions}>
+        <slot
+          name="actions"
+          @slotchange=${(event: Event) => {
+            this.hasActions =
+              (event.target as HTMLSlotElement).assignedNodes().length > 0;
+          }}
+        ></slot>
+        ${this.addable
+          ? html`<wc-button
+              class="add-task"
+              size="sm"
+              @click=${() => this.__add()}
+            >
+              <wc-icon slot="icon" name="add"></wc-icon>
+              ${this.i18n.t('ganttAddTask')}
+            </wc-button>`
+          : nothing}
+      </div>
       <div
         class="chart"
         role="treegrid"
@@ -787,7 +876,7 @@ export class GanttChart extends LitElement {
           '--_timeline-inline-size': `${width}px`,
           '--_list-size': `calc(var(--gantt-chart-list-inline-size, 14rem) + ${extra}rem)`,
           '--_list-columns': `minmax(0, 1fr) ${columns
-            .map(key => `${COLUMN_REM[key]}rem`)
+            .map(column => `${column.rem}rem`)
             .join(' ')}`.trim(),
         })}
       >
@@ -812,10 +901,7 @@ export class GanttChart extends LitElement {
                 ${this.i18n.t('ganttTaskColumn')}
               </span>
               ${columns.map(
-                key =>
-                  html`<span class="col-head"
-                    >${this.i18n.t(this.__columnLabelKey(key))}</span
-                  >`,
+                column => html`<span class="col-head">${column.label}</span>`,
               )}
             </div>
             <div class="scale" aria-hidden="true">
@@ -828,6 +914,7 @@ export class GanttChart extends LitElement {
             </div>
             <div class="timeline">
               <div class="grid" aria-hidden="true"></div>
+              ${this.__renderWeekends(first, last, ppd)}
               ${showToday
                 ? html`<div
                     class="today"
@@ -939,15 +1026,29 @@ export class GanttChart extends LitElement {
               @click=${() => this.__toggle(row)}
             >
               <wc-icon
-                name=${isCollapsed ? 'chevron_right' : 'expand_more'}
+                name=${isCollapsed ? 'chevron_right' : 'keyboard_arrow_down'}
               ></wc-icon>
             </wc-icon-button>`
           : html`<span class="toggle-spacer"></span>`}
         <span class="name-text">${task.name}</span>
+        ${row.summary && this.addable
+          ? html`<wc-icon-button
+              class="add-subtask"
+              variant="text"
+              size="sm"
+              aria-label=${this.i18n.t('ganttAddTaskTo')(task.name)}
+              @click=${() => this.__add(task.id)}
+            >
+              <wc-icon name="add"></wc-icon>
+            </wc-icon-button>`
+          : nothing}
       </span>
-      ${this.__columns.map(key => {
+      ${this.__columns.map(column => {
+        const key = column.builtin;
         let content: unknown = nothing;
-        if (key === 'assignee' && task.assignee) {
+        if (column.render) {
+          content = column.render(task);
+        } else if (key === 'assignee' && task.assignee) {
           content = html`${this.__renderAvatar(task.assignee)}<span
               class="name-text"
               >${task.assignee.name}</span
@@ -961,11 +1062,32 @@ export class GanttChart extends LitElement {
         } else if (key === 'progress' && !task.milestone) {
           content = this.__percent(row.progress);
         }
-        return html`<span class="cell cell-${key}" role="gridcell"
+        return html`<span class="cell" data-column=${column.key} role="gridcell"
           >${content}</span
         >`;
       })}
     </div>`;
+  }
+
+  /** Shades the weekend days when a day is wide enough to tell them apart. */
+  private __renderWeekends(first: number, last: number, ppd: number) {
+    if (this.__zoom !== 'day') return nothing;
+    const bands: unknown[] = [];
+    for (let day = first; day <= last; day += 1) {
+      const weekday = new Date(day * DAY_MS).getUTCDay();
+      if (weekday === 0 || weekday === 6) {
+        bands.push(
+          html`<div
+            class="weekend"
+            style=${styleMap({
+              insetInlineStart: `${(day - first) * ppd}px`,
+              inlineSize: `${ppd}px`,
+            })}
+          ></div>`,
+        );
+      }
+    }
+    return html`<div class="weekends" aria-hidden="true">${bands}</div>`;
   }
 
   private __renderScale(first: number, last: number, ppd: number) {
@@ -1085,6 +1207,8 @@ export class GanttChart extends LitElement {
     const style = task.milestone
       ? { insetInlineStart: `${left + ppd / 2}px` }
       : { insetInlineStart: `${left}px`, inlineSize: `${barWidth}px` };
+    // The avatar sits inside a bar that is wide enough, else beside it.
+    const avatarInside = !task.milestone && barWidth >= 64;
     const avatarAt = task.milestone ? left + ppd / 2 + 16 : left + barWidth + 6;
 
     return html`<div
@@ -1123,6 +1247,11 @@ export class GanttChart extends LitElement {
                     style=${styleMap({ inlineSize: `${progress}%` })}
                   ></span>`
                 : nothing}
+              ${avatarInside && task.assignee
+                ? html`<span class="bar-avatar inside"
+                    >${this.__renderAvatar(task.assignee)}</span
+                  >`
+                : nothing}
               ${barWidth > 56 || row.summary
                 ? html`<span class="bar-label">${task.name}</span>`
                 : nothing}
@@ -1145,7 +1274,7 @@ export class GanttChart extends LitElement {
                 : nothing}
             `}
       </div>
-      ${task.assignee
+      ${task.assignee && !avatarInside
         ? html`<span
             class="bar-avatar"
             style=${styleMap({ insetInlineStart: `${avatarAt}px` })}
@@ -1235,7 +1364,11 @@ export class GanttChart extends LitElement {
         const a = this.__rowOf(source);
         const b = this.__rowOf(row);
         // The arrow leaves after the assignee's avatar, which sits beside the bar.
-        const avatar = source.task.assignee ? 30 : 0;
+        const sourceWidth = (a.to - a.from + 1) * ppd;
+        const avatar =
+          source.task.assignee && (source.task.milestone || sourceWidth < 64)
+            ? 30
+            : 0;
         const x1 =
           (a.to - first + 1) * ppd -
           (source.task.milestone ? ppd / 2 - 16 : 0) +

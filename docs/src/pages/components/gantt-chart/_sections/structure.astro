@@ -20,7 +20,8 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   <code>status</code> is any string; <code>todo</code>, <code>in-progress</code>,
   <code>done</code> and <code>blocked</code> have colors of their own, and a <code>done</code> or
   <code>blocked</code> task's bar takes that color too. An <code>assignee</code>
-  (<code>{'{'} name, src? {'}'}</code>) also shows as an avatar beside the bar.
+  (<code>{'{'} name, src? {'}'}</code>) also shows as an avatar at the start of the bar, or beside
+  it when the bar is too short to hold it.
 </p>
 
 <DemoComponentCard lang={'html'}>

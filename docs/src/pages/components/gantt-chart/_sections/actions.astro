@@ -1,0 +1,53 @@
+---
+export const title = 'Custom columns, filters and adding tasks';
+export const order = 260;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  Besides the built-in columns, <code>columns</code> takes columns of your own:
+  <code>{'{'} id, label, width?, render(task) {'}'}</code>, where <code>width</code> is in rem and
+  <code>render</code> returns a string, a Lit template or a DOM node. Use them for a role, a
+  workload or anything else you keep on a task; tasks may carry any extra fields.
+</p>
+<p>
+  <code>addable</code> adds an <strong>Add task</strong> button to the toolbar and a hover button
+  to every group, which fire <code>task-add</code> with <code>{'{'} parentId? {'}'}</code>. The chart
+  doesn't create the task: open your own form and add it to <code>tasks</code>. The
+  <code>actions</code> slot, in a row under the toolbar, holds your own controls, such as a filter
+  that sets <code>tasks</code> to the matching ones.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-gantt-chart id='gantt-actions' label='Team bookings' addable zoom='day' style='width: 100%; height: 22rem;'>
+    <wc-select slot='actions' id='gantt-filter' label='Status' style='min-width: 12rem'>
+      <wc-option value=''>All statuses</wc-option>
+      <wc-option value='in-progress'>In progress</wc-option>
+      <wc-option value='done'>Done</wc-option>
+    </wc-select>
+  </wc-gantt-chart>
+  <script is:inline>
+    const $actions = document.getElementById('gantt-actions');
+    const all = [
+      { id: 'team', name: 'Design team', start: '2026-03-02', end: '2026-03-13' },
+      { id: 'a', name: 'Brand refresh', parentId: 'team', start: '2026-03-02', end: '2026-03-06', progress: 100, status: 'done', assignee: { name: 'Ada Lovelace' }, role: 'Lead', load: '80%' },
+      { id: 'b', name: 'Icon set', parentId: 'team', start: '2026-03-05', end: '2026-03-12', progress: 30, status: 'in-progress', assignee: { name: 'Grace Hopper' }, role: 'Designer', load: '60%' },
+    ];
+    $actions.from = '2026-03-01';
+    $actions.columns = [
+      'status',
+      { id: 'role', label: 'Role', width: 6, render: task => task.role ?? '' },
+      { id: 'load', label: 'Workload', width: 6, render: task => task.load ?? '' },
+    ];
+    $actions.tasks = all;
+    document.getElementById('gantt-filter').addEventListener('change', event => {
+      const status = event.detail?.value ?? event.target.value;
+      $actions.tasks = status
+        ? all.filter(task => task.status === status || all.some(c => c.parentId === task.id && c.status === status))
+        : all;
+    });
+    $actions.addEventListener('task-add', event => {
+      myConsole.log(`task-add ${JSON.stringify(event.detail)}`);
+    });
+  </script>
+</DemoComponentCard>
