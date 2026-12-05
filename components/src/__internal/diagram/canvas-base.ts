@@ -55,6 +55,14 @@ export abstract class DiagramCanvasBase
   @property({ type: Number, attribute: 'max-zoom' })
   maxZoom = 4;
 
+  /**
+   * What a plain mouse wheel or trackpad scroll does over the canvas: `pan` moves the camera,
+   * `page` leaves it to the page so the canvas never traps scrolling. Ctrl/⌘ + wheel and pinch
+   * zoom either way.
+   */
+  @property({ type: String, attribute: 'wheel-mode' })
+  wheelMode: 'pan' | 'page' = 'pan';
+
   /** Spacing of the background dots, in canvas pixels. */
   @property({ type: Number, attribute: 'grid-size' })
   gridSize = 20;
@@ -81,6 +89,7 @@ export abstract class DiagramCanvasBase
     element: () => this.viewportElement(),
     minZoom: () => this.minZoom,
     maxZoom: () => this.maxZoom,
+    wheelPans: () => this.wheelMode !== 'page',
     onChange: (view, settled) => this.onViewChange(view, settled),
     isBackground: target => this.isBackground(target),
     onBackgroundPointerDown: event => this.onBackgroundPointerDown(event),

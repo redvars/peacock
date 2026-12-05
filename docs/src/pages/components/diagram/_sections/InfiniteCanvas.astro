@@ -10,7 +10,7 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 </p>
 
 <ul>
-  <li><strong>Pan:</strong> drag the background, hold Space and drag, use the middle button, or scroll with a trackpad or wheel. Arrow keys pan when the canvas itself has focus.</li>
+  <li><strong>Pan:</strong> drag the background, hold Space and drag, use the middle button, or scroll with a trackpad or wheel. Set <code>wheel-mode="page"</code> to leave plain scrolling to the page, so a canvas embedded in a long page never traps the scroll; Ctrl or Command + scroll still zooms. The demos on this page use it. Arrow keys pan when the canvas itself has focus.</li>
   <li><strong>Zoom:</strong> hold Ctrl or Command and scroll, or pinch. Zoom stays between <code>min-zoom</code> and <code>max-zoom</code> (10% to 400% by default). <wc-kbd keys="+"></wc-kbd> and <wc-kbd keys="-"></wc-kbd> zoom in and out, <wc-kbd keys="mod+0"></wc-kbd> goes to 100%.</li>
   <li><strong>Fit and back to start:</strong> <wc-kbd keys="shift+1"></wc-kbd> fits all content and <wc-kbd keys="shift+2"></wc-kbd> the selection; <wc-kbd keys="home"></wc-kbd> flies back to the start position. When nothing is in view, a "Back to content" button appears.</li>
 </ul>
@@ -30,7 +30,7 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
     <wc-button level="secondary" id="canvas-home">Back to start</wc-button>
     <span id="canvas-view" style="align-self: center; font: var(--typography-code-small-font-size) / 1.4 monospace;"></span>
   </div>
-  <wc-diagram id="canvas-diagram" start-position="first" style="height: 420px;">
+  <wc-diagram wheel-mode="page" id="canvas-diagram" start-position="first" style="height: 420px;">
     <wc-diagram-controls slot="controls"></wc-diagram-controls>
     <wc-diagram-minimap slot="minimap"></wc-diagram-minimap>
   </wc-diagram>

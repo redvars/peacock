@@ -326,6 +326,31 @@ describe('wc-diagram', () => {
       expect(el.zoom).to.equal(el.view.zoom);
     });
 
+    it('leaves a plain wheel to the page in wheel-mode="page" but still zooms with Ctrl + wheel', async () => {
+      const el = await mount(makeNodes());
+      el.wheelMode = 'page';
+      await settle(el);
+      const start = el.view;
+      const vp = viewportEl(el);
+      const plain = new WheelEvent('wheel', {
+        deltaY: 100,
+        bubbles: true,
+        cancelable: true,
+      });
+      vp.dispatchEvent(plain);
+      expect(plain.defaultPrevented).to.equal(false);
+      expect(el.view).to.deep.equal(start);
+      const zoom = new WheelEvent('wheel', {
+        deltaY: -40,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      vp.dispatchEvent(zoom);
+      expect(zoom.defaultPrevented).to.equal(true);
+      expect(el.view.zoom).to.be.greaterThan(start.zoom);
+    });
+
     it('pans when the background is dragged, without limits, and reports the view', async () => {
       const el = await mount(makeNodes());
       await settle(el);
