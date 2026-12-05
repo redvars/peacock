@@ -723,9 +723,12 @@ export class Select extends FieldBase {
     event.stopPropagation();
     // A sub-menu's `close` bubbles through the list; only the list's own counts.
     if (event.target !== event.currentTarget) return;
+    const escaped = (event as CustomEvent).detail?.reason === 'escape';
     this._open = false;
     this._focused = false;
     this._searchQuery = '';
+    // Escape in the list returns focus to the field, whichever element had it.
+    if (escaped) this._triggerEl?.focus();
   }
 
   private _handleMenuItemActivate(event: CustomEvent) {

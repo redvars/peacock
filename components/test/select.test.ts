@@ -720,6 +720,20 @@ describe('Select', () => {
       expect(el.shadowRoot!.querySelector('.select-trigger input')).to.be.null;
     });
 
+    it('returns focus to the field when Escape closes the list', async () => {
+      const el = await openSelect();
+      const menu = el.shadowRoot!.querySelector<Menu>('wc-menu')!;
+      el.querySelector<SelectOptionElement>('wc-option')!.focus();
+      menu.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await el.updateComplete;
+      await menu.updateComplete;
+      expect(el.shadowRoot!.activeElement).to.equal(
+        el.shadowRoot!.querySelector('.select-trigger'),
+      );
+    });
+
     it('filters the options and picks the best match on Enter', async () => {
       const el = await openSelect();
       const input =
