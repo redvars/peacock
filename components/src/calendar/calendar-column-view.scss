@@ -23,6 +23,9 @@
 
 /* ── Header ── */
 .view-header {
+  // Reserve the same scrollbar gutter as the scrolling body so header and body columns share one grid.
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
   display: flex;
   background: var(--color-surface-container);
   border-bottom: 1px solid var(--calendar-border-color);
@@ -87,9 +90,6 @@
     }
   }
 
-  .scrollbar-placeholder {
-    width: var(--scrollbar-width, 0px);
-  }
 }
 
 /* ── Multi-day section ── */
@@ -99,6 +99,7 @@
 
   .multi-day-section-scroll {
     overflow-y: auto;
+    scrollbar-gutter: stable;
     max-height: 6rem;
   }
 
@@ -163,6 +164,7 @@
   height: 100%;
   border-bottom: 1px solid var(--calendar-border-color);
   overflow-y: auto;
+  scrollbar-gutter: stable;
 
   .view-body-scroll {
     display: flex;

@@ -624,7 +624,6 @@ export class CalendarMonthView extends LitElement {
       >
         <div class="view-header">
           <div class="columns" role="row">${this._renderHeader()}</div>
-          <div class="scrollbar-placeholder"></div>
         </div>
         <div class="view-body">
           <div class="view-body-scroll">
