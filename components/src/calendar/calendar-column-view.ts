@@ -1078,7 +1078,6 @@ export class CalendarColumnView extends LitElement {
         <div class="view-header">
           <div class="scale"></div>
           <div class="columns">${this._renderHeader()}</div>
-          <div class="scrollbar-placeholder"></div>
         </div>
         <div class="multi-day-section-wrapper">
           <div class="multi-day-section-scroll">

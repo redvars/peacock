@@ -23,6 +23,9 @@
 
 /* ── Header ── */
 .view-header {
+  // Reserve the same scrollbar gutter as the scrolling body so header and body columns share one grid.
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
   background: var(--color-surface-container);
   display: flex;
   border-bottom: 1px solid var(--calendar-border-color);
@@ -54,15 +57,13 @@
     }
   }
 
-  .scrollbar-placeholder {
-    width: var(--scrollbar-width, 0px);
-  }
 }
 
 /* ── View body ── */
 .view-body {
   height: 100%;
   overflow-y: auto;
+  scrollbar-gutter: stable;
 
   .view-body-scroll {
     display: flex;
