@@ -135,13 +135,9 @@
   cursor: default;
 }
 
-/* The search field at the top of the open list (`menu-search`); it stays put while options scroll. */
+/* The search field in the list's header slot; only the options below it scroll. */
 .menu-search {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  padding: var(--spacing-050) var(--spacing-100) var(--spacing-100);
-  background-color: var(--menu-container-color, var(--color-surface-container));
+  padding: var(--spacing-100) var(--spacing-100) var(--spacing-050);
 }
 
 .menu-search-input {

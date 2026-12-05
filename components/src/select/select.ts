@@ -929,7 +929,7 @@ export class Select extends FieldBase {
     if (!this._searchInMenu) return nothing;
     const name = this._i18n.t('searchOptions');
     // A wc-input, so the field follows the theme like every other field.
-    return html`<div class="menu-search">
+    return html`<div class="menu-search" slot="header">
       <wc-input
         class="search-input menu-search-input"
         autocomplete="off"
