@@ -1,4 +1,4 @@
-import { html, nothing } from 'lit';
+import { html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 
 import { ALWAYS_SENSITIVE } from '@/__internal/ai/ai-controller.js';
@@ -7,7 +7,11 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { setupImplicitSubmission } from '@/__internal/implicit-submission.js';
 
 import FieldBase from '@/__internal/field-base.js';
-import { type ControlValidity, nativeValidity } from '@/__internal/input-base.js';
+import { pop, spring } from '@/__internal/utils/motion.js';
+import {
+  type ControlValidity,
+  nativeValidity,
+} from '@/__internal/input-base.js';
 import styles from './password-field.scss';
 
 /**
@@ -95,6 +99,24 @@ export class PasswordField extends FieldBase {
     super();
     // Enter in the input (not on the show/hide toggle) submits the form, as in a native one.
     setupImplicitSubmission(this, () => this.inputElement);
+  }
+
+  protected override updated(changed: PropertyValues) {
+    super.updated(changed);
+    // M3 Expressive: the eye icon pops as it swaps and the characters fade in as they change
+    // between dots and text.
+    if (
+      changed.has('passwordVisible') &&
+      changed.get('passwordVisible') !== undefined
+    ) {
+      pop(this, this.renderRoot.querySelector('.password-toggle wc-icon'), {
+        from: 0.6,
+      });
+      this.inputElement?.animate?.(
+        { opacity: [0.2, 1] },
+        spring(this, 'fast', 'effects'),
+      );
+    }
   }
 
   // ── Public methods ───────────────────────────────────────────────────────

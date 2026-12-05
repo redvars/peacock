@@ -64,7 +64,8 @@
 }
 
 .headline {
-  @include mixin.get-typography(headline-medium);
+  // M3 Expressive: page titles use the emphasized headline style.
+  @include mixin.get-typography(headline-medium-emphasized);
 
   margin: 0;
   overflow-wrap: anywhere;
@@ -110,6 +111,6 @@
   }
 
   .headline {
-    @include mixin.get-typography(headline-small);
+    @include mixin.get-typography(headline-small-emphasized);
   }
 }

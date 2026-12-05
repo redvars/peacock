@@ -15,44 +15,39 @@ function bar(el: RedvarsLoader): HTMLElement {
 describe('RedvarsLoader', () => {
   afterEach(() => setPeacockStrings({ loading: 'Loading' }));
 
-  it('loops with the build variant by default and is named "Loading"', async () => {
+  it('loops by default and is named "Loading"', async () => {
     const el = await fixture<RedvarsLoader>(
       html`<wc-redvars-loader></wc-redvars-loader>`,
     );
-    expect(el.variant).to.equal('build');
-    expect(bar(el).classList.contains('build')).to.be.true;
+    expect(bar(el).classList.contains('loop')).to.be.true;
     expect(bar(el).getAttribute('aria-label')).to.equal('Loading');
     expect(bar(el).hasAttribute('aria-valuenow')).to.be.false;
     expect(el.shadowRoot!.querySelector('.stem')).to.exist;
     expect(el.shadowRoot!.querySelector('.arm')).to.exist;
   });
 
-  it('draws each variant', async () => {
+  it('has one look: no variant property, and the tile morphs and turns', async () => {
     const el = await fixture<RedvarsLoader>(
-      html`<wc-redvars-loader></wc-redvars-loader>`,
+      html`<wc-redvars-loader variant="orbit"></wc-redvars-loader>`,
     );
-    for (const variant of ['trace', 'fill', 'pulse', 'orbit'] as const) {
-      el.variant = variant;
-      // eslint-disable-next-line no-await-in-loop
-      await el.updateComplete;
-      expect(bar(el).classList.contains(variant)).to.be.true;
-    }
-    expect(el.shadowRoot!.querySelector('.runner')).to.exist;
-    expect(
-      el.shadowRoot!.querySelector('svg')!.getAttribute('viewBox'),
-    ).to.equal('-40 -40 336 336');
+    expect('variant' in el).to.be.false;
+    expect(bar(el).classList.contains('loop')).to.be.true;
+    const tile = el.shadowRoot!.querySelector('.tile')!;
+    expect(getComputedStyle(tile).animationName).to.equal(
+      'redvars-loader-tile',
+    );
   });
 
   it('fills to value as a determinate progress bar, clamped to 0–100', async () => {
     const el = await fixture<RedvarsLoader>(
-      html`<wc-redvars-loader variant="orbit" value="40"></wc-redvars-loader>`,
+      html`<wc-redvars-loader value="40"></wc-redvars-loader>`,
     );
     expect(bar(el).classList.contains('progress')).to.be.true;
     expect(bar(el).getAttribute('aria-valuenow')).to.equal('40');
     expect(bar(el).getAttribute('aria-valuemin')).to.equal('0');
     expect(bar(el).getAttribute('aria-valuemax')).to.equal('100');
     expect(bar(el).style.getPropertyValue('--_progress')).to.equal('0.4');
-    expect(el.shadowRoot!.querySelector('.runner')).to.not.exist;
+    expect(el.shadowRoot!.querySelector('.stem')).to.not.exist;
 
     el.value = 140;
     await el.updateComplete;

@@ -5,6 +5,7 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import { sparkle } from '@/__internal/ai/sparkle.js';
 import { isApplePlatform } from '@/__internal/utils/platform.js';
+import { spring } from '@/__internal/utils/motion.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import {
   type CloseReason,
@@ -227,6 +228,7 @@ function isEditable(target: EventTarget | undefined): boolean {
  * @cssprop --command-palette-max-width - Maximum width of the palette. Defaults to `640px`.
  * @cssprop --command-palette-max-height - Maximum height of the result list. Defaults to `24rem`.
  * @cssprop --command-palette-highlight-color - Background of the highlighted command.
+ * @cssprop --command-palette-highlight-shape - Corner radius of the highlight. Defaults to the large corner.
  *
  * @fires {CustomEvent} open - Fired when the palette opens.
  * @fires {CustomEvent<{reason: 'escape' | 'light-dismiss' | 'action' | 'api'}>} close - Fired when the palette closes: Escape on an empty query, a scrim click, a run command or the shortcut (`action`), or `hide()` / `open = false` (`api`).
@@ -312,6 +314,9 @@ export class CommandPalette extends LitElement {
 
   // ── Private fields ───────────────────────────────────────────────────────
 
+  /** Where the highlight was (viewport top and bottom) before it moves to another row. */
+  private _highlightFrom?: { top: number; bottom: number };
+
   /** Peacock's strings for the name, placeholder, headings and empty state. */
   private readonly i18n = new I18nController(this);
 
@@ -350,6 +355,16 @@ export class CommandPalette extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues) {
+    this._highlightFrom = undefined;
+    const moved =
+      changed.has('_activeIndex') &&
+      !['commands', 'recent', 'search', '_query', 'open'].some(key =>
+        changed.has(key),
+      );
+    if (moved)
+      this._highlightFrom = this._highlightRect(
+        changed.get('_activeIndex') as number,
+      );
     if (changed.has('open')) {
       if (this.open) {
         this._query = '';
@@ -378,7 +393,10 @@ export class CommandPalette extends LitElement {
   }
 
   protected override updated(changed: PropertyValues) {
-    if (changed.has('_activeIndex')) this._scrollActiveIntoView();
+    if (changed.has('_activeIndex')) {
+      this._scrollActiveIntoView();
+      this._slideHighlight();
+    }
     if (!changed.has('open')) return;
     this.overlay.sync(this.open);
     if (this.open) {
@@ -545,6 +563,45 @@ export class CommandPalette extends LitElement {
     const enabled = this._enabledIndexes();
     if (!enabled.length) return;
     this._activeIndex = last ? enabled[enabled.length - 1] : enabled[0];
+  }
+
+  /** The highlight's viewport top and bottom on row `index`, mid-slide included. */
+  private _highlightRect(index: number) {
+    const option = this.renderRoot.querySelector<HTMLElement>(
+      `#option-${index}`,
+    );
+    if (!option?.classList.contains('active')) return undefined;
+    const rect = option.getBoundingClientRect();
+    const layer = getComputedStyle(option, '::before');
+    return {
+      top: rect.top + (parseFloat(layer.top) || 0),
+      bottom: rect.bottom - (parseFloat(layer.bottom) || 0),
+    };
+  }
+
+  /**
+   * M3 Expressive: the highlight glides from the row it left to the new one on the fast spatial
+   * spring, stretching to the new row's height, instead of jumping.
+   */
+  private _slideHighlight() {
+    const from = this._highlightFrom;
+    this._highlightFrom = undefined;
+    const option = this.renderRoot.querySelector<HTMLElement>(
+      `#option-${this._activeIndex}`,
+    );
+    if (!from || !option || typeof option.animate !== 'function') return;
+    const rect = option.getBoundingClientRect();
+    const top = from.top - rect.top;
+    const bottom = rect.bottom - from.bottom;
+    if (Math.abs(top) < 1 && Math.abs(bottom) < 1) return;
+    try {
+      option.animate(
+        { top: [`${top}px`, '0px'], bottom: [`${bottom}px`, '0px'] },
+        { ...spring(this, 'fast', 'spatial'), pseudoElement: '::before' },
+      );
+    } catch {
+      // No pseudo-element animation: the highlight just appears on the new row.
+    }
   }
 
   private _scrollActiveIntoView() {

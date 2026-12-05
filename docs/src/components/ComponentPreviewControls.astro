@@ -303,10 +303,8 @@ const icon = (n: string, extra = '') => ({ name: n, class: `cp-i ${extra}`.trim(
 
 {name === 'redvars-loader' && (
   <div class='bp cp-center'>
-    <svg class='cp-rv-loader' viewBox='-40 -40 336 336' aria-hidden='true'>
-      <path class='cp-rv-track' d='M128 -20H276V276H-20V-20Z'></path>
-      <path class='cp-rv-runner' pathLength='1' d='M128 -20H276V276H-20V-20Z'></path>
-      <rect class='cp-rv-tile' width='256' height='256'></rect>
+    <svg class='cp-rv-loader' viewBox='0 0 256 256' aria-hidden='true'>
+      <rect class='cp-rv-tile' width='256' height='256' rx='88' transform='rotate(20 128 128)'></rect>
       <path class='cp-rv-mark' d='M90 84H118L125.5 108C129 98 146 83 162 82H180L178 118H158C144 120 128 130 128 146V224H90Z'></path>
     </svg>
   </div>

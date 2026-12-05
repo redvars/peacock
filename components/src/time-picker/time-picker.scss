@@ -61,6 +61,18 @@
   border-radius: var(--shape-corner-small);
   cursor: pointer;
   user-select: none;
+  // M3 Expressive: the picked entry rounds into a pill and a pressed one squares up, on springs.
+  transition:
+    border-radius var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing),
+    background-color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing),
+    color var(--motion-spring-fast-effects-duration)
+      var(--motion-spring-fast-effects-easing);
+
+  &:active:not([aria-disabled='true']) {
+    border-radius: var(--shape-corner-extra-small);
+  }
 
   &:hover:not(.selected, [aria-disabled='true']) {
     background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
@@ -69,6 +81,7 @@
   &.selected {
     background: var(--color-primary);
     color: var(--color-on-primary);
+    border-radius: var(--time-picker-selected-shape, var(--shape-corner-full));
   }
 
   &[aria-disabled='true'] {

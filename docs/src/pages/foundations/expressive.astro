@@ -318,6 +318,81 @@ import DemoComponentCard from '../../components/DemoComponentCard.astro';
     <a class='text-label-large' href='/components/kanban/'>Kanban</a>
   </section>
 
+  <section class='foundation-section' aria-labelledby='xp-pickers'>
+    <h2 class='text-headline-small' id='xp-pickers'>Pickers and fields</h2>
+    <p class='text-body-large'>
+      In the time picker the picked hour and minute round into pills and pop as the columns glide to
+      them. The command palette's highlight glides from row to row as you move with the arrow keys.
+      The password field's eye pops as it swaps, and each password rule's icon pops as it turns met.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack'>
+        <wc-time-picker value='10:30'></wc-time-picker>
+        <wc-password-field id='xp-password' label='Password' style='max-width: 20rem;'></wc-password-field>
+        <wc-password-rules for='xp-password' minlength='8' require-number require-uppercase></wc-password-rules>
+        <wc-button id='xp-palette-open' variant='tonal'>Open command palette</wc-button>
+        <wc-command-palette id='xp-palette'></wc-command-palette>
+      </div>
+      <script is:inline>
+        const xpPalette = document.getElementById('xp-palette');
+        xpPalette.commands = [
+          { id: 'new', label: 'New document', group: 'Create', icon: 'add' },
+          { id: 'upload', label: 'Upload a file', group: 'Create', icon: 'upload', description: 'PDF, images or text' },
+          { id: 'search', label: 'Search everything', group: 'Go to', icon: 'search' },
+          { id: 'settings', label: 'Open settings', group: 'Go to', icon: 'settings' },
+        ];
+        document.getElementById('xp-palette-open').addEventListener('click', () => xpPalette.show());
+      </script>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/time-picker/'>Time picker</a>
+    <a class='text-label-large' href='/components/command-palette/'>Command palette</a>
+    <a class='text-label-large' href='/components/password-field/'>Password field</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-chat'>
+    <h2 class='text-headline-small' id='xp-chat'>Conversations and headers</h2>
+    <p class='text-body-large'>
+      A new chat message rises and grows out of its bubble's corner. Once an answer finishes, its quick
+      replies pop in one after another and its actions rise into place. A page header's title uses the
+      emphasized headline style and lifts in when it changes. The Redvars loader's tile turns and
+      rounds into a circle on a spring while the r builds itself.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack' style='width: 100%;'>
+        <wc-page-header id='xp-header' headline='Inbox' supporting-text='12 unread'></wc-page-header>
+        <wc-chat-thread id='xp-thread' style='height: 260px; width: 100%;'>
+          <wc-chat-message from='user' value='Can you summarise this week?'></wc-chat-message>
+        </wc-chat-thread>
+        <div class='xp-row'>
+          <wc-button id='xp-chat-send' variant='tonal'>Add a reply</wc-button>
+          <wc-button id='xp-header-next' variant='outlined'>Change title</wc-button>
+          <wc-redvars-loader></wc-redvars-loader>
+        </div>
+      </div>
+      <script is:inline>
+        const xpThread = document.getElementById('xp-thread');
+        document.getElementById('xp-chat-send').addEventListener('click', () => {
+          const reply = document.createElement('wc-chat-message');
+          reply.streaming = true;
+          reply.value = 'Three releases shipped and two bugs were fixed.';
+          reply.suggestions = ['Show the releases', 'Which bugs?'];
+          xpThread.append(reply);
+          setTimeout(() => {
+            reply.streaming = false;
+          }, 900);
+        });
+        const xpHeader = document.getElementById('xp-header');
+        const xpTitles = ['Inbox', 'Archive', 'Drafts'];
+        document.getElementById('xp-header-next').addEventListener('click', () => {
+          xpHeader.headline = xpTitles[(xpTitles.indexOf(xpHeader.headline) + 1) % xpTitles.length];
+        });
+      </script>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/chat-thread/'>Chat thread</a>
+    <a class='text-label-large' href='/components/page-header/'>Page header</a>
+    <a class='text-label-large' href='/components/redvars-loader/'>Redvars loader</a>
+  </section>
+
   <section class='foundation-section' aria-labelledby='xp-contrast'>
     <h2 class='text-headline-small' id='xp-contrast'>High contrast</h2>
     <p class='text-body-large'>

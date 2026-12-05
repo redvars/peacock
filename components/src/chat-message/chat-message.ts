@@ -1,4 +1,4 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -10,6 +10,7 @@ import {
   formatClockTime,
   parseDatetime,
 } from '@/__internal/utils/relative-time.js';
+import { pop, rise } from '@/__internal/utils/motion.js';
 import styles from './chat-message.scss';
 
 /**
@@ -157,6 +158,48 @@ export class ChatMessage extends LitElement {
 
   private readonly i18n = new I18nController(this);
 
+  /** Which of the quick replies and the actions row showed at the last render. */
+  private _shown = { suggestions: false, actions: false };
+
+  /** Set by a click on a rating, so the picked thumb pops. */
+  private _rated = false;
+
+  /** Set after the first render, so only later changes animate. */
+  private _mounted = false;
+
+  // ── Lifecycle ────────────────────────────────────────────────────────────
+
+  protected override updated(changed: PropertyValues) {
+    super.updated?.(changed);
+    const root = this.renderRoot;
+    const suggestions = root.querySelector<HTMLElement>('.suggestions');
+    const actions = root.querySelector<HTMLElement>('.actions');
+    // M3 Expressive: once an answer lands, its quick replies pop in one after another and the
+    // actions rise into place. A message that renders with them already there stays still.
+    if (this._mounted) {
+      if (suggestions && !this._shown.suggestions) {
+        Array.from(suggestions.children).forEach((chip, index) => {
+          pop(this, chip, { from: 0.8, fade: true }).forEach(animation =>
+            animation.effect?.updateTiming({
+              delay: Math.min(index, 5) * 40,
+              fill: 'backwards',
+            }),
+          );
+        });
+      }
+      if (actions && !this._shown.actions) rise(actions, 4);
+    }
+    if (this._rated) {
+      this._rated = false;
+      pop(
+        this,
+        root.querySelector('.actions wc-icon-button[selected] wc-icon'),
+      );
+    }
+    this._shown = { suggestions: !!suggestions, actions: !!actions };
+    this._mounted = true;
+  }
+
   // ── Public methods ───────────────────────────────────────────────────────
 
   /** The name read before the message. */
@@ -193,6 +236,7 @@ export class ChatMessage extends LitElement {
 
   private rate(value: 'up' | 'down') {
     this.feedback = this.feedback === value ? '' : value;
+    this._rated = this.feedback !== '';
     this.dispatchEvent(
       new CustomEvent<ChatMessageFeedbackDetail>('feedback', {
         detail: { value: this.feedback },
