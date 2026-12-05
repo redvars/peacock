@@ -4,8 +4,9 @@ Peacock 4.0 cleans up the component APIs so that every component follows the sam
 
 ## Next release
 
-One change may need yours: see "Redvars loader".
+Two changes may need yours: see "Redvars loader" and "Container".
 
+- **Container:** `wc-container` pads the sides only, with a gutter that grows with its width (16px, 24px from 672px, 32px from 1312px), instead of padding all four sides and adding side margins from 672px. `--container-padding` is replaced by `--container-gutter`, which sets the side gutter at every width. The new `flush` attribute removes the gutter. The wrapper elements and `size-*` classes in its shadow DOM are gone (use the `container` part), and the undocumented `.debug` class is removed. Add your own vertical padding where you relied on the old block padding.
 - **Haptics:** on phones that support it (Chrome on Android), switches, checkboxes and radios give a short vibration when a person changes them, a stepped slider ticks at each step (up to 20 steps), and `wc-fab-menu` pulses when it opens. Changes from script stay silent. Set `data-haptics="off"` on `<html>` to turn them off.
 - **Date picker:** changing month moves the shown month out and the new one in from the side it comes from. With reduced motion the two months cross-fade.
 - **Tab panels:** the panel being replaced moves out while the new one moves in, instead of vanishing. With reduced motion the two cross-fade.

@@ -1,6 +1,5 @@
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
-import { classMap } from 'lit/directives/class-map.js';
 import styles from './container.scss';
 
 type ContainerSize = 'max' | 'xl' | 'lg' | 'md' | 'sm' | 'full';
@@ -9,23 +8,27 @@ type ContainerSize = 'max' | 'xl' | 'lg' | 'md' | 'sm' | 'full';
  * @label Container
  * @tag wc-container
  * @rawTag container
- * @summary A centred block that caps the width of page content at a breakpoint size and pads it.
+ * @summary A centred block that caps the width of page content at a breakpoint size and gives it side gutters.
  *
  * @overview
  * <p><code>size</code> sets the maximum width: <code>sm</code>, <code>md</code>, <code>lg</code>,
  * <code>xl</code> or <code>max</code>, from the matching <code>--container-*</code> tokens, or
  * <code>full</code> (the default) for no maximum. <code>--container-max-width</code> overrides the
- * width for any size. The content is centred and padded with <code>--container-padding</code>,
- * and gains side margins once the container is 672px wide or more (measured with a container
- * query, not the viewport).</p>
- * <p>It is layout only, with no behaviour or events.</p>
+ * width for any size.</p>
+ * <p>The content is centred and kept off the edges by a side gutter that grows with the width of the
+ * container (16px, then 24px from 672px, then 32px from 1312px; measured with a container query,
+ * not the viewport). Set <code>--container-gutter</code> to use one gutter at every width, or add
+ * <code>flush</code> to remove it. The gutter sits at the sides only; add vertical space with the
+ * content or with <code>wc-stack</code>.</p>
+ * <p>It is layout only, with no behaviour, events or semantics.</p>
  * @cssprop --container-max-width - Controls the maximum width of the container.
- * @cssprop --container-padding - Controls the padding of the container.
+ * @cssprop --container-gutter - Controls the space at the start and end of the content, at every width.
+ * @csspart container - The centred box that carries the maximum width and the gutter.
  * @tags layout
  *
  * @example
  * ```html
- * <wc-container style="width: 80%; border: 1px dotted black;" size="md">Content</wc-container>
+ * <wc-container size="md">Content</wc-container>
  * ```
  */
 export class Container extends LitElement {
@@ -38,20 +41,11 @@ export class Container extends LitElement {
   @property({ type: String, reflect: true })
   size: ContainerSize = 'full';
 
-  render() {
-    const wrapperClasses = {
-      'container-wrapper': true,
-      [`size-${this.size}`]: true,
-    };
+  /** Removes the side gutter, so the content runs to the edges of the container. */
+  @property({ type: Boolean, reflect: true })
+  flush = false;
 
-    return html`
-      <div class=${classMap(wrapperClasses)}>
-        <div class="container">
-          <div class="content">
-            <slot></slot>
-          </div>
-        </div>
-      </div>
-    `;
+  render() {
+    return html`<div class="container" part="container"><slot></slot></div>`;
   }
 }

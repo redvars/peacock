@@ -25,7 +25,7 @@ const navItems = sections.map(section => ({
 <div class="article-layout">
 
   <article class="article with-on-this-page">
-    <wc-container size="lg">
+    <wc-container size="lg" style="padding-block: var(--spacing-200);">
 
         <header class="article-header">
           {Astro.slots.has('eyebrow') && <div class="article-eyebrow text-label-large"><slot name="eyebrow" /></div>}

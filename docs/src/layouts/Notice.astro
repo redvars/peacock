@@ -6,7 +6,7 @@ const { title, description, keywords} = Astro.props.frontmatter;
 <Layout title={title} description={description} keywords={keywords}>
 
   <main>
-    <wc-container size="lg">
+    <wc-container size="lg" style="padding-block: var(--spacing-200);">
 
       <article class="markdown">
         <slot />

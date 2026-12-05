@@ -5,26 +5,54 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 ---
 
 <p>
-  <code>wc-container</code> centres page content and caps its width, so lines stay readable on
-  wide screens. <code>size</code> picks the maximum width from the container tokens:
-  <code>sm</code> (320px), <code>md</code> (672px), <code>lg</code> (1056px), <code>xl</code>
-  (1312px) or <code>max</code> (1584px). The default, <code>full</code>, has no maximum.
+  <code>wc-container</code> centres page content, caps its width and keeps it off the edges, so
+  lines stay readable on wide screens. It is a page-level wrapper: use it once around a page or
+  section, then arrange what is inside with <code>wc-stack</code> or <code>wc-grid</code>. It is
+  layout only, with no behaviour and no semantics, so put headings, landmarks and roles on the
+  content inside it.
 </p>
 
 <DemoComponentCard lang={'html'}>
   <div style='width: 100%; border: 1px dashed var(--color-outline-variant);'>
-    <wc-container size='sm'>
+    <wc-container size='md'>
       <wc-card variant='outlined'>
-        <wc-card-content>This content is at most 320px wide and centred.</wc-card-content>
+        <wc-card-content>This content is at most 672px wide and centred.</wc-card-content>
       </wc-card>
     </wc-container>
   </div>
 </DemoComponentCard>
 
-<h3>Layout</h3>
+<h3>With a stack and a grid</h3>
 <p>
-  The container only sets the width. Put a <code>wc-stack</code> or <code>wc-grid</code> inside it
-  to arrange the content, and use <code>wc-app-shell</code> for the frame of a whole app.
-  <code>--container-max-width</code> overrides the width and <code>--container-padding</code> the
-  space at the sides.
+  The container does not lay out its children. A stack gives the vertical rhythm and a grid splits
+  a section into columns.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; border: 1px dashed var(--color-outline-variant);'>
+    <wc-container size='lg'>
+      <wc-stack gap='200'>
+        <h4 class='text-title-large' style='margin: 0;'>Release notes</h4>
+        <wc-stack direction='horizontal' gap='200' collapse-below='30rem'>
+          <wc-card variant='outlined'><wc-card-content>Springs</wc-card-content></wc-card>
+          <wc-card variant='outlined'><wc-card-content>Shapes</wc-card-content></wc-card>
+          <wc-card variant='outlined'><wc-card-content>Haptics</wc-card-content></wc-card>
+        </wc-stack>
+      </wc-stack>
+    </wc-container>
+  </div>
+</DemoComponentCard>
+
+<h3>Inside an app shell</h3>
+<p>
+  <code>wc-app-shell</code> is the frame of a whole app (navigation, header and body). Put a
+  container in the body so the page content keeps a readable width next to the navigation, and
+  leave the shell to handle scrolling and the navigation.
+</p>
+
+<h3>Accessibility</h3>
+<p>
+  The container renders a plain box and adds no role, so it never changes how a screen reader
+  announces the page. Its max width is a length, not a font size, so text still reflows when people
+  zoom or raise their font size.
 </p>
