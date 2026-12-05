@@ -401,6 +401,10 @@ export class Select extends FieldBase {
   private get _displayLabel(): string {
     const firstValue = this._selectedValues[0];
     if (!firstValue) return '';
+    if (!this.multiple) {
+      const option = this._optionElements.find(opt => opt.value === firstValue);
+      if (option?.displayLabel) return option.displayLabel;
+    }
     return this._getLabelForValue(firstValue);
   }
 

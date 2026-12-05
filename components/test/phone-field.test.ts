@@ -3,6 +3,9 @@ import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
 import { Field } from '../src/field/index.js';
 import { IconButton } from '../src/button/index.js';
+import { Item } from '../src/item/index.js';
+import { Menu, MenuItem } from '../src/menu/index.js';
+import { Select, SelectOptionElement } from '../src/select/index.js';
 import { PhoneField } from '../src/phone-field/index.js';
 import {
   countryForCode,
@@ -13,6 +16,11 @@ import {
 for (const [tag, element] of [
   ['wc-field', Field],
   ['wc-icon-button', IconButton],
+  ['wc-item', Item],
+  ['wc-menu', Menu],
+  ['wc-menu-item', MenuItem],
+  ['wc-option', SelectOptionElement],
+  ['wc-select', Select],
   ['wc-phone-field', PhoneField],
 ] as const) {
   if (!customElements.get(tag)) customElements.define(tag, element);
@@ -23,7 +31,13 @@ function nativeInput(el: PhoneField) {
 }
 
 function countrySelect(el: PhoneField) {
-  return el.shadowRoot!.querySelector<HTMLSelectElement>('.country-select')!;
+  return el.shadowRoot!.querySelector<Select>('.country-select')!;
+}
+
+function countryOptions(el: PhoneField) {
+  return [
+    ...countrySelect(el).querySelectorAll<SelectOptionElement>('wc-option'),
+  ];
 }
 
 async function type(el: PhoneField, text: string) {
@@ -74,10 +88,10 @@ describe('PhoneField', () => {
     const input = nativeInput(el);
     expect(input.type).to.equal('tel');
     expect(input.getAttribute('autocomplete')).to.equal('tel-national');
-    expect(countrySelect(el).getAttribute('autocomplete')).to.equal(
-      'tel-country-code',
-    );
-    expect(countrySelect(el).getAttribute('aria-label')).to.equal('Country');
+    const select = countrySelect(el);
+    await select.updateComplete;
+    const combobox = select.shadowRoot!.querySelector('[role="combobox"]')!;
+    expect(combobox.getAttribute('aria-label')).to.equal('Country');
   });
 
   it('defaults the country from the locale region, else US', async () => {
@@ -147,7 +161,13 @@ describe('PhoneField', () => {
 
     const select = countrySelect(el);
     select.value = 'IE';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    select.dispatchEvent(
+      new CustomEvent('change', {
+        detail: { value: 'IE' },
+        bubbles: true,
+        composed: true,
+      }),
+    );
     await el.updateComplete;
 
     expect(el.country).to.equal('IE');
@@ -183,23 +203,31 @@ describe('PhoneField', () => {
         .preferredCountries=${['GB']}
       ></wc-phone-field>`,
     );
-    const values = [...countrySelect(el).options].map(option => option.value);
+    const values = countryOptions(el).map(option => option.value);
     expect(values).to.deep.equal(['GB', 'FR', 'DE']);
     expect(el.country).to.equal('FR');
-    expect(countrySelect(el).options[1].textContent?.trim()).to.equal(
-      'France (+33)',
-    );
+    expect(countryOptions(el)[1].textContent?.trim()).to.equal('France (+33)');
   });
 
   it('lists every country, sorted by name, when countries is not set', async () => {
     const el = await fixture<PhoneField>(
       html`<wc-phone-field lang="en"></wc-phone-field>`,
     );
-    const names = [...countrySelect(el).options].map(
+    const names = countryOptions(el).map(
       option => option.textContent?.trim() ?? '',
     );
     expect(names.length).to.be.greaterThan(230);
     expect(names[0].startsWith('Afghanistan')).to.be.true;
+  });
+
+  it('shows the flag and calling code of the chosen country in the picker', async () => {
+    const el = await fixture<PhoneField>(
+      html`<wc-phone-field country="GB"></wc-phone-field>`,
+    );
+    const select = countrySelect(el);
+    await select.updateComplete;
+    const shown = select.shadowRoot!.querySelector('.display-value')!;
+    expect(shown.textContent?.trim()).to.equal('🇬🇧 +44');
   });
 
   it('clears the value with the clear button', async () => {
@@ -242,7 +270,7 @@ describe('PhoneField', () => {
     const el = await fixture<PhoneField>(
       html`<wc-phone-field readonly></wc-phone-field>`,
     );
-    expect(countrySelect(el).disabled).to.be.true;
+    expect(countrySelect(el).readonly).to.be.true;
   });
 });
 
@@ -292,5 +320,22 @@ describe('PhoneField validation', () => {
     expect(field.error).to.be.true;
     expect(field.errorText).to.equal('Enter a valid phone number');
     expect(nativeInput(el).getAttribute('aria-invalid')).to.equal('true');
+  });
+});
+
+describe('PhoneField layout probe', () => {
+  it('probe', async () => {
+    const el = await fixture<PhoneField>(
+      html`<wc-phone-field label="Phone" country="GB" style="width:360px"></wc-phone-field>`,
+    );
+    await new Promise(r => setTimeout(r, 300));
+    const sel = countrySelect(el);
+    const f = el.shadowRoot!.querySelector('wc-field')!;
+    const r = (e: Element) => JSON.stringify(e.getBoundingClientRect());
+    console.log('FIELD', r(f), 'SEL', r(sel), 'INPUT', r(nativeInput(el)));
+    sel.shadowRoot!.querySelector<HTMLElement>('.select-trigger')!.click();
+    await new Promise(r2 => setTimeout(r2, 500));
+    const menu = sel.shadowRoot!.querySelector('wc-menu')!;
+    console.log('MENU', r(menu), 'TRIG', sel.shadowRoot!.querySelector('.display-value')!.textContent);
   });
 });

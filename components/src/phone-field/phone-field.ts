@@ -1,4 +1,4 @@
-import { html, nothing, type PropertyValues } from 'lit';
+import { html, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 
 import { spread } from '@/__internal/directive/spread.js';
@@ -17,6 +17,7 @@ import {
   matchCallingCode,
   nationalNumber,
 } from './countries.js';
+import type { Select } from '../select/select.js';
 import styles from './phone-field.scss';
 
 /** What `input` and `change` carry. */
@@ -71,7 +72,7 @@ interface ParsedText {
  * @fires {CustomEvent<{value: string, country: string}>} input - Dispatched as the user types or picks a country.
  * @fires {CustomEvent<{value: string, country: string}>} change - Dispatched when the number or the country is committed.
  *
- * @cssprop --phone-field-country-gap - Space between the flag, the calling code and the arrow.
+ * @cssprop --phone-field-country-gap - Space between the country picker and the number.
  *
  * @example
  * ```html
@@ -320,14 +321,14 @@ export class PhoneField extends FieldBase {
 
   private __handleCountryChange(event: Event) {
     event.stopPropagation();
-    this.country = (event.target as HTMLSelectElement).value;
+    this.country = (event.target as Select).value;
     this.__applyText(this.text);
     this.__emit('input');
     this.__emit('change');
   }
 
-  private __stopEvent(event: Event) {
-    // The select's native `input` escapes the shadow root; clicks would focus the number input.
+  private __stopClick(event: Event) {
+    // A click on the picker must not reach the field and focus the number input.
     event.stopPropagation();
   }
 
@@ -365,40 +366,34 @@ export class PhoneField extends FieldBase {
 
   private renderOption(country: string, names: Intl.DisplayNames | undefined) {
     const label = `${names?.of(country) ?? country} (+${callingCode(country)})`;
-    return html`<option value=${country} ?selected=${country === this.country}>
-      ${label}
-    </option>`;
+    return html`<wc-option
+      value=${country}
+      display-label="${flagEmoji(country)} +${callingCode(country)}"
+      >${label}</wc-option
+    >`;
   }
 
   private renderCountry() {
     const names = this.__displayNames();
     const { pinned, rest } = this.__countryOptions(names);
-    // A transparent native select lies over the flag and code: it opens the platform's list
-    // (with typeahead on the names) and screen readers announce it as a combobox.
+    // A compact wc-select shows the flag and calling code; its list shows the full names.
     return html`<span class="country" slot="field-start">
-      <span class="flag" aria-hidden="true">${flagEmoji(this.country)}</span>
-      <span class="code" aria-hidden="true">+${callingCode(this.country)}</span>
-      <wc-icon
-        class="arrow"
-        name="arrow_drop_down"
-        aria-hidden="true"
-      ></wc-icon>
-      <select
+      <wc-select
         class="country-select"
+        size=${this.size}
         aria-label=${this.i18n.t('phoneCountry')}
         autocomplete="tel-country-code"
         .value=${this.country}
-        ?disabled=${this.disabled || this.readonly}
+        ?disabled=${this.disabled}
+        ?readonly=${this.readonly}
         @change=${this.__handleCountryChange}
-        @input=${this.__stopEvent}
-        @click=${this.__stopEvent}
-        @focus=${this.handleFieldFocus}
-        @blur=${this.handleFieldFocus}
+        @input=${this.__stopClick}
+        @click=${this.__stopClick}
       >
         ${pinned.map(country => this.renderOption(country, names))}
-        ${pinned.length ? html`<hr />` : nothing}
+        ${pinned.length ? html`<wc-divider></wc-divider>` : ''}
         ${rest.map(country => this.renderOption(country, names))}
-      </select>
+      </wc-select>
     </span>`;
   }
 
