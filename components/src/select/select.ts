@@ -662,9 +662,14 @@ export class Select extends FieldBase {
           }
           break;
         }
-        const first = this._optionElements.find(
+        // Prefer an option whose label starts with the query, so "ger" picks Germany.
+        const matches = this._optionElements.filter(
           opt => !opt.filtered && !opt.disabled,
         );
+        const first =
+          matches.find(opt =>
+            opt.typeaheadText.startsWith(text.toLowerCase()),
+          ) ?? matches[0];
         if (first) this._pick(first.value);
         break;
       }
