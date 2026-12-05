@@ -5,8 +5,11 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 ---
 
 <p>
-  Use <code>wc-navigation-rail</code> for a compact vertical set of primary
-  destinations. Items stay top-aligned. Mark the page the user is on with
+  Use <code>wc-navigation-rail</code> for a vertical set of primary
+  destinations on medium and larger windows. It follows Material 3 Expressive and
+  has two forms: <code>collapsed</code> (the default, a narrow rail with each
+  label below its icon) and <code>expanded</code> (a wide rail with the label
+  beside the icon). Items stay top-aligned. Mark the page the user is on with
   <code>current</code> (it sets <code>aria-current="page"</code>); clicking an
   item makes it current and the rail fires <code>change</code> with
   <code>{'{ value, index, item }'}</code>, like <code>wc-navigation-bar</code>

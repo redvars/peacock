@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { ClassInfo } from 'lit/directives/class-map.js';
 import { observerSlotChangesWithCallback } from './utils/observe-slot-change.js';
 import { NavigationItemBase } from './navigation-item-base.js';
@@ -15,6 +15,15 @@ export abstract class IndicatorNavigationItem extends NavigationItemBase {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
+
+  // ── Properties ───────────────────────────────────────────────────────────
+
+  /**
+   * Shows the badge as a small dot without text, to flag something new. Give the item a label or
+   * the `badge` slot a text alternative if the dot's meaning matters to screen reader users.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'badge-dot' })
+  badgeDot = false;
 
   // ── State ────────────────────────────────────────────────────────────────
 
@@ -51,9 +60,20 @@ export abstract class IndicatorNavigationItem extends NavigationItemBase {
     return false;
   }
 
+  /** Whether the item uses the wide layout with the label beside the icon (expanded rail). */
+  protected get expandedLayout(): boolean {
+    return false;
+  }
+
+  protected override get hasBadge(): boolean {
+    return this.badgeDot || super.hasBadge;
+  }
+
   protected override itemClasses(): ClassInfo {
     return {
       'item-element': true,
+      'layout-expanded': this.expandedLayout,
+      'badge-dot': this.badgeDot,
       'has-label': this.hasLabel,
       'has-active-icon': this.hasActiveIcon,
     };
@@ -74,7 +94,7 @@ export abstract class IndicatorNavigationItem extends NavigationItemBase {
           </div>
           ${this.renderBadge()}
         </div>
-        <div class="label ${this.labelHidden ? 'hidden' : ''}">
+        <div class="label ${this.labelHidden ? 'visually-hidden' : ''}">
           <slot class="label-slot"></slot>
         </div>
       </div>
