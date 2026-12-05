@@ -20,6 +20,10 @@ Nothing to migrate.
 - **Typing indicator, status indicator:** the typing dots hop in turn, and a pulsing status dot swells with its ring. With reduced motion the dots light up in turn and the ring glows in place.
 - **Stat:** a new value rises into place and its change chip pops.
 - **Avatar group:** on hover the avatars fan out and the one under the pointer rises.
+- **Charts:** marks grow in one after another and overshoot a little before settling. With reduced motion the chart fades in instead of staying still.
+- **Kanban:** a lifted card grows a little; when dropped it glides from where you let go into its place and settles.
+- **Skeleton:** a soft highlight sweeps across in the reading direction and the block breathes. With reduced motion it only breathes, slowly.
+- **Spring easings:** the generated `--motion-spring-*-easing` curves now ease all the way to rest. Before, each one ended in a straight line, so sheets, drawers and anything else on a spring raced most of the way and then crawled the last stretch.
 
 ## New in 4.8: Material 3 Expressive
 

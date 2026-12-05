@@ -233,6 +233,14 @@ describe('wc-kanban', () => {
       },
     ]);
     expect(a.hasAttribute('data-dragging')).to.equal(false);
+    // The dropped card settles back from its lifted size.
+    expect(
+      a
+        .getAnimations()
+        .flatMap(x => (x.effect as KeyframeEffect).getKeyframes())
+        .map(frame => frame.scale)
+        .filter(Boolean)[0],
+    ).to.equal('1.03');
     expect(el.cards.map(item => `${item.id}:${item.columnId}`)).to.deep.equal([
       'b:todo',
       'a:doing',

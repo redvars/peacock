@@ -26,67 +26,79 @@
 }
 
 .skeleton {
-  background:  var(--skeleton-container-color);
+  background: var(--skeleton-container-color);
   overflow: hidden;
 
+  // M3 Expressive: a soft highlight sweeps across in the reading direction on an emphasized curve,
+  // and the block breathes a little between sweeps.
+  animation: skeleton-breathe 2s cubic-bezier(0.2, 0, 0, 1) infinite;
+
   &::before {
-    animation: 3s ease-in-out skeleton infinite;
-    background:  var(--skeleton-element);
-    block-size: 100%;
-    content: "";
+    content: '';
+    inset-block: 0;
+    inset-inline-start: 0;
     inline-size: 100%;
-    will-change: transform-origin, transform, opacity;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--skeleton-element) 10%, transparent) 50%,
+      transparent
+    );
+    translate: -100% 0;
+    animation: skeleton-sweep 2s cubic-bezier(0.3, 0, 0, 1) infinite;
   }
 }
 
+:host(:dir(rtl)) .skeleton::before {
+  animation-name: skeleton-sweep-rtl;
+}
 
-
-@keyframes skeleton {
+@keyframes skeleton-sweep {
   0% {
-    opacity: .3;
-    transform: scaleX(0);
-    transform-origin: left
+    translate: -100% 0;
   }
 
-  20% {
-    opacity: 1;
-    transform: scaleX(1);
-    transform-origin: left
-  }
-
-  28% {
-    transform: scaleX(1);
-    transform-origin: right
-  }
-
-  51% {
-    transform: scaleX(0);
-    transform-origin: right
-  }
-
-  58% {
-    transform: scaleX(0);
-    transform-origin: right
-  }
-
-  82% {
-    transform: scaleX(1);
-    transform-origin: right
-  }
-
-  83% {
-    transform: scaleX(1);
-    transform-origin: left
-  }
-
-  96% {
-    transform: scaleX(0);
-    transform-origin: left
-  }
-
+  70%,
   100% {
-    opacity: .3;
-    transform: scaleX(0);
-    transform-origin: left
+    translate: 100% 0;
+  }
+}
+
+@keyframes skeleton-sweep-rtl {
+  0% {
+    translate: 100% 0;
+  }
+
+  70%,
+  100% {
+    translate: -100% 0;
+  }
+}
+
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+// Reduced motion: no sweep; the block only breathes, more slowly.
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation-duration: 3s;
+  }
+
+  .skeleton::before {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton {
+    background: GrayText;
   }
 }

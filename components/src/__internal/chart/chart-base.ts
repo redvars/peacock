@@ -9,9 +9,10 @@ import {
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { BaseType, easeCubicOut, Selection } from 'd3';
+import { BaseType, easeBackOut, Selection } from 'd3';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { isRtl } from '@/__internal/i18n/locale.js';
+import { prefersReducedMotion, spring } from '@/__internal/utils/motion.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import type {
   ChartLegendMode,
@@ -24,8 +25,20 @@ import type {
 /** Number of `--color-chart-n` tokens series cycle through. */
 export const CHART_PALETTE_SIZE = 8;
 
-/** Default motion duration for enter and data-change animations. */
+/** Fallback motion duration for enter and data-change animations, when no spring token is set. */
 const DURATION = 450;
+
+/** Delay between neighbouring marks, so bars and slices arrive one after another. */
+const STAGGER = 24;
+
+/** The most a stagger may add, so long series still settle quickly. */
+const MAX_STAGGER = 240;
+
+/**
+ * M3 Expressive: marks grow past their end a little and settle back, like the spatial springs.
+ * d3 transitions need an easing function, so this stands in for the CSS spring curve.
+ */
+const SPRING_EASE = easeBackOut.overshoot(0.9);
 
 /** Tooltip offset from the pointer or anchor. */
 const TOOLTIP_OFFSET = 12;
@@ -144,7 +157,16 @@ export abstract class ChartBase extends LitElement {
         key => key === 'plotWidth' || !drawKeys.includes(key as string),
       );
       // The first draw animates the marks in; later resizes snap.
-      this.draw((!resizeOnly || !this.hasDrawn) && this.motionEnabled());
+      const wantsMotion =
+        (!resizeOnly || !this.hasDrawn) && !this.disableAnimation;
+      this.draw(wantsMotion && this.motionEnabled());
+      // Reduced motion: the marks fade in instead of growing.
+      if (wantsMotion && !this.motionEnabled() && this.svgElement.animate) {
+        this.svgElement.animate(
+          { opacity: [0, 1] },
+          spring(this, 'default', 'effects'),
+        );
+      }
       this.hasDrawn = true;
       this.drawHighlight();
     } else if (changed.has('activeIndex') || changed.has('activeSeries')) {
@@ -216,7 +238,7 @@ export abstract class ChartBase extends LitElement {
   /** Motion duration in ms, 0 when animation is off. */
   protected motionEnabled(): boolean {
     if (this.disableAnimation) return false;
-    return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return !prefersReducedMotion();
   }
 
   /**
@@ -231,10 +253,12 @@ export abstract class ChartBase extends LitElement {
       selection.interrupt();
       return selection;
     }
+    const { duration } = spring(this, 'default', 'spatial');
     return selection
       .transition()
-      .duration(DURATION)
-      .ease(easeCubicOut) as unknown as Selection<E, D, BaseType, unknown>;
+      .duration(duration || DURATION)
+      .delay((_, index) => Math.min(index * STAGGER, MAX_STAGGER))
+      .ease(SPRING_EASE) as unknown as Selection<E, D, BaseType, unknown>;
   }
 
   /** Formats a value for tooltips and value labels. */

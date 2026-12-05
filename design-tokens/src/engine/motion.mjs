@@ -72,14 +72,23 @@ export function springEasing(spring, samples = 40) {
     const value = i === samples ? 1 : springPosition(progress * duration, spring);
     points.push([round(value, 3), round(progress * 100, 1)]);
   }
-  // Drop points that lie on the line between their neighbours.
-  const kept = points.filter((point, i) => {
-    if (i === 0 || i === points.length - 1) return true;
-    const [prev, next] = [points[i - 1], points[i + 1]];
-    const expected =
-      prev[0] + ((next[0] - prev[0]) * (point[1] - prev[1])) / (next[1] - prev[1]);
-    return Math.abs(expected - point[0]) > 0.002;
-  });
+  // Drop points the straight line between the kept points around them already passes through.
+  // Each candidate is checked against the last point kept, not its neighbour, so a slowly
+  // curving tail is not flattened into one straight segment (which shows as a stall).
+  const kept = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const start = kept[kept.length - 1];
+    const end = points[i + 1];
+    const between = points.slice(points.indexOf(start) + 1, i + 1);
+    const off = between.some(
+      ([value, at]) =>
+        Math.abs(
+          start[0] + ((end[0] - start[0]) * (at - start[1])) / (end[1] - start[1]) - value,
+        ) > 0.002,
+    );
+    if (off) kept.push(points[i]);
+  }
+  kept.push(points[points.length - 1]);
   const stops = kept.map(([value, at], i) =>
     i === 0 || i === kept.length - 1 ? `${value}` : `${value} ${at}%`,
   );
