@@ -162,7 +162,16 @@ export class Field extends LitElement {
     );
   }
 
-  __handleClick() {
+  __handleClick(event?: MouseEvent) {
+    // A click on a button in the field (such as a password's show/hide toggle) keeps focus there:
+    // moving it to the control would close the button's tooltip and drop keyboard focus.
+    const target = event?.composedPath?.()[0];
+    if (
+      target instanceof Element &&
+      target.closest('button, a[href], wc-icon-button, wc-button')
+    ) {
+      return;
+    }
     // @ts-ignore
     this.host?.focus?.();
   }

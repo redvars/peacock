@@ -62,6 +62,17 @@ describe('PasswordField', () => {
     );
   });
 
+  it('keeps focus on the toggle after clicking it', async () => {
+    const el = await fixture<PasswordField>(
+      html`<wc-password-field label="Password"></wc-password-field>`,
+    );
+    const inner = toggle(el).shadowRoot!.querySelector<HTMLElement>('.button')!;
+    inner.focus();
+    inner.click();
+    await el.updateComplete;
+    expect(el.shadowRoot!.activeElement).to.equal(toggle(el));
+  });
+
   it('shows and hides the text with the toggle', async () => {
     const el = await fixture<PasswordField>(
       html`<wc-password-field value="secret"></wc-password-field>`,
