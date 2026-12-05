@@ -230,6 +230,26 @@ describe('PhoneField', () => {
     expect(shown.textContent?.trim()).to.equal('🇬🇧 +44');
   });
 
+  it('filters the country list by name, calling code and ISO code', async () => {
+    const el = await fixture<PhoneField>(
+      html`<wc-phone-field lang="en" country="GB"></wc-phone-field>`,
+    );
+    const select = countrySelect(el);
+    expect(select.search).to.equal('contains');
+    const visible = async (text: string) => {
+      (select as unknown as { _searchQuery: string })._searchQuery = text;
+      await select.updateComplete;
+      await Promise.all(countryOptions(el).map(o => o.updateComplete));
+      return countryOptions(el)
+        .filter(o => !o.filtered)
+        .map(o => o.value);
+    };
+    expect(await visible('germ')).to.deep.equal(['DE']);
+    expect(await visible('de')).to.include('DE');
+    expect(await visible('+33')).to.include('FR');
+    expect(await visible('ie')).to.include('IE');
+  });
+
   it('clears the value with the clear button', async () => {
     const el = await fixture<PhoneField>(
       html`<wc-phone-field clearable value="+442079460958"></wc-phone-field>`,
@@ -320,22 +340,5 @@ describe('PhoneField validation', () => {
     expect(field.error).to.be.true;
     expect(field.errorText).to.equal('Enter a valid phone number');
     expect(nativeInput(el).getAttribute('aria-invalid')).to.equal('true');
-  });
-});
-
-describe('PhoneField layout probe', () => {
-  it('probe', async () => {
-    const el = await fixture<PhoneField>(
-      html`<wc-phone-field label="Phone" country="GB" style="width:360px"></wc-phone-field>`,
-    );
-    await new Promise(r => setTimeout(r, 300));
-    const sel = countrySelect(el);
-    const f = el.shadowRoot!.querySelector('wc-field')!;
-    const r = (e: Element) => JSON.stringify(e.getBoundingClientRect());
-    console.log('FIELD', r(f), 'SEL', r(sel), 'INPUT', r(nativeInput(el)));
-    sel.shadowRoot!.querySelector<HTMLElement>('.select-trigger')!.click();
-    await new Promise(r2 => setTimeout(r2, 500));
-    const menu = sel.shadowRoot!.querySelector('wc-menu')!;
-    console.log('MENU', r(menu), 'TRIG', sel.shadowRoot!.querySelector('.display-value')!.textContent);
   });
 });

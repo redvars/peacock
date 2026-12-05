@@ -54,6 +54,13 @@
   --field-focused-outline-width: 0;
 
   inline-size: 7rem;
+  transition: inline-size var(--motion-spring-fast-spatial-duration)
+    var(--motion-spring-fast-spatial-easing);
+
+  // Room to type a search while the list is open.
+  &:focus-within {
+    inline-size: 12rem;
+  }
   font-variant-numeric: tabular-nums;
 }
 

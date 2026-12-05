@@ -334,7 +334,9 @@ export class Select extends FieldBase {
       opt.suggested = suggestedValues.includes(opt.value);
       const filtered =
         filtering &&
-        !(opt.textContent?.trim().toLowerCase() ?? '').includes(searchText);
+        !`${opt.textContent?.trim() ?? ''} ${opt.keywords}`
+          .toLowerCase()
+          .includes(searchText);
       if (opt.filtered !== filtered) {
         opt.filtered = filtered;
         filterChanged = true;
