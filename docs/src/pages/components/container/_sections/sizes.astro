@@ -1,0 +1,44 @@
+---
+export const title = 'Sizes';
+export const order = 200;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  <code>size</code> picks the maximum width from the container tokens: <code>sm</code> (320px),
+  <code>md</code> (672px), <code>lg</code> (1056px), <code>xl</code> (1312px) or <code>max</code>
+  (1584px). The default, <code>full</code>, has no maximum. The width includes the gutter, and the
+  box never grows wider than the space it is given. Note that <code>sm</code> is a phone-width
+  column, narrower than most page content. Use it for forms and dialogs-like layouts, and use
+  <code>md</code> or <code>lg</code> for articles and pages.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; display: grid; gap: 0.5rem;'>
+    {['sm', 'md', 'lg', 'xl', 'max', 'full'].map((size) => (
+      <div style='border: 1px dashed var(--color-outline-variant);'>
+        <wc-container size={size}>
+          <div style='background: var(--color-primary-container); color: var(--color-on-primary-container); padding: 0.5rem; border-radius: var(--shape-corner-small, 8px);'>
+            size="{size}"
+          </div>
+        </wc-container>
+      </div>
+    ))}
+  </div>
+</DemoComponentCard>
+
+<h3>Custom maximum width</h3>
+<p>
+  <code>--container-max-width</code> overrides the width for any size, for a one-off such as a
+  60ch reading column.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; border: 1px dashed var(--color-outline-variant);'>
+    <wc-container style='--container-max-width: 60ch;'>
+      <wc-card variant='outlined'>
+        <wc-card-content>A reading column that stops at 60 characters.</wc-card-content>
+      </wc-card>
+    </wc-container>
+  </div>
+</DemoComponentCard>

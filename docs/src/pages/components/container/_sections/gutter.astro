@@ -1,0 +1,54 @@
+---
+export const title = 'Gutter';
+export const order = 300;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p>
+  The container keeps its content off the left and right edges with a side gutter. It grows with
+  the width of the container, not the viewport, so a container inside a sidebar behaves the same as
+  one on a full page: <strong>16px</strong> by default, <strong>24px</strong> from 672px and
+  <strong>32px</strong> from 1312px. Resize the box below to see it change. The gutter is at the
+  sides only; it adds no space above or below.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; resize: horizontal; overflow: auto; border: 1px dashed var(--color-outline-variant);'>
+    <wc-container>
+      <div style='background: var(--color-primary-container); color: var(--color-on-primary-container); padding: 0.5rem; border-radius: var(--shape-corner-small, 8px);'>
+        The gutter is the space between the dashed edge and this block.
+      </div>
+    </wc-container>
+  </div>
+</DemoComponentCard>
+
+<h3>Fixed gutter</h3>
+<p>
+  Set <code>--container-gutter</code> to use one gutter at every width.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; border: 1px dashed var(--color-outline-variant);'>
+    <wc-container style='--container-gutter: 4rem;'>
+      <div style='background: var(--color-secondary-container); color: var(--color-on-secondary-container); padding: 0.5rem; border-radius: var(--shape-corner-small, 8px);'>
+        A 4rem gutter at every width.
+      </div>
+    </wc-container>
+  </div>
+</DemoComponentCard>
+
+<h3>Flush</h3>
+<p>
+  Add <code>flush</code> to remove the gutter, for content that should run to the edges, such as an
+  image or a table, while still being centred and capped.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; border: 1px dashed var(--color-outline-variant);'>
+    <wc-container size='md' flush>
+      <div style='background: var(--color-tertiary-container); color: var(--color-on-tertiary-container); padding: 0.5rem; border-radius: var(--shape-corner-small, 8px);'>
+        No gutter: this block touches the container's edges.
+      </div>
+    </wc-container>
+  </div>
+</DemoComponentCard>
