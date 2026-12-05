@@ -38,6 +38,11 @@
   border-inline-end: 1px solid var(--color-outline-variant);
   color: var(--color-on-surface);
 
+  // The picker has no outline of its own, so focus shows as a tint over the picker.
+  &:has(.country-select:focus-within) {
+    background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
+  }
+
   &:has(.country-select[disabled]) {
     color: var(--color-on-surface-variant);
   }
@@ -46,8 +51,9 @@
 .country-select {
   --field-container-color: transparent;
   --field-outline-width: 0;
+  --field-focused-outline-width: 0;
 
-  inline-size: 7.5rem;
+  inline-size: 7rem;
   font-variant-numeric: tabular-nums;
 }
 

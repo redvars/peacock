@@ -204,7 +204,7 @@
 
   &.focused {
     --_outline-color: var(--color-primary);
-    --_outline-width: 0.125rem;
+    --_outline-width: var(--field-focused-outline-width, 0.125rem);
   }
 
   &.has-error {

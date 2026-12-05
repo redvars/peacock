@@ -28,7 +28,8 @@ import styles from './field.scss';
  * works on any surface. The outline is 1px, 2px while focused.</p>
  *
  * @cssprop --field-container-color - The box's fill. Defaults to `surface-container-lowest` (default variant), `surface-container-highest` (filled) or none (outlined).
- * @cssprop --field-outline-width - The outline's resting width. Defaults to 1px on the outlined variant.
+  * @cssprop --field-outline-width - The outline's resting width. Defaults to 1px on the outlined variant.
+ * @cssprop --field-focused-outline-width - The outline's width while the field is focused. Defaults to 2px.
  * @cssprop --field-label-rest-top - Where the outlined label's resting line is centred, from the top of the box. Defaults to the middle; multi-line fields set it to their first line.
  *
  * @example
