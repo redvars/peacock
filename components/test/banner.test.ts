@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { expect, fixtureSync, oneEvent } from '@open-wc/testing';
+import { expect, fixtureSync, oneEvent, waitUntil } from '@open-wc/testing';
 import { Banner, bannerStorageKey } from '../src/banner/index.js';
 
 if (!customElements.get('wc-banner'))
@@ -72,7 +72,8 @@ describe('wc-banner', () => {
     const event = (await oneEvent(el, 'close')) as CustomEvent;
     expect(event.detail).to.deep.equal({ reason: 'action' });
     expect(event.bubbles && event.composed).to.be.true;
-    expect(el.hidden).to.be.true;
+    el.getAnimations().forEach(animation => animation.finish());
+    await waitUntil(() => el.hidden, 'the banner stayed');
   });
 
   it('stays when close is cancelled', async () => {
@@ -111,7 +112,8 @@ describe('wc-banner', () => {
       );
       expect(el.hidden).to.be.false;
       part(el, '.close')!.click();
-      expect(el.hidden).to.be.true;
+      el.getAnimations().forEach(animation => animation.finish());
+      await waitUntil(() => el.hidden, 'the banner stayed');
     } finally {
       Storage.prototype.getItem = getItem;
       Storage.prototype.setItem = setItem;

@@ -1,10 +1,11 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
 import styles from './stat.scss';
+import { pop, rise } from '@/__internal/utils/motion.js';
 
 /** How the change is shown: as a share of the previous value, or as an amount. */
 export type StatDeltaFormat = 'percent' | 'absolute';
@@ -200,6 +201,23 @@ export class Stat extends LitElement {
       }
     }
     return parts.filter(Boolean).join(', ');
+  }
+
+  protected override updated(changed: PropertyValues<this>) {
+    // M3 Expressive: a new value rises into place and its change chip pops, when the value changes
+    // or arrives after loading. The first render does not move.
+    const arrived =
+      changed.has('loading') &&
+      changed.get('loading') === true &&
+      !this.loading;
+    const valueChanged =
+      changed.has('value') &&
+      changed.get('value') !== undefined &&
+      !this.loading;
+    if (!arrived && !valueChanged) return;
+    const value = this.renderRoot.querySelector('.value');
+    if (value) rise(value, 12);
+    pop(this, this.renderRoot.querySelector('.change'), { from: 0.8 });
   }
 
   // ── Render helpers

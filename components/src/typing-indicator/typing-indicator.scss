@@ -31,7 +31,8 @@
     block-size: 0.375rem;
     background: var(--typing-indicator-dot-color);
     border-radius: var(--shape-corner-full);
-    animation: pulse 1.2s ease-in-out infinite;
+    // M3 Expressive: each dot hops in turn, stretching as it rises and squashing as it lands.
+    animation: typing-indicator-hop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
   }
 
   i:nth-child(2) {
@@ -43,24 +44,45 @@
   }
 }
 
-@keyframes pulse {
+@keyframes typing-indicator-hop {
   0%,
-  80%,
+  60%,
   100% {
-    opacity: 0.3;
-    transform: translateY(0);
+    opacity: 0.4;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  20% {
+    opacity: 1;
+    translate: 0 -0.25rem;
+    scale: 0.85 1.25;
   }
 
   40% {
-    opacity: 1;
-    transform: translateY(-0.125rem);
+    opacity: 0.8;
+    translate: 0 0;
+    scale: 1.2 0.8;
   }
 }
 
+@keyframes typing-indicator-fade {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+  }
+
+  20% {
+    opacity: 1;
+  }
+}
+
+// Reduced motion: the dots light up in turn without moving.
 @media (prefers-reduced-motion: reduce) {
   .dots i {
-    animation: none;
-    opacity: 0.6;
+    animation-name: typing-indicator-fade;
+    animation-timing-function: ease-in-out;
   }
 }
 
