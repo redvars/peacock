@@ -29,3 +29,19 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   <wc-avatar name='Ada Lovelace'></wc-avatar>
   <wc-avatar name='Ada Lovelace' size='lg'></wc-avatar>
 </DemoComponentCard>
+
+<h3>Shapes</h3>
+
+<p>
+  <code>shape</code> is <code>circle</code> or <code>square</code> (rounded), or one of the Material 3
+  Expressive shapes: <code>cookie</code> (nine soft lobes), <code>clover</code> (four lobes) and
+  <code>burst</code> (twelve points). Without it the theme's avatar shape applies.
+</p>
+
+<DemoComponentCard lang={'html'} inline>
+  <wc-avatar name='Ada Lovelace' size='lg' shape='circle'></wc-avatar>
+  <wc-avatar name='Ada Lovelace' size='lg' shape='square'></wc-avatar>
+  <wc-avatar name='Ada Lovelace' size='lg' shape='cookie'></wc-avatar>
+  <wc-avatar name='Grace Hopper' size='lg' shape='clover'></wc-avatar>
+  <wc-avatar name='Ada Lovelace' size='lg' shape='burst' src='/assets/img/avatar.svg'></wc-avatar>
+</DemoComponentCard>

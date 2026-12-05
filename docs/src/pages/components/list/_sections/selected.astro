@@ -35,3 +35,38 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
     </wc-list>
   </nav>
 </DemoComponentCard>
+
+<h3>Shape</h3>
+
+<p>
+  The current row rounds fully, and a pressed row rounds a little more while the press lasts, with its
+  corners morphing on the default spatial spring. Press the rows below; the current row moves with your
+  choice. Set <code>--list-item-selected-container-shape</code> and
+  <code>--list-item-pressed-container-shape</code> to change the two shapes.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-list id='list-shape-demo' variant='segmented' style='width: min(100%, 28rem);'>
+    <wc-list-item actionable current>
+      <wc-icon slot='start' name='inbox'></wc-icon>
+      Inbox
+    </wc-list-item>
+    <wc-list-item actionable>
+      <wc-icon slot='start' name='star'></wc-icon>
+      Starred
+    </wc-list-item>
+    <wc-list-item actionable>
+      <wc-icon slot='start' name='send'></wc-icon>
+      Sent
+    </wc-list-item>
+  </wc-list>
+  <script is:inline>
+    document.querySelector('#list-shape-demo').addEventListener('click', function (event) {
+      const row = event.target.closest('wc-list-item');
+      if (!row) return;
+      this.querySelectorAll('wc-list-item').forEach(item => {
+        item.current = item === row;
+      });
+    });
+  </script>
+</DemoComponentCard>
