@@ -4,8 +4,12 @@ export const order = 200;
 import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 ---
 
-<h3>Default Layout</h3>
-<p>Navigation rail items are always stacked from the top of the rail.</p>
+<h3>Collapsed</h3>
+<p>
+  The default form: a narrow rail, 96dp wide by default, with the label below
+  each icon. The current item gets the pill indicator, which grows from the
+  centre on the spatial spring.
+</p>
 
 <DemoComponentCard lang={'html'}>
   <wc-navigation-rail style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
@@ -24,8 +28,151 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   </wc-navigation-rail>
 </DemoComponentCard>
 
+<h3>Expanded</h3>
+<p>
+  <code>mode="expanded"</code> widens the rail (220dp, set with
+  <code>--nav-rail-expanded-width</code>) and puts the label beside the icon in
+  a full-width pill. Switching <code>mode</code> animates the width. Use
+  <code>toggle()</code> from a menu button to switch between the two forms.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-navigation-rail mode="expanded" style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
+    <wc-navigation-rail-item current>
+      <wc-icon slot="icon" name="home"></wc-icon>
+      Home
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item badge="3">
+      <wc-icon slot="icon" name="inbox"></wc-icon>
+      Inbox
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="bookmark"></wc-icon>
+      Saved
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="settings"></wc-icon>
+      Settings
+    </wc-navigation-rail-item>
+  </wc-navigation-rail>
+</DemoComponentCard>
+
+<h3>Menu button and FAB</h3>
+<p>
+  Put a menu button in the <code>menu</code> slot and a FAB in the
+  <code>fab</code> slot. The menu button toggles the rail between its two forms.
+  Set the FAB's <code>label</code> while the rail is expanded to show an
+  extended FAB, and clear it again when collapsed.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-navigation-rail id="navigation-rail-fab-demo" style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
+    <wc-icon-button slot="menu" variant="text" aria-label="Menu">
+      <wc-icon name="menu"></wc-icon>
+    </wc-icon-button>
+    <wc-fab slot="fab" aria-label="Compose"><wc-icon name="edit"></wc-icon></wc-fab>
+    <wc-navigation-rail-item current>
+      <wc-icon slot="icon" name="inbox"></wc-icon>
+      Inbox
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="send"></wc-icon>
+      Outbox
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="drafts"></wc-icon>
+      Drafts
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item disabled disabled-reason="The trash is empty">
+      <wc-icon slot="icon" name="delete"></wc-icon>
+      Trash
+    </wc-navigation-rail-item>
+  </wc-navigation-rail>
+  <script is:inline>
+    (function () {
+      var rail = document.querySelector('#navigation-rail-fab-demo');
+      var fab = rail.querySelector('wc-fab');
+      rail.querySelector('wc-icon-button').addEventListener('click', function () {
+        rail.toggle();
+        fab.label = rail.mode === 'expanded' ? 'Compose' : undefined;
+      });
+    })();
+  </script>
+</DemoComponentCard>
+
+<h3>Icon only</h3>
+<p>
+  <code>icon-only</code> hides the labels of a collapsed rail visually. They
+  stay in each item's accessible name, so screen readers still announce
+  "Home". Give sighted users another cue, such as a tooltip, if the icons are
+  not self-explanatory.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-navigation-rail icon-only style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
+    <wc-navigation-rail-item current>
+      <wc-icon slot="icon" name="home"></wc-icon>
+      Home
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="search"></wc-icon>
+      Search
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="bookmark"></wc-icon>
+      Saved
+    </wc-navigation-rail-item>
+  </wc-navigation-rail>
+</DemoComponentCard>
+
+<h3>Modal expanded rail</h3>
+<p>
+  With <code>modal</code>, an expanded rail overlays the page above a scrim. A
+  click on the scrim or Escape returns it to <code>collapsed</code> and fires
+  <code>close</code>. The rail does not trap focus, so keep the page behind it
+  <code>inert</code> if that matters in your app.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-button id="navigation-rail-modal-open" variant="tonal">Open modal rail</wc-button>
+  <wc-navigation-rail id="navigation-rail-modal-demo" modal>
+    <wc-icon-button slot="menu" variant="text" aria-label="Close menu">
+      <wc-icon name="menu_open"></wc-icon>
+    </wc-icon-button>
+    <wc-navigation-rail-item current>
+      <wc-icon slot="icon" name="home"></wc-icon>
+      Home
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="search"></wc-icon>
+      Search
+    </wc-navigation-rail-item>
+    <wc-navigation-rail-item>
+      <wc-icon slot="icon" name="settings"></wc-icon>
+      Settings
+    </wc-navigation-rail-item>
+  </wc-navigation-rail>
+  <script is:inline>
+    (function () {
+      var rail = document.querySelector('#navigation-rail-modal-demo');
+      // A collapsed modal rail takes no room: hide it until it is opened.
+      rail.style.display = 'none';
+      document.querySelector('#navigation-rail-modal-open').addEventListener('click', function () {
+        rail.style.display = '';
+        rail.mode = 'expanded';
+        rail.querySelector('wc-navigation-rail-item').focus();
+      });
+      rail.addEventListener('close', function () { rail.style.display = 'none'; });
+      rail.querySelector('wc-icon-button').addEventListener('click', function () {
+        rail.mode = 'collapsed';
+        rail.style.display = 'none';
+      });
+    })();
+  </script>
+</DemoComponentCard>
+
 <h3>With Divider</h3>
-<p>Enable <code>show-divider</code> to separate header content from the item list.</p>
+<p>Enable <code>show-divider</code> to separate the top slots from the item list.</p>
 
 <DemoComponentCard lang={'html'}>
   <wc-navigation-rail show-divider style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
@@ -47,33 +194,8 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   </wc-navigation-rail>
 </DemoComponentCard>
 
-<h3>With FAB Header</h3>
-<p>A FAB or other header content can be placed in the header slot above the items.</p>
-
-<DemoComponentCard lang={'html'}>
-  <wc-navigation-rail style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
-    <wc-fab slot="header" style="margin-bottom: 0.5rem;"><wc-icon name="edit"></wc-icon></wc-fab>
-    <wc-navigation-rail-item current>
-      <wc-icon slot="icon" name="inbox"></wc-icon>
-      Inbox
-    </wc-navigation-rail-item>
-    <wc-navigation-rail-item>
-      <wc-icon slot="icon" name="send"></wc-icon>
-      Outbox
-    </wc-navigation-rail-item>
-    <wc-navigation-rail-item>
-      <wc-icon slot="icon" name="drafts"></wc-icon>
-      Drafts
-    </wc-navigation-rail-item>
-    <wc-navigation-rail-item disabled>
-      <wc-icon slot="icon" name="delete"></wc-icon>
-      Trash
-    </wc-navigation-rail-item>
-  </wc-navigation-rail>
-</DemoComponentCard>
-
 <h3>With Footer Action</h3>
-<p>Use the <code>footer</code> slot for actions or secondary destinations that should stay pinned to the bottom of the rail.</p>
+<p>Use the <code>footer</code> slot for actions or secondary destinations that stay pinned to the bottom of the rail.</p>
 
 <DemoComponentCard lang={'html'}>
   <wc-navigation-rail style="height: 400px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
@@ -118,69 +240,35 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   </wc-navigation-rail>
 </DemoComponentCard>
 
-<h3>Modes</h3>
-<p>Use expanded mode to show labels and collapsed mode to keep only icons.</p>
+<h3>Badges</h3>
+<p>
+  <code>badge</code> shows a short text such as a count. <code>badge-dot</code>
+  shows a small dot without text, to flag something new. A dot says nothing to
+  a screen reader, so put what it means in the label, for example "Inbox, new
+  messages", or use the <code>badge</code> slot with text hidden from sight.
+</p>
 
 <DemoComponentCard lang={'html'}>
-  <div style="display: flex; gap: 1rem; height: 320px;">
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
-      <span class="text-label" style="font-size: 0.75rem; color: var(--color-on-surface-variant);">Expanded</span>
-      <wc-navigation-rail mode="expanded" style="height: 100%; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
-        <wc-navigation-rail-item current>
-          <wc-icon slot="icon" name="home"></wc-icon>
-          Home
-        </wc-navigation-rail-item>
-        <wc-navigation-rail-item>
-          <wc-icon slot="icon" name="search"></wc-icon>
-          Search
-        </wc-navigation-rail-item>
-        <wc-navigation-rail-item>
-          <wc-icon slot="icon" name="bookmark"></wc-icon>
-          Saved
-        </wc-navigation-rail-item>
-      </wc-navigation-rail>
-    </div>
-
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
-      <span class="text-label" style="font-size: 0.75rem; color: var(--color-on-surface-variant);">Collapsed</span>
-      <wc-navigation-rail mode="collapsed" style="height: 100%; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
-        <wc-navigation-rail-item current>
-          <wc-icon slot="icon" name="home"></wc-icon>
-          Home
-        </wc-navigation-rail-item>
-        <wc-navigation-rail-item>
-          <wc-icon slot="icon" name="search"></wc-icon>
-          Search
-        </wc-navigation-rail-item>
-        <wc-navigation-rail-item>
-          <wc-icon slot="icon" name="bookmark"></wc-icon>
-          Saved
-        </wc-navigation-rail-item>
-      </wc-navigation-rail>
-    </div>
+  <div style="display: flex; gap: 1rem;">
+    <wc-navigation-rail style="height: 260px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
+      <wc-navigation-rail-item current badge="3">
+        <wc-icon slot="icon" name="inbox"></wc-icon>
+        Inbox
+      </wc-navigation-rail-item>
+      <wc-navigation-rail-item badge-dot>
+        <wc-icon slot="icon" name="notifications"></wc-icon>
+        Alerts
+      </wc-navigation-rail-item>
+    </wc-navigation-rail>
+    <wc-navigation-rail mode="expanded" style="height: 260px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
+      <wc-navigation-rail-item current badge="3">
+        <wc-icon slot="icon" name="inbox"></wc-icon>
+        Inbox
+      </wc-navigation-rail-item>
+      <wc-navigation-rail-item badge-dot>
+        <wc-icon slot="icon" name="notifications"></wc-icon>
+        Alerts
+      </wc-navigation-rail-item>
+    </wc-navigation-rail>
   </div>
-</DemoComponentCard>
-
-<h3>Collapsed Rail</h3>
-<p>Collapsed mode keeps labels in markup for accessibility while hiding them visually.</p>
-
-<DemoComponentCard lang={'html'}>
-  <wc-navigation-rail mode="collapsed" style="height: 300px; border: 1px solid var(--color-outline-variant); border-radius: 1rem; overflow: hidden;">
-    <wc-navigation-rail-item current>
-      <wc-icon slot="icon" name="home"></wc-icon>
-      Home
-    </wc-navigation-rail-item>
-    <wc-navigation-rail-item>
-      <wc-icon slot="icon" name="search"></wc-icon>
-      Search
-    </wc-navigation-rail-item>
-    <wc-navigation-rail-item>
-      <wc-icon slot="icon" name="bookmark"></wc-icon>
-      Saved
-    </wc-navigation-rail-item>
-    <wc-navigation-rail-item>
-      <wc-icon slot="icon" name="settings"></wc-icon>
-      Settings
-    </wc-navigation-rail-item>
-  </wc-navigation-rail>
 </DemoComponentCard>

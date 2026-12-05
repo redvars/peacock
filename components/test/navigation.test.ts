@@ -140,22 +140,6 @@ describe('NavigationRail', () => {
     expect(navChanges).to.equal(0);
   });
 
-  it('collapses item labels in collapsed mode', async () => {
-    const el = await fixture<NavigationRail>(html`
-      <wc-navigation-rail mode="collapsed">
-        <wc-navigation-rail-item>A</wc-navigation-rail-item>
-      </wc-navigation-rail>
-    `);
-    const item = el.querySelector<NavigationRailItem>(
-      'wc-navigation-rail-item',
-    )!;
-    await item.updateComplete;
-    expect(item.collapsed).to.be.true;
-    expect(
-      item.shadowRoot!.querySelector('.label')!.classList.contains('hidden'),
-    ).to.be.true;
-  });
-
   it('links the disabled reason with aria-describedby', async () => {
     const item = await fixture<NavigationRailItem>(
       html`<wc-navigation-rail-item disabled disabled-reason="No access"
