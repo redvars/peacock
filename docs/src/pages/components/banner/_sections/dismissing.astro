@@ -6,8 +6,8 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 
 <p>
   <code>dismissible</code> adds a close button. Pressing it fires a cancelable <code>close</code> event
-  with <code>detail.reason</code> <code>'action'</code>, then the banner hides itself (sets
-  <code>hidden</code>). Call <code>preventDefault()</code> to keep it.
+  with <code>detail.reason</code> <code>'action'</code>, then the banner fades and folds away, so the page
+  below slides up, and hides itself (sets <code>hidden</code>). Call <code>preventDefault()</code> to keep it.
 </p>
 <p>
   <code>dismiss-key</code> remembers the dismissal in <code>localStorage</code> under

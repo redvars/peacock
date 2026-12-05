@@ -15,6 +15,11 @@ Nothing to migrate.
 - **Badge, rating, copy button:** a badge pops when its count changes, the star you pick pops, and the copy button's check or error icon pops in.
 - **PIN input:** typed characters rise into their cells, and the focused cell's indicator grows on a spring.
 - **Calendar:** Previous, Next and Today bring the new period in from the side it lies on; changing view fades. An event being moved lifts off the grid. Day numbers square off while pressed.
+- **Alert and banner:** dismissing one fades it and folds it away, so the content below slides up; `hidden` is set when the fold ends.
+- **Toasts:** when a toast joins or leaves, the others slide to their new places.
+- **Typing indicator, status indicator:** the typing dots hop in turn, and a pulsing status dot swells with its ring. With reduced motion the dots light up in turn and the ring glows in place.
+- **Stat:** a new value rises into place and its change chip pops.
+- **Avatar group:** on hover the avatars fan out and the one under the pointer rises.
 
 ## New in 4.8: Material 3 Expressive
 

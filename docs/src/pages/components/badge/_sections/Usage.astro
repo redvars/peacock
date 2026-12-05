@@ -69,3 +69,24 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 <DemoComponentCard lang={"html"} inline>
   <wc-badge value='3' label='3 unread messages'></wc-badge>
 </DemoComponentCard>
+
+<h3>Count changes</h3>
+
+<p>
+  When the count changes, or a dot appears, the badge pops in on the fast spatial spring. The first
+  render does not move.
+</p>
+
+<DemoComponentCard lang={'html'} inline>
+  <div class='badge-wrapper'>
+    <wc-icon name='notifications'></wc-icon>
+    <wc-badge id='badge-pop-demo' class='badge-anchor' value='3'></wc-badge>
+  </div>
+  <wc-button id='badge-pop-add' variant='tonal'>Add one</wc-button>
+  <script is:inline>
+    document.querySelector('#badge-pop-add').addEventListener('click', function () {
+      const badge = document.querySelector('#badge-pop-demo');
+      badge.value = String(Number(badge.value) + 1);
+    });
+  </script>
+</DemoComponentCard>

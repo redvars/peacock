@@ -45,6 +45,30 @@
   margin-inline-start: calc(-1 * var(--avatar-group-overlap));
 }
 
+// M3 Expressive: on hover the avatars fan out to a small gap on the default spatial spring, and
+// the one under the pointer rises.
+::slotted(*),
+.overflow {
+  transition:
+    margin-inline-start var(--motion-spring-default-spatial-duration)
+      var(--motion-spring-default-spatial-easing),
+    translate var(--motion-spring-fast-spatial-duration)
+      var(--motion-spring-fast-spatial-easing);
+}
+
+@media (hover: hover) {
+  .group:hover {
+    ::slotted(:not(:first-child)),
+    .overflow {
+      margin-inline-start: var(--spacing-025);
+    }
+
+    ::slotted(:hover) {
+      translate: 0 -0.125rem;
+    }
+  }
+}
+
 .overflow {
   display: inline-flex;
 }

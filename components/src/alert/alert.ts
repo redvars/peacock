@@ -4,6 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import styles from './alert.scss';
+import { collapse } from '@/__internal/utils/motion.js';
 
 type AlertIntent = 'note' | 'info' | 'success' | 'warning' | 'danger';
 
@@ -155,7 +156,10 @@ export class Alert extends LitElement {
       cancelable: true,
     });
     if (this.dispatchEvent(event)) {
-      this.hidden = true;
+      // M3 Expressive: the alert fades and folds away, so the content below slides up.
+      collapse(this).then(() => {
+        this.hidden = true;
+      });
     }
   }
 

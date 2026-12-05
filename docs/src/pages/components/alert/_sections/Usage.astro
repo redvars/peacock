@@ -31,7 +31,8 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 <p>
   Put buttons in the <code>action</code> slot. <code>dismissible</code> adds a close button: pressing it
   fires a cancelable <code>close</code> event with <code>detail.reason</code> <code>'action'</code>, then
-  the alert hides itself (sets <code>hidden</code>). Call <code>preventDefault()</code> on the event to keep
+  the alert fades and folds away, so the content below slides up, and then hides itself (sets
+  <code>hidden</code>). Call <code>preventDefault()</code> on the event to keep
   it, for example to remove it from your own state instead.
 </p>
 
@@ -40,7 +41,7 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
     <wc-button slot='action' variant='text' size='sm'>Upgrade</wc-button>
   </wc-alert>
 
-  <p id='alert-log' class='text-body'> </p>
+  <p id='alert-log' class='text-body'>Content below the alert slides up when it closes.</p>
 
   <script is:inline>
     document.querySelector('#trial-alert').addEventListener('close', event => {

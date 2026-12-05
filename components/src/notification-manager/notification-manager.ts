@@ -6,6 +6,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import type { CloseReason } from '@/__internal/controllers/overlay-controller.js';
 import type { SnackbarIntent } from '@/snackbar/snackbar.js';
 import styles from './notification-manager.scss';
+import { prefersReducedMotion, spring } from '@/__internal/utils/motion.js';
 
 /** Where the toasts stack, in logical directions. */
 export type ToastPlacement =
@@ -210,7 +211,43 @@ export class NotificationManager extends LitElement {
     super.disconnectedCallback();
   }
 
+  /** Where each toast sat before the stack changed, for the slide to the new place. */
+  private toastPositions = new Map<string, number>();
+
+  protected override willUpdate(changed: Map<PropertyKey, unknown>) {
+    super.willUpdate?.(changed);
+    if (changed.has('toasts') && this.hasUpdated) {
+      this.toastPositions = new Map(
+        Array.from(
+          this.renderRoot.querySelectorAll<HTMLElement>('[data-toast-id]'),
+          el => [el.dataset.toastId ?? '', el.getBoundingClientRect().top],
+        ),
+      );
+    }
+  }
+
+  /**
+   * M3 Expressive: when a toast joins or leaves, the others slide to their new places on the
+   * default spatial spring instead of jumping.
+   */
+  private slideToasts() {
+    const positions = this.toastPositions;
+    this.toastPositions = new Map();
+    if (!positions.size || prefersReducedMotion()) return;
+    const timing = spring(this, 'default', 'spatial');
+    this.renderRoot
+      .querySelectorAll<HTMLElement>('[data-toast-id]')
+      .forEach(el => {
+        const before = positions.get(el.dataset.toastId ?? '');
+        if (before === undefined || typeof el.animate !== 'function') return;
+        const shift = before - el.getBoundingClientRect().top;
+        if (Math.abs(shift) < 1) return;
+        el.animate({ translate: [`0 ${shift}px`, '0 0'] }, timing);
+      });
+  }
+
   protected override updated(changed: Map<PropertyKey, unknown>) {
+    if (changed.has('toasts')) this.slideToasts();
     if (changed.has('toasts')) {
       const before = (changed.get('toasts') as ToastEntry[] | undefined) ?? [];
       // A new toast brings the region back above top-layer elements opened since.

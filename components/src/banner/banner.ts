@@ -4,6 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import styles from './banner.scss';
+import { collapse } from '@/__internal/utils/motion.js';
 
 /** Meaning of a banner. Unset, the banner is neutral. */
 export type BannerIntent = 'info' | 'success' | 'warning' | 'danger';
@@ -205,7 +206,10 @@ export class Banner extends LitElement {
     });
     if (!this.dispatchEvent(event)) return;
     if (this.dismissKey) rememberDismissal(this.dismissKey);
-    this.hidden = true;
+    // M3 Expressive: the banner fades and folds away, so the page below slides up.
+    collapse(this).then(() => {
+      this.hidden = true;
+    });
   }
 
   // ── Render helpers ───────────────────────────────────────────────────────

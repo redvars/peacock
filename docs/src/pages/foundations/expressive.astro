@@ -203,12 +203,90 @@ import DemoComponentCard from '../../components/DemoComponentCard.astro';
   <section class='foundation-section' aria-labelledby='xp-date'>
     <h2 class='text-headline-small' id='xp-date'>Date picker</h2>
     <p class='text-body-large'>
-      Moving to the next or previous month slides the new month in from that side.
+      Moving to the next or previous month slides the old month out and the new one in from that side.
+      Tab panels and the calendar move the same way. With reduced motion they cross-fade.
     </p>
     <DemoComponentCard lang={'html'}>
       <wc-date-picker value='2026-12-04'></wc-date-picker>
     </DemoComponentCard>
     <a class='text-label-large' href='/components/date-picker/'>Date Picker</a>
+    <a class='text-label-large' href='/components/calendar/'>Calendar</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-shapes'>
+    <h2 class='text-headline-small' id='xp-shapes'>Expressive shapes</h2>
+    <p class='text-body-large'>
+      Avatars take the Material 3 Expressive shapes with <code>shape</code>. The current list row rounds
+      fully, and a pressed row rounds more while held.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-row'>
+        <wc-avatar name='Ada Lovelace' size='lg' shape='cookie'></wc-avatar>
+        <wc-avatar name='Grace Hopper' size='lg' shape='clover'></wc-avatar>
+        <wc-avatar name='Alan Turing' size='lg' shape='burst'></wc-avatar>
+        <wc-avatar name='Ada Lovelace' size='lg' shape='square'></wc-avatar>
+      </div>
+    </DemoComponentCard>
+    <DemoComponentCard lang={'html'}>
+      <wc-list id='xp-list' variant='segmented' style='width: min(100%, 24rem);'>
+        <wc-list-item actionable current>Inbox</wc-list-item>
+        <wc-list-item actionable>Starred</wc-list-item>
+        <wc-list-item actionable>Sent</wc-list-item>
+      </wc-list>
+      <script is:inline>
+        document.querySelector('#xp-list').addEventListener('click', function (event) {
+          const row = event.target.closest('wc-list-item');
+          if (!row) return;
+          this.querySelectorAll('wc-list-item').forEach(item => {
+            item.current = item === row;
+          });
+        });
+      </script>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/avatar/'>Avatar</a>
+    <a class='text-label-large' href='/components/list/'>List</a>
+  </section>
+
+  <section class='foundation-section' aria-labelledby='xp-feedback'>
+    <h2 class='text-headline-small' id='xp-feedback'>Feedback that moves</h2>
+    <p class='text-body-large'>
+      Counts and values pop or rise when they change, typing dots hop, a picked star pops, and a dismissed
+      alert folds away so the content below slides up.
+    </p>
+    <DemoComponentCard lang={'html'}>
+      <div class='xp-stack'>
+        <div class='xp-row'>
+          <wc-stat id='xp-stat' label='Orders today' value='128' previous='120' style='min-width: 14rem;'></wc-stat>
+          <span style='position: relative; display: inline-flex;'>
+            <wc-icon name='notifications'></wc-icon>
+            <wc-badge id='xp-badge' value='3' style='position: absolute; inset-block-start: -0.25rem; inset-inline-start: 0.75rem;'></wc-badge>
+          </span>
+          <wc-button id='xp-feedback-next' variant='tonal'>New order</wc-button>
+        </div>
+        <div class='xp-row'>
+          <wc-rating label='Your rating'></wc-rating>
+          <wc-typing-indicator label='Writing a reply'></wc-typing-indicator>
+          <wc-status-indicator intent='success' label='Live' pulse></wc-status-indicator>
+        </div>
+        <wc-alert id='xp-alert' intent='info' dismissible description='Close me: the line below slides up.'></wc-alert>
+        <p class='text-body-medium'>Content below the alert.</p>
+        <wc-button id='xp-alert-reset' variant='text' size='sm'>Show the alert again</wc-button>
+      </div>
+      <script is:inline>
+        document.querySelector('#xp-feedback-next').addEventListener('click', function () {
+          const stat = document.querySelector('#xp-stat');
+          const badge = document.querySelector('#xp-badge');
+          stat.value = Number(stat.value) + Math.ceil(Math.random() * 9);
+          badge.value = String(Number(badge.value) + 1);
+        });
+        document.querySelector('#xp-alert-reset').addEventListener('click', function () {
+          document.querySelector('#xp-alert').hidden = false;
+        });
+      </script>
+    </DemoComponentCard>
+    <a class='text-label-large' href='/components/stat/'>Stat</a>
+    <a class='text-label-large' href='/components/badge/'>Badge</a>
+    <a class='text-label-large' href='/components/alert/'>Alert</a>
   </section>
 
   <section class='foundation-section' aria-labelledby='xp-contrast'>

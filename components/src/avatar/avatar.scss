@@ -60,7 +60,7 @@
 
 // ── Shape ──────────────────────────────────────────────────────────────
 // M3 Expressive shapes: `circle` (default, from the theme), `square` (rounded square) and three
-// shapes cut with a mask: `cookie` (9 soft lobes), `clover` (4 lobes) and `burst` (12 points).
+// shapes cut with a mask: `cookie` (9 soft lobes), `clover` (4 round leaves) and `burst` (12 points).
 :host([shape='square']) {
   --avatar-container-shape: var(--shape-corner-medium);
 }
@@ -76,7 +76,7 @@
 
 :host([shape='clover']) .avatar {
   border-radius: 0;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50.0 0.0L52.2 0.2L54.3 0.7L56.4 1.5L58.4 2.6L60.2 4.0L61.9 5.6L63.5 7.3L64.8 9.2L66.1 11.2L67.2 13.2L68.1 15.2L69.0 17.1L69.8 18.9L70.6 20.6L71.4 22.2L72.2 23.6L73.1 24.8L74.0 26.0L75.2 26.9L76.4 27.8L77.8 28.6L79.4 29.4L81.1 30.2L82.9 31.0L84.8 31.9L86.8 32.8L88.8 33.9L90.8 35.2L92.7 36.5L94.4 38.1L96.0 39.8L97.4 41.6L98.5 43.6L99.3 45.7L99.8 47.8L100.0 50.0L99.8 52.2L99.3 54.3L98.5 56.4L97.4 58.4L96.0 60.2L94.4 61.9L92.7 63.5L90.8 64.8L88.8 66.1L86.8 67.2L84.8 68.1L82.9 69.0L81.1 69.8L79.4 70.6L77.8 71.4L76.4 72.2L75.2 73.1L74.0 74.0L73.1 75.2L72.2 76.4L71.4 77.8L70.6 79.4L69.8 81.1L69.0 82.9L68.1 84.8L67.2 86.8L66.1 88.8L64.8 90.8L63.5 92.7L61.9 94.4L60.2 96.0L58.4 97.4L56.4 98.5L54.3 99.3L52.2 99.8L50.0 100.0L47.8 99.8L45.7 99.3L43.6 98.5L41.6 97.4L39.8 96.0L38.1 94.4L36.5 92.7L35.2 90.8L33.9 88.8L32.8 86.8L31.9 84.8L31.0 82.9L30.2 81.1L29.4 79.4L28.6 77.8L27.8 76.4L26.9 75.2L26.0 74.0L24.8 73.1L23.6 72.2L22.2 71.4L20.6 70.6L18.9 69.8L17.1 69.0L15.2 68.1L13.2 67.2L11.2 66.1L9.2 64.8L7.3 63.5L5.6 61.9L4.0 60.2L2.6 58.4L1.5 56.4L0.7 54.3L0.2 52.2L0.0 50.0L0.2 47.8L0.7 45.7L1.5 43.6L2.6 41.6L4.0 39.8L5.6 38.1L7.3 36.5L9.2 35.2L11.2 33.9L13.2 32.8L15.2 31.9L17.1 31.0L18.9 30.2L20.6 29.4L22.2 28.6L23.6 27.8L24.8 26.9L26.0 26.0L26.9 24.8L27.8 23.6L28.6 22.2L29.4 20.6L30.2 18.9L31.0 17.1L31.9 15.2L32.8 13.2L33.9 11.2L35.2 9.2L36.5 7.3L38.1 5.6L39.8 4.0L41.6 2.6L43.6 1.5L45.7 0.7L47.8 0.2Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='27' cy='27' r='27'/%3E%3Ccircle cx='73' cy='27' r='27'/%3E%3Ccircle cx='27' cy='73' r='27'/%3E%3Ccircle cx='73' cy='73' r='27'/%3E%3Ccircle cx='50' cy='50' r='24'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 :host([shape='burst']) .avatar {

@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixture, expect } from '@open-wc/testing';
+import { fixture, expect, waitUntil } from '@open-wc/testing';
 import { Alert } from '../src/alert/alert.js';
 
 if (!customElements.get('wc-alert')) {
@@ -135,7 +135,10 @@ describe('Alert', () => {
       close?.click();
 
       expect(reason).to.equal('action');
-      expect(el.hidden).to.equal(true);
+      // It folds away first, then hides.
+      expect(el.getAnimations().length).to.be.greaterThan(0);
+      el.getAnimations().forEach(animation => animation.finish());
+      await waitUntil(() => el.hidden, 'the alert stayed');
       expect(getComputedStyle(el).display).to.equal('none');
     });
 
