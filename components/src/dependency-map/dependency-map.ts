@@ -908,10 +908,27 @@ export class DependencyMap extends DiagramCanvasBase {
     const dx = toward.x - c.x;
     const dy = toward.y - c.y;
     if (!dx && !dy) return c;
-    const scale = Math.min(
-      dx ? (s.width / 2 + 4) / Math.abs(dx) : Infinity,
-      dy ? (s.height / 2 + 4) / Math.abs(dy) : Infinity,
-    );
+    // Nodes are pills, so find the boundary of a stadium shape (plus a small
+    // gap) rather than of its bounding box; otherwise lines stop short of the
+    // rounded ends or run under them.
+    const gap = 3;
+    const hw = s.width / 2 + gap;
+    const hh = s.height / 2 + gap;
+    const r = hh;
+    const inside = (t: number) => {
+      const px = Math.abs(dx * t);
+      const py = Math.abs(dy * t);
+      const cx = Math.max(0, px - (hw - r));
+      return cx * cx + py * py <= r * r;
+    };
+    let lo = 0;
+    let hi = Math.max(1, hw / (Math.abs(dx) || 1), hh / (Math.abs(dy) || 1)) * 1.5;
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inside(mid)) lo = mid;
+      else hi = mid;
+    }
+    const scale = lo;
     return { x: c.x + dx * scale, y: c.y + dy * scale };
   }
 
@@ -931,10 +948,20 @@ export class DependencyMap extends DiagramCanvasBase {
         const start = this.exitPoint(e.source, ctrl);
         const end = this.exitPoint(e.target, ctrl);
         const width =
-          1.5 + 4 * (Math.log10(1 + e.rps) / Math.log10(1 + maxRps));
+          1.25 + 2.25 * (Math.log10(1 + e.rps) / Math.log10(1 + maxRps));
         const angle = Math.atan2(end.y - ctrl.y, end.x - ctrl.x);
-        const size = 6 + width;
-        const tip = `M ${end.x} ${end.y} L ${end.x - size * Math.cos(angle - 0.45)} ${end.y - size * Math.sin(angle - 0.45)} L ${end.x - size * Math.cos(angle + 0.45)} ${end.y - size * Math.sin(angle + 0.45)} Z`;
+        const ux = Math.cos(angle);
+        const uy = Math.sin(angle);
+        const headLen = 9 + width;
+        const headHalf = 4 + width * 0.8;
+        // The line stops inside the head so a thick stroke never blunts the tip.
+        const lineEnd = {
+          x: end.x - ux * headLen * 0.7,
+          y: end.y - uy * headLen * 0.7,
+        };
+        const bx = end.x - ux * headLen;
+        const by = end.y - uy * headLen;
+        const tip = `M ${end.x} ${end.y} L ${bx - uy * headHalf} ${by + ux * headHalf} L ${bx + uy * headHalf} ${by - ux * headHalf} Z`;
         const onImpact =
           !!impact &&
           impact.has(e.source) &&
@@ -944,10 +971,10 @@ export class DependencyMap extends DiagramCanvasBase {
         if (e.status === 'down' || e.errorRate >= 0.05) tone = 'is-error';
         else if (e.status === 'degraded' || e.errorRate >= 0.01)
           tone = 'is-warning';
-        const d = `M ${start.x} ${start.y} Q ${ctrl.x} ${ctrl.y} ${end.x} ${end.y}`;
+        const d = `M ${start.x} ${start.y} Q ${ctrl.x} ${ctrl.y} ${lineEnd.x} ${lineEnd.y}`;
         const mid = {
-          x: (start.x + 2 * ctrl.x + end.x) / 4,
-          y: (start.y + 2 * ctrl.y + end.y) / 4,
+          x: (start.x + 2 * ctrl.x + lineEnd.x) / 4,
+          y: (start.y + 2 * ctrl.y + lineEnd.y) / 4,
         };
         const showCount = e.edges.length > 1;
         return svg`<g class=${classMap({
