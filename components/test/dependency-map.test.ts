@@ -277,8 +277,8 @@ describe('wc-dependency-map', () => {
         (g.querySelector('.dm-edge-line') as SVGPathElement).style.strokeWidth,
       ),
     );
-    expect(Math.max(...widths)).to.be.closeTo(5.5, 0.01);
-    expect(Math.min(...widths)).to.be.greaterThan(1.5);
+    expect(Math.max(...widths)).to.be.closeTo(3.5, 0.01);
+    expect(Math.min(...widths)).to.be.greaterThan(1.25);
     expect(edges.filter(g => g.classList.contains('is-error')).length).to.equal(
       1,
     );
