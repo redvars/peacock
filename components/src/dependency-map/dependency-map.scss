@@ -164,7 +164,7 @@
 .dm-edge-line {
   fill: none;
   stroke: var(--_edge);
-  stroke-linecap: round;
+  stroke-linecap: butt;
 
   .is-down & {
     stroke-dasharray: 6 6;
@@ -173,6 +173,9 @@
 
 .dm-edge-tip {
   fill: var(--_edge);
+  stroke: var(--_edge);
+  stroke-width: 1;
+  stroke-linejoin: round;
 }
 
 .dm-edge-hit {
