@@ -4,6 +4,15 @@
 
 :host {
   display: block;
+  // The alert lays out by its own width, not the viewport's: the action area moves under the
+  // text when the alert is narrow.
+  container-type: inline-size;
+
+  --alert-container-color: var(--color-surface-container-high);
+  --alert-label-text-color: var(--color-on-surface);
+  --alert-description-text-color: var(--color-on-surface-variant);
+  --alert-icon-color: var(--color-on-surface-variant);
+  --alert-border-radius: var(--shape-corner-large);
 }
 
 :host([hidden]) {
@@ -11,16 +20,16 @@
 }
 
 .alert {
-  align-items: flex-start;
+  align-items: start;
   background: var(--alert-container-color);
   border-radius: var(--alert-border-radius);
+  column-gap: var(--spacing-150);
   display: grid;
-  gap: var(--spacing-100);
-  // Icon and content, then the action area and close button when present, all in one row.
-  grid-auto-columns: auto;
-  grid-auto-flow: column;
-  grid-template-columns: auto 1fr;
-  padding: var(--spacing-200);
+  grid-template-areas: 'icon content actions close';
+  grid-template-columns: auto 1fr auto auto;
+  padding-block: var(--spacing-150);
+  padding-inline: var(--spacing-200);
+  row-gap: var(--spacing-050);
 }
 
 .alert-icon {
@@ -29,14 +38,20 @@
   // wc-icon paints with --icon-color, which the page sets; follow the alert's intent instead.
   --icon-color: var(--alert-icon-color);
   display: inline-flex;
+  grid-area: icon;
   justify-content: center;
   --icon-size: 1.5rem;
 }
 
 .alert-content {
+  grid-area: content;
+  min-inline-size: 0;
+  // Centers the 1.25rem text line on the 1.5rem icon.
+  padding-block: 0.125rem;
+
   .alert-label {
     display: inline;
-    @include mixin.get-typography(label-large);
+    @include mixin.get-typography(title-small);
     color: var(--alert-label-text-color);
     margin-inline-end: var(--spacing-050);
   }
@@ -48,12 +63,15 @@
   }
 }
 
+// The small buttons are 40px tall (a 40px touch target). Their margin takes the extra height back
+// so a button never makes the alert taller than its text and icon.
 .alert-actions {
   align-items: center;
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--spacing-100);
-  margin-block: calc(-1 * var(--spacing-050));
+  grid-area: actions;
+  margin-block: calc(-1 * var(--spacing-100));
 }
 
 .alert-actions[hidden] {
@@ -61,19 +79,31 @@
 }
 
 .alert-close {
-  margin-block: calc(-1 * var(--spacing-050));
+  grid-area: close;
+  margin-block: calc(-1 * var(--spacing-100));
+  // Pull the 40px target into the padding so the icon lines up with the alert's edge.
+  margin-inline-end: calc(-1 * var(--spacing-100));
   --text-button-label-text-color: var(--alert-icon-color);
 }
 
-// Default styles for the alert and content. These will be overridden by the intent-specific styles below.
-:host {
-  --alert-container-color: var(--color-tertiary-container);
-  --alert-label-text-color: var(--color-on-tertiary-container);
-  --alert-description-text-color: var(--color-on-tertiary-container);
-  --alert-icon-color: var(--color-on-tertiary-container);
-  --alert-border-radius: var(--shape-corner-small);
+// Narrow: the actions drop under the text, aligned with it, instead of squeezing it.
+@container (max-inline-size: 28rem) {
+  .alert {
+    grid-template-areas:
+      'icon content close'
+      '. actions actions';
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .alert-actions {
+    justify-self: start;
+    margin-block-end: calc(-1 * var(--spacing-100));
+    margin-block-start: 0;
+    margin-inline-start: calc(-1 * var(--spacing-100));
+  }
 }
 
+// Intents. `note`, the default, is a neutral surface; the others use their container role.
 .alert.info,
 .alert-content.info {
   --alert-container-color: var(--color-primary-container);
