@@ -4,7 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import styles from './alert.scss';
-import { collapse } from '@/__internal/utils/motion.js';
+import { collapse, rise } from '@/__internal/utils/motion.js';
 
 type AlertIntent = 'note' | 'info' | 'success' | 'warning' | 'danger';
 
@@ -41,15 +41,18 @@ const INTENT_ICONS: Record<AlertIntent, string> = {
  * @overview
  * <p>An alert is part of the page. For a transient message use <code>wc-snackbar</code>, or
  * <code>wc-notification-manager</code> for a queue of them.</p>
+ * <p>An alert is compact: its height is its text and icon, and an action or close button does not
+ * make it taller. When the alert is narrow the action moves under the text.</p>
  * <p>An alert is not a live region by default, so an alert that is on the page when it loads is
  * read in the normal reading order and not announced. Set <code>live="polite"</code> (status) or
- * <code>live="assertive"</code> (alert) on an alert you add or change while the page is in use.</p>
+ * <code>live="assertive"</code> (alert) on an alert you add or change while the page is in use. A live
+ * alert also rises and fades in on springs when it is first shown; other alerts do not animate.</p>
  * <p>With <code>dismissible</code> a close button fires a cancelable <code>close</code> event with
  * <code>reason: 'action'</code> and then hides the alert (sets <code>hidden</code>). Call
  * <code>preventDefault()</code> on the event to keep it, for example to remove it yourself.</p>
  *
  * @slot - The description. Overrides `description`.
- * @slot label - The label before the description. Overrides the intent's label.
+ * @slot label - The label before the description, without a trailing colon. Overrides the intent's label.
  * @slot icon - The leading icon. Overrides the intent's icon.
  * @slot action - Buttons at the end of the alert, for example `<wc-button variant="text" size="sm">`.
  *
@@ -59,7 +62,7 @@ const INTENT_ICONS: Record<AlertIntent, string> = {
  * @cssprop --alert-label-text-color - Label text color.
  * @cssprop --alert-description-text-color - Description text color.
  * @cssprop --alert-icon-color - Icon color.
- * @cssprop --alert-border-radius - Border radius of the alert surface.
+ * @cssprop --alert-border-radius - Border radius of the alert surface (large corner by default).
  *
  * @example
  * ```html
@@ -120,6 +123,14 @@ export class Alert extends LitElement {
 
   /** Peacock's strings for the intent labels and the close button. */
   private readonly i18n = new I18nController(this);
+
+  // ── Lifecycle ────────────────────────────────────────────────────────────
+
+  protected firstUpdated() {
+    // M3 Expressive entrance, only for an alert added while the page is in use. One that loads
+    // with the page should not move.
+    if (this.live) rise(this, 8);
+  }
 
   // ── Private methods ──────────────────────────────────────────────────────
 
@@ -185,7 +196,7 @@ export class Alert extends LitElement {
 
         <div class=${classMap({ 'alert-content': true, [intent]: true })}>
           <div class="alert-label">
-            <slot name="label">${this.resolvedLabel}:</slot>
+            <slot name="label">${this.resolvedLabel}</slot>
           </div>
 
           <div class="alert-description">

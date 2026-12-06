@@ -21,7 +21,7 @@ describe('Alert', () => {
     const description =
       root?.querySelector('.alert-description')?.textContent ?? '';
 
-    expect(label.trim()).to.equal('Note:');
+    expect(label.trim()).to.equal('Note');
     expect(description.trim()).to.equal(
       'Use semantic roles with adequate contrast.',
     );
@@ -43,7 +43,7 @@ describe('Alert', () => {
   it('supports custom slot content', async () => {
     const el = await fixture<Alert>(html`
       <wc-alert>
-        <span slot="label">Heads up:</span>
+        <span slot="label">Heads up</span>
         <span slot="icon">priority_high</span>
         Custom description via slot
       </wc-alert>
@@ -62,7 +62,7 @@ describe('Alert', () => {
         .join('')
         .trim();
 
-    expect(assignedText('slot[name="label"]')).to.equal('Heads up:');
+    expect(assignedText('slot[name="label"]')).to.equal('Heads up');
     expect(assignedText('slot[name="icon"]')).to.equal('priority_high');
     expect(assignedText('slot:not([name])')).to.equal(
       'Custom description via slot',
@@ -77,7 +77,7 @@ describe('Alert', () => {
       const surface = el.shadowRoot?.querySelector('.alert');
       expect(surface?.classList.contains('danger')).to.equal(true);
       const label = el.shadowRoot?.querySelector('.alert-label')?.textContent;
-      expect(label?.trim()).to.equal('Error:');
+      expect(label?.trim()).to.equal('Error');
       expect(
         el.shadowRoot?.querySelector('wc-icon')?.getAttribute('name'),
       ).to.equal('error');
@@ -166,6 +166,51 @@ describe('Alert', () => {
     expect(
       empty.shadowRoot?.querySelector<HTMLElement>('.alert-actions')?.hidden,
     ).to.equal(true);
+  });
+
+  it('does not get taller with an action or a close button', async () => {
+    const plain = await fixture<Alert>(
+      html`<wc-alert description="Your trial ends soon."></wc-alert>`,
+    );
+    const full = await fixture<Alert>(html`
+      <wc-alert dismissible description="Your trial ends soon.">
+        <wc-button slot="action" variant="text" size="sm">Upgrade</wc-button>
+      </wc-alert>
+    `);
+    await full.updateComplete;
+    // wc-button and wc-icon-button may not be defined in this test, so allow the 40px targets
+    // to be counted but not to add more than a few pixels over the plain alert.
+    expect(full.getBoundingClientRect().height).to.be.at.most(
+      plain.getBoundingClientRect().height + 4,
+    );
+  });
+
+  it('moves the action under the text when narrow', async () => {
+    const el = await fixture<Alert>(html`
+      <div style="width: 20rem">
+        <wc-alert description="Your trial ends soon.">
+          <button slot="action">Upgrade</button>
+        </wc-alert>
+      </div>
+    `);
+    const alert = el.querySelector<Alert>('wc-alert')!;
+    await alert.updateComplete;
+    const content = alert.shadowRoot!.querySelector('.alert-content')!;
+    const actions = alert.shadowRoot!.querySelector('.alert-actions')!;
+    expect(actions.getBoundingClientRect().top).to.be.at.least(
+      content.getBoundingClientRect().bottom - 1,
+    );
+  });
+
+  it('animates in only when it is a live alert', async () => {
+    const quiet = await fixture<Alert>(
+      html`<wc-alert description="x"></wc-alert>`,
+    );
+    expect(quiet.getAnimations().length).to.equal(0);
+    const live = await fixture<Alert>(
+      html`<wc-alert live="polite" description="x"></wc-alert>`,
+    );
+    expect(live.getAnimations().length).to.be.greaterThan(0);
   });
 
   it('keeps the description visible next to an action', async () => {

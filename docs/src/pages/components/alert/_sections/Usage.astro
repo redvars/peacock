@@ -11,19 +11,26 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-alert
-    description='These color roles were chosen to create design coherence and familiarity.'>
-  </wc-alert>
+  <div style='width: 100%; display: flex; flex-direction: column; gap: 1rem;'>
+    <wc-alert
+      description='These color roles were chosen to create design coherence and familiarity.'>
+    </wc-alert>
+  </div>
 </DemoComponentCard>
 
-<p>Use slots to customize icon, label, and content.</p>
+<p>
+  Use slots to customize the icon, label (without a trailing colon) and content. An alert is compact: its height is
+  its text and icon, so an action or close button does not make it taller.
+</p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-alert>
-    <wc-icon slot='icon' name='campaign'></wc-icon>
-    <span slot='label'>Announcement:</span>
-    Scheduled maintenance starts at 12:00 UTC.
-  </wc-alert>
+  <div style='width: 100%; display: flex; flex-direction: column; gap: 1rem;'>
+    <wc-alert>
+      <wc-icon slot='icon' name='campaign'></wc-icon>
+      <span slot='label'>Announcement</span>
+      Scheduled maintenance starts at 12:00 UTC.
+    </wc-alert>
+  </div>
 </DemoComponentCard>
 
 <h3>Actions and closing</h3>
@@ -37,17 +44,34 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-alert id='trial-alert' intent='warning' dismissible description='Your trial ends in 3 days.'>
-    <wc-button slot='action' variant='text' size='sm'>Upgrade</wc-button>
-  </wc-alert>
+  <div style='width: 100%; display: flex; flex-direction: column; gap: 1rem;'>
+    <wc-alert id='trial-alert' intent='warning' dismissible description='Your trial ends in 3 days.'>
+      <wc-button slot='action' variant='text' size='sm'>Upgrade</wc-button>
+    </wc-alert>
 
-  <p id='alert-log' class='text-body'>Content below the alert slides up when it closes.</p>
+    <p id='alert-log' class='text-body'>Content below the alert slides up when it closes.</p>
 
-  <script is:inline>
-    document.querySelector('#trial-alert').addEventListener('close', event => {
-      document.querySelector('#alert-log').textContent = `Alert closed (${event.detail.reason})`;
-    });
-  </script>
+    <script is:inline>
+      document.querySelector('#trial-alert').addEventListener('close', event => {
+        document.querySelector('#alert-log').textContent = `Alert closed (${event.detail.reason})`;
+      });
+    </script>
+  </div>
+</DemoComponentCard>
+
+<h3>Narrow alerts</h3>
+
+<p>
+  The alert lays out by its own width. Below 28rem the action area moves under the text, aligned with it, so the
+  text keeps its width.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; max-width: 22rem; margin-inline: auto;'>
+    <wc-alert intent='info' dismissible description='A new version is available. Reload to update.'>
+      <wc-button slot='action' variant='text' size='sm'>Reload</wc-button>
+    </wc-alert>
+  </div>
 </DemoComponentCard>
 
 <h3>Announcing</h3>
@@ -56,9 +80,12 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   An alert is not a live region by default, so an alert that is there when the page loads is read in the
   normal order instead of being announced. For an alert you add or change while the page is in use, set
   <code>live='polite'</code> (<code>role="status"</code>) or, for urgent messages only,
-  <code>live='assertive'</code> (<code>role="alert"</code>).
+  <code>live='assertive'</code> (<code>role="alert"</code>). A live alert also rises and fades in on springs when it first appears; one that is on
+  the page when it loads does not move.
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-alert live='polite' intent='success' description='Your changes were saved.'></wc-alert>
+  <div style='width: 100%; display: flex; flex-direction: column; gap: 1rem;'>
+    <wc-alert live='polite' intent='success' description='Your changes were saved.'></wc-alert>
+  </div>
 </DemoComponentCard>
