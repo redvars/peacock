@@ -23,8 +23,8 @@ function art(el: Illustration) {
 }
 
 describe('Illustration', () => {
-  it('ships eighteen illustrations', () => {
-    expect(illustrationNames).to.have.length(18);
+  it('ships thirty illustrations', () => {
+    expect(illustrationNames).to.have.length(30);
   });
 
   for (const name of illustrationNames) {

@@ -20,6 +20,18 @@ export const illustrationNames = [
   'empty-cart',
   'no-team',
   'coming-soon',
+  'no-cases',
+  'all-clear',
+  'no-events',
+  'no-tasks',
+  'no-articles',
+  'no-data',
+  'assistant',
+  'session-expired',
+  'verify-code',
+  'email-sent',
+  'no-favorites',
+  'no-integrations',
 ] as const;
 
 /** The name of an illustration Peacock ships. */
@@ -55,6 +67,18 @@ const builtIn: Record<IllustrationName, () => Promise<ArtModule>> = {
   'empty-cart': () => import('./art/empty-cart.js'),
   'no-team': () => import('./art/no-team.js'),
   'coming-soon': () => import('./art/coming-soon.js'),
+  'no-cases': () => import('./art/no-cases.js'),
+  'all-clear': () => import('./art/all-clear.js'),
+  'no-events': () => import('./art/no-events.js'),
+  'no-tasks': () => import('./art/no-tasks.js'),
+  'no-articles': () => import('./art/no-articles.js'),
+  'no-data': () => import('./art/no-data.js'),
+  assistant: () => import('./art/assistant.js'),
+  'session-expired': () => import('./art/session-expired.js'),
+  'verify-code': () => import('./art/verify-code.js'),
+  'email-sent': () => import('./art/email-sent.js'),
+  'no-favorites': () => import('./art/no-favorites.js'),
+  'no-integrations': () => import('./art/no-integrations.js'),
 };
 
 const registered = new Map<string, IllustrationArt>();

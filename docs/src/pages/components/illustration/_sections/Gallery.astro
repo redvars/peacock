@@ -2,46 +2,83 @@
 export const title = 'Gallery';
 export const order = 200;
 
-const illustrations = [
-  ['empty', 'Nothing here yet: a list, table or dashboard with no data.'],
-  ['no-results', 'A search or filter found nothing.'],
-  ['empty-inbox', 'Inbox zero: every item handled.'],
-  ['no-notifications', 'No notifications.'],
-  ['no-messages', 'No messages or comments yet.'],
-  ['no-files', 'An empty folder.'],
-  ['upload', 'A drop zone: drag files here.'],
-  ['not-found', 'Page not found (404).'],
-  ['server-error', 'Something broke on our side (500).'],
-  ['error', 'Something went wrong, for inline errors.'],
-  ['no-access', 'No permission (403) or locked content.'],
-  ['offline', 'No connection.'],
-  ['maintenance', 'Scheduled maintenance or downtime.'],
-  ['success', 'Done, all set, payment complete.'],
-  ['welcome', 'Onboarding: welcome, get started.'],
-  ['empty-cart', 'An empty shopping cart.'],
-  ['no-team', 'No teammates yet: invite people.'],
-  ['coming-soon', 'A feature that is not ready yet.'],
+const groups = [
+  {
+    title: 'Empty states',
+    items: [
+      ['empty', 'Nothing here yet: a list, table or dashboard with no data.'],
+      ['no-results', 'A search or filter found nothing.'],
+      ['empty-inbox', 'Inbox zero: every item handled.'],
+      ['no-notifications', 'No notifications.'],
+      ['no-messages', 'No messages or comments yet.'],
+      ['no-files', 'An empty folder.'],
+      ['no-cases', 'No cases or tickets assigned to you.'],
+      ['no-events', 'An empty calendar day or agenda.'],
+      ['no-tasks', 'An empty board or task list.'],
+      ['no-articles', 'No knowledge articles or documentation yet.'],
+      ['no-data', 'A chart or report with no data to plot.'],
+      ['no-favorites', 'Nothing starred or bookmarked yet.'],
+      ['no-integrations', 'No connected apps or integrations.'],
+      ['no-team', 'No teammates yet: invite people.'],
+      ['empty-cart', 'An empty shopping cart.'],
+    ],
+  },
+  {
+    title: 'Errors and system status',
+    items: [
+      ['not-found', 'Page not found (404).'],
+      ['server-error', 'Something broke on our side (500).'],
+      ['error', 'Something went wrong, for inline errors.'],
+      ['offline', 'No connection.'],
+      ['maintenance', 'Scheduled maintenance or downtime.'],
+      ['coming-soon', 'A feature that is not ready yet.'],
+    ],
+  },
+  {
+    title: 'Access and security',
+    items: [
+      ['no-access', 'No permission (403) or locked content.'],
+      ['session-expired', 'Session timed out: sign in again.'],
+      ['verify-code', 'Enter a verification or two-factor code.'],
+    ],
+  },
+  {
+    title: 'Success and onboarding',
+    items: [
+      ['success', 'Done, all set, payment complete.'],
+      ['all-clear', 'No open incidents: all systems normal, a quiet on-call shift.'],
+      ['email-sent', 'A message or email has been sent.'],
+      ['upload', 'A drop zone: drag files here.'],
+      ['welcome', 'Onboarding: welcome, get started.'],
+      ['assistant', 'An empty AI assistant chat: ask anything.'],
+    ],
+  },
 ];
 ---
 
 <p>
-  Peacock ships eighteen illustrations in one style, drawn with the theme's color tokens so they
+  Peacock ships thirty illustrations in one style, drawn with the theme's color tokens so they
   follow the theme and dark mode. Switch the theme to see them change.
 </p>
 
-<div class='illustration-gallery'>
-  {
-    illustrations.map(([name, use]) => (
-      <figure>
-        <wc-illustration name={name}></wc-illustration>
-        <figcaption>
-          <code>{name}</code>
-          <span>{use}</span>
-        </figcaption>
-      </figure>
-    ))
-  }
-</div>
+{
+  groups.map(({ title, items }) => (
+    <>
+      <h3>{title}</h3>
+      <div class='illustration-gallery'>
+        {items.map(([name, use]) => (
+          <figure>
+            <wc-illustration name={name}></wc-illustration>
+            <figcaption>
+              <code>{name}</code>
+              <span>{use}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </>
+  ))
+}
 
 <style>
   .illustration-gallery {
