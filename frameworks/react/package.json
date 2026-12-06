@@ -2,7 +2,7 @@
   "name": "@redvars/peacock-react",
   "description": "React components for Peacock, generated from its custom elements manifest",
   "license": "Apache-2.0",
-  "version": "4.11.0",
+  "version": "4.12.0",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
