@@ -22,13 +22,16 @@ import {
  * @rawTag illustration
  * @summary A themed spot illustration for empty, error and success moments, such as no results, a 404 page or a finished payment.
  * @overview
- * <p>The illustration draws the art named by <code>name</code>. Peacock ships eighteen:
+ * <p>The illustration draws the art named by <code>name</code>. Peacock ships thirty:
  * <code>empty</code>, <code>no-results</code>, <code>empty-inbox</code>,
  * <code>no-notifications</code>, <code>no-messages</code>, <code>no-files</code>,
  * <code>upload</code>, <code>not-found</code>, <code>server-error</code>, <code>error</code>,
  * <code>no-access</code>, <code>offline</code>, <code>maintenance</code>, <code>success</code>,
- * <code>welcome</code>, <code>empty-cart</code>, <code>no-team</code> and
- * <code>coming-soon</code>. Each one is a small module loaded the first time its name is shown;
+ * <code>welcome</code>, <code>empty-cart</code>, <code>no-team</code>, <code>coming-soon</code>,
+ * <code>no-cases</code>, <code>all-clear</code>, <code>no-events</code>, <code>no-tasks</code>,
+ * <code>no-articles</code>, <code>no-data</code>, <code>assistant</code>,
+ * <code>session-expired</code>, <code>verify-code</code>, <code>email-sent</code>,
+ * <code>no-favorites</code> and <code>no-integrations</code>. Each one is a small module loaded the first time its name is shown;
  * <code>registerIllustration(name, art)</code> adds art of your own.</p>
  * <p>The art is drawn with the theme's color tokens, so it follows the theme and dark mode. The
  * <code>--illustration-*-color</code> custom properties recolor every illustration at once.</p>
