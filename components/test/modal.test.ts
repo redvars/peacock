@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 // Import modules directly: src/index.js pulls in html-editor's CommonJS js-beautify, which the
 // test server cannot load.
 import { Modal } from '../src/modal/index.js';
@@ -13,6 +14,13 @@ function nativeDialog(el: Modal): HTMLDialogElement {
   const dialog = el.shadowRoot?.querySelector('dialog');
   if (!dialog) throw new Error('wc-modal renders no <dialog>');
   return dialog;
+}
+
+/** Presses Shift+Tab with the real keyboard. */
+async function shiftTab() {
+  await sendKeys({ down: 'Shift' });
+  await sendKeys({ press: 'Tab' });
+  await sendKeys({ up: 'Shift' });
 }
 
 function panel(el: Modal): HTMLElement {
@@ -238,5 +246,67 @@ describe('Modal', () => {
     el.hide();
     await el.updateComplete;
     expect(document.activeElement).to.equal(opener);
+  });
+
+  it('keeps Tab and Shift+Tab inside the open modal, and returns focus to the opener', async () => {
+    /* eslint-disable lit-a11y/no-autofocus */
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <button id="opener">Open</button>
+        <wc-modal heading="Edit" hide-close>
+          <button id="first" autofocus>First</button>
+          <button id="hidden" hidden>Hidden</button>
+          <button id="last" slot="footer">Last</button>
+        </wc-modal>
+        <button id="after">After</button>
+      </div>
+    `);
+    /* eslint-enable lit-a11y/no-autofocus */
+    const opener = wrapper.querySelector<HTMLButtonElement>('#opener')!;
+    const el = wrapper.querySelector<Modal>('wc-modal')!;
+    opener.focus();
+
+    setTimeout(() => el.show());
+    await oneEvent(el, 'open');
+    expect(document.activeElement?.id).to.equal('first');
+
+    await sendKeys({ press: 'Tab' });
+    expect(document.activeElement?.id).to.equal('last');
+    // From the last element, Tab wraps to the first instead of leaving the dialog.
+    await sendKeys({ press: 'Tab' });
+    expect(document.activeElement?.id).to.equal('first');
+    // And Shift+Tab from the first wraps to the last.
+    await shiftTab();
+    expect(document.activeElement?.id).to.equal('last');
+
+    el.hide();
+    await el.updateComplete;
+    expect(document.activeElement).to.equal(opener);
+  });
+
+  it('wraps Tab through elements in shadow roots inside the modal', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <wc-modal heading="Edit" hide-close>
+          <div id="host"></div>
+          <button id="last" slot="footer">Last</button>
+        </wc-modal>
+      </div>
+    `);
+    const host = wrapper.querySelector<HTMLDivElement>('#host')!;
+    host.attachShadow({ mode: 'open' }).innerHTML =
+      '<button id="inner">Inner</button>';
+    const inner = host.shadowRoot!.querySelector<HTMLButtonElement>('#inner')!;
+    const el = wrapper.querySelector<Modal>('wc-modal')!;
+
+    setTimeout(() => el.show());
+    await oneEvent(el, 'open');
+    wrapper.querySelector<HTMLButtonElement>('#last')!.focus();
+
+    await sendKeys({ press: 'Tab' });
+    expect(host.shadowRoot!.activeElement).to.equal(inner);
+    await shiftTab();
+    expect(document.activeElement?.id).to.equal('last');
+    el.hide();
   });
 });

@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { a11ySnapshot, sendKeys } from '@web/test-runner-commands';
 import { Field } from '../src/field/index.js';
 import { Input } from '../src/input/index.js';
 import { Item } from '../src/item/index.js';
@@ -799,5 +800,93 @@ describe('Select', () => {
       await el.updateComplete;
       expect(el.value).to.equal('DE');
     });
+  });
+});
+
+describe('Select accessibility while closed', () => {
+  interface AXNode {
+    role: string;
+    name: string;
+    readonly?: boolean;
+    children?: AXNode[];
+  }
+
+  /** Roles of the page's accessibility tree, flattened. */
+  async function axNodes(): Promise<AXNode[]> {
+    const root = (await a11ySnapshot({})) as unknown as AXNode;
+    const found: AXNode[] = [];
+    const walk = (node: AXNode) => {
+      found.push(node);
+      node.children?.forEach(walk);
+    };
+    walk(root);
+    return found;
+  }
+
+  const triggerOf = (el: Select) =>
+    el.shadowRoot!.querySelector<HTMLElement>('.select-trigger')!;
+  const menuOf = (el: Select) => el.shadowRoot!.querySelector<Menu>('wc-menu')!;
+
+  it('keeps its options out of the tab order and its listbox out of the accessibility tree', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <wc-select label="Fruit">
+          <wc-option value="apple">Apple</wc-option>
+          <wc-option value="banana">Banana</wc-option>
+        </wc-select>
+        <button id="after">After</button>
+      </div>
+    `);
+    const el = wrapper.querySelector<Select>('wc-select')!;
+    await el.updateComplete;
+    await menuOf(el).updateComplete;
+
+    const options = Array.from(el.querySelectorAll('wc-option'));
+    for (const option of options) {
+      expect(getComputedStyle(option).visibility).to.equal('hidden');
+    }
+    let roles = (await axNodes()).map(node => node.role);
+    expect(roles).to.include('combobox');
+    expect(roles).not.to.include('listbox');
+    expect(roles).not.to.include('option');
+
+    // Tab from the closed select goes to the next control, not into its options.
+    triggerOf(el).focus();
+    await sendKeys({ press: 'Tab' });
+    expect(document.activeElement?.id).to.equal('after');
+
+    // Open, the listbox and its options are there.
+    triggerOf(el).click();
+    await el.updateComplete;
+    await menuOf(el).updateComplete;
+    expect(getComputedStyle(options[0]).visibility).to.equal('visible');
+    roles = (await axNodes()).map(node => node.role);
+    expect(roles).to.include('listbox');
+  });
+
+  it('marks a read-only select aria-readonly', async () => {
+    const el = await fixture<Select>(html`
+      <wc-select label="Fruit" readonly value="apple">
+        <wc-option value="apple">Apple</wc-option>
+      </wc-select>
+    `);
+    await el.updateComplete;
+    // On the combobox, the element with the role. Chrome's DevTools protocol reports `readonly`
+    // only for text fields and grids, so the accessibility snapshot cannot show it here.
+    const combobox = triggerOf(el);
+    expect(combobox.getAttribute('role')).to.equal('combobox');
+    expect(combobox.getAttribute('aria-readonly')).to.equal('true');
+    // It cannot open, so its options stay hidden.
+    combobox.click();
+    await el.updateComplete;
+    expect(combobox.getAttribute('aria-expanded')).to.equal('false');
+    // It looks read-only: the arrow is dimmed.
+    const arrow = el.shadowRoot?.querySelector('.dropdown-icon') as HTMLElement;
+    expect(getComputedStyle(arrow).opacity).to.equal('0.38');
+
+    el.readonly = false;
+    await el.updateComplete;
+    expect(triggerOf(el).hasAttribute('aria-readonly')).to.equal(false);
+    expect(getComputedStyle(arrow).opacity).to.equal('1');
   });
 });

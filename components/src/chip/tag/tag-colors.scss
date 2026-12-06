@@ -35,8 +35,9 @@
 }
 
 // Meaning.
+// Info is blue, not primary: under a red brand, primary would make it read as danger.
 :host([intent='info']) {
-  @include _tag-color(primary);
+  @include _tag-color(blue);
 }
 
 :host([intent='success']) {

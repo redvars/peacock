@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import {
   SegmentedButton,
   SegmentedButtonGroup,
@@ -287,5 +288,61 @@ describe('SegmentedButtonGroup', () => {
     group.disabled = false;
     await settle(group);
     expect(segment(group, 'a').disabled).to.be.false;
+  });
+
+  describe('focus ring', () => {
+    let tokens: HTMLStyleElement;
+
+    before(async () => {
+      // The real light and dark tokens, so the ring is checked in both themes.
+      tokens = document.createElement('style');
+      tokens.textContent = await (await fetch('/scss/tokens.css')).text();
+      document.head.append(tokens);
+    });
+
+    after(() => {
+      tokens.remove();
+      delete document.documentElement.dataset.theme;
+    });
+
+    for (const theme of ['light', 'dark']) {
+      it(`shows a ring on keyboard focus in the ${theme} theme`, async () => {
+        document.documentElement.dataset.theme = theme;
+        const wrapper = await fixture<HTMLDivElement>(html`
+          <div>
+            <button id="before">Before</button>
+            <wc-segmented-button-group>
+              <wc-segmented-button value="a" selected>A</wc-segmented-button>
+              <wc-segmented-button value="b">B</wc-segmented-button>
+            </wc-segmented-button-group>
+          </div>
+        `);
+        const group = wrapper.querySelector<SegmentedButtonGroup>(
+          'wc-segmented-button-group',
+        )!;
+        await settle(group);
+        wrapper.querySelector<HTMLButtonElement>('#before')!.focus();
+        await sendKeys({ press: 'Tab' });
+
+        const focused = segment(group, 'a').shadowRoot!.querySelector(
+          '.segment',
+        )!;
+        expect(focused.matches(':focus-visible')).to.be.true;
+        const style = getComputedStyle(focused);
+        expect(style.outlineStyle).to.equal('solid');
+        expect(parseFloat(style.outlineWidth)).to.be.at.least(2);
+        const primary = getComputedStyle(document.documentElement)
+          .getPropertyValue('--color-primary')
+          .trim();
+        expect(primary, '--color-primary from the tokens').not.to.equal('');
+        // The ring is the theme's primary color, which contrasts with the surface in both themes.
+        const probe = document.createElement('div');
+        probe.style.color = primary;
+        document.body.append(probe);
+        const primaryRgb = getComputedStyle(probe).color;
+        probe.remove();
+        expect(style.outlineColor).to.equal(primaryRgb);
+      });
+    }
   });
 });

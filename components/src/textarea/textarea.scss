@@ -12,6 +12,8 @@
   outline: none;
   margin: 0;
   padding: 0;
+  // A native textarea draws in the browser's monospace font; take the field's type, as wc-input does.
+  font: inherit;
 }
 
 .field {

@@ -1,5 +1,6 @@
-import { LoaderConfig, LoaderUtils } from './loader-utils.js';
+import { LoaderUtils } from './loader-utils.js';
 import { loadCSS } from './css-loader.js';
+import { componentTable } from './component-table.js';
 // @generated:imports begin
 import { Icon } from '@/icon/icon.js';
 import { FocusRing } from '@/focus-ring/focus-ring.js';
@@ -180,629 +181,179 @@ if (includeStyles) {
   await loadCSS(`${distDirectory}/assets/styles.css`);
 }
 
-const loaderConfig: LoaderConfig = {
-  components: {
-    'wc-icon': {
-      CustomElementClass: Icon,
-    },
-    'wc-focus-ring': {
-      CustomElementClass: FocusRing,
-    },
-    'wc-avatar': {
-      CustomElementClass: Avatar,
-    },
-    'wc-badge': {
-      CustomElementClass: Badge,
-    },
-    'wc-button': {
-      CustomElementClass: Button,
-    },
-    'wc-icon-button': {
-      CustomElementClass: IconButton,
-    },
-    'wc-link-button': {
-      CustomElementClass: LinkButton,
-    },
-    'wc-fab': {
-      CustomElementClass: Fab,
-    },
-    'wc-button-group': {
-      CustomElementClass: ButtonGroup,
-    },
-    'wc-segmented-button': {
-      CustomElementClass: SegmentedButton,
-    },
-    'wc-segmented-button-group': {
-      CustomElementClass: SegmentedButtonGroup,
-    },
-    'wc-split-button': {
-      CustomElementClass: SplitButton,
-    },
-    'wc-fab-menu': {
-      CustomElementClass: FabMenu,
-    },
-    'wc-fab-menu-item': {
-      CustomElementClass: FabMenuItem,
-    },
-    'wc-dropdown-button': {
-      CustomElementClass: DropdownButton,
-    },
-    'wc-divider': {
-      CustomElementClass: Divider,
-    },
-    'wc-elevation': {
-      CustomElementClass: Elevation,
-    },
-    'wc-clock': {
-      importPath: `${distDirectory}/clock.js`,
-    },
-    'wc-ripple': {
-      CustomElementClass: Ripple,
-    },
-    'wc-accordion': {
-      CustomElementClass: Accordion,
-    },
-    'wc-accordion-item': {
-      CustomElementClass: AccordionItem,
-    },
-    'wc-tabs': {
-      CustomElementClass: Tabs,
-    },
-    'wc-tab-group': {
-      CustomElementClass: TabGroup,
-    },
-    'wc-tab': {
-      CustomElementClass: Tab,
-    },
-    'wc-tab-panel': {
-      CustomElementClass: TabPanel,
-    },
-    'wc-link': {
-      CustomElementClass: Link,
-    },
-    'wc-chip': {
-      CustomElementClass: Chip,
-    },
-    'wc-chip-set': {
-      CustomElementClass: ChipSet,
-    },
-    'wc-card': {
-      CustomElementClass: Card,
-    },
-    'wc-card-content': {
-      CustomElementClass: CardContent,
-    },
-    'wc-alert': {
-      CustomElementClass: Alert,
-    },
-    'wc-notification-manager': {
-      CustomElementClass: NotificationManager,
-    },
-    'wc-tag': {
-      CustomElementClass: Tag,
-    },
-    'wc-linear-progress': {
-      CustomElementClass: LinearProgress,
-    },
-    'wc-circular-progress': {
-      CustomElementClass: CircularProgress,
-    },
-    'wc-loading-indicator': {
-      CustomElementClass: LoadingIndicator,
-    },
-    'wc-skeleton': {
-      CustomElementClass: Skeleton,
-    },
-    'wc-field': {
-      CustomElementClass: Field,
-    },
-    'wc-input': {
-      CustomElementClass: Input,
-    },
-    'wc-password-field': {
-      CustomElementClass: PasswordField,
-    },
-    'wc-url-field': {
-      CustomElementClass: UrlField,
-    },
-    'wc-number-field': {
-      CustomElementClass: NumberField,
-    },
-    'wc-textarea': {
-      CustomElementClass: Textarea,
-    },
-    'wc-date-picker': {
-      CustomElementClass: DatePicker,
-    },
-    'wc-time-picker': {
-      CustomElementClass: TimePicker,
-    },
-    'wc-date-field': {
-      CustomElementClass: DateField,
-    },
-    'wc-date-range-field': {
-      CustomElementClass: DateRangeField,
-    },
-    'wc-time-field': {
-      CustomElementClass: TimeField,
-    },
-    'wc-datetime-field': {
-      CustomElementClass: DatetimeField,
-    },
-    'wc-tooltip': {
-      CustomElementClass: Tooltip,
-    },
-    'wc-popover': {
-      CustomElementClass: Popover,
-    },
-    'wc-popover-content': {
-      CustomElementClass: PopoverContent,
-    },
-    'wc-number-counter': {
-      importPath: `${distDirectory}/number-counter.js`,
-    },
-    'wc-code-editor': {
-      importPath: `${distDirectory}/code-editor.js`,
-    },
-    'wc-html-editor': {
-      importPath: `${distDirectory}/html-editor.js`,
-      dependencies: ['wc-code-editor', 'wc-markdown'],
-    },
-    'wc-markdown-editor': {
-      importPath: `${distDirectory}/markdown-editor.js`,
-      dependencies: ['wc-code-editor', 'wc-markdown'],
-    },
-    'wc-markdown': {
-      importPath: `${distDirectory}/markdown.js`,
-      dependencies: ['wc-code-highlighter', 'wc-citation'],
-    },
-    'wc-comment-composer': {
-      importPath: `${distDirectory}/comment-composer.js`,
-      dependencies: ['wc-markdown'],
-    },
-    'wc-document-editor': {
-      importPath: `${distDirectory}/document-editor.js`,
-      dependencies: ['wc-markdown'],
-    },
-    'wc-discussion': {
-      importPath: `${distDirectory}/discussion.js`,
-      dependencies: [
-        'wc-comment-composer',
-        'wc-discussion-comment',
-        'wc-discussion-activity',
-      ],
-    },
-    'wc-discussion-comment': {
-      importPath: `${distDirectory}/discussion-comment.js`,
-      dependencies: ['wc-markdown', 'wc-comment-composer'],
-    },
-    'wc-discussion-activity': {
-      importPath: `${distDirectory}/discussion-activity.js`,
-      dependencies: ['wc-markdown'],
-    },
-    'wc-code-highlighter': {
-      importPath: `${distDirectory}/code-highlighter.js`,
-    },
-    'wc-code-group': {
-      importPath: `${distDirectory}/code-group.js`,
-    },
-    'wc-breadcrumb': {
-      CustomElementClass: Breadcrumb,
-    },
-    'wc-breadcrumb-item': {
-      CustomElementClass: BreadcrumbItem,
-    },
-    'wc-switch': {
-      CustomElementClass: Switch,
-    },
-    'wc-checkbox': {
-      CustomElementClass: Checkbox,
-    },
-    'wc-radio': {
-      CustomElementClass: Radio,
-    },
-    'wc-radio-group': {
-      CustomElementClass: RadioGroup,
-    },
-    'wc-menu': {
-      CustomElementClass: Menu,
-    },
-    'wc-menu-item': {
-      CustomElementClass: MenuItem,
-    },
-    'wc-sub-menu': {
-      CustomElementClass: SubMenu,
-    },
-    'wc-list': {
-      CustomElementClass: List,
-    },
-    'wc-list-item': {
-      CustomElementClass: ListItem,
-    },
-    'wc-timeline': {
-      CustomElementClass: Timeline,
-    },
-    'wc-timeline-item': {
-      CustomElementClass: TimelineItem,
-    },
-    'wc-item': {
-      CustomElementClass: Item,
-    },
-    'wc-container': {
-      CustomElementClass: Container,
-    },
-    'wc-image': {
-      CustomElementClass: Image,
-    },
-    'wc-svg': {
-      CustomElementClass: Svg,
-    },
-    'wc-slider': {
-      CustomElementClass: Slider,
-    },
-    'wc-color-picker': {
-      CustomElementClass: ColorPicker,
-    },
-    'wc-color-field': {
-      CustomElementClass: ColorField,
-    },
-    'wc-table': {
-      CustomElementClass: Table,
-    },
-    'wc-pagination': {
-      CustomElementClass: Pagination,
-    },
-    'wc-snackbar': {
-      CustomElementClass: Snackbar,
-    },
-    'wc-bottom-sheet': {
-      CustomElementClass: BottomSheet,
-    },
-    'wc-side-sheet': {
-      CustomElementClass: SideSheet,
-    },
-    'wc-modal': {
-      CustomElementClass: Modal,
-    },
-    'wc-select': {
-      CustomElementClass: Select,
-    },
-    'wc-option': {
-      CustomElementClass: SelectOptionElement,
-    },
-    'wc-listbox': {
-      CustomElementClass: Listbox,
-    },
-    'wc-listbox-option': {
-      CustomElementClass: ListboxOption,
-    },
-    'wc-search': {
-      CustomElementClass: Search,
-    },
-    'wc-filter-bar': {
-      CustomElementClass: FilterBar,
-    },
-    'wc-pin-input': {
-      CustomElementClass: PinInput,
-    },
-    'wc-file-upload': {
-      CustomElementClass: FileUpload,
-    },
-    'wc-stepper': {
-      CustomElementClass: Stepper,
-    },
-    'wc-step': {
-      CustomElementClass: Step,
-    },
-    'wc-confirm-dialog': {
-      CustomElementClass: ConfirmDialog,
-    },
-    'wc-tree': {
-      CustomElementClass: Tree,
-    },
-    'wc-tree-item': {
-      CustomElementClass: TreeItem,
-    },
-    'wc-checkbox-group': {
-      CustomElementClass: CheckboxGroup,
-    },
-    'wc-fieldset': {
-      CustomElementClass: Fieldset,
-    },
-    'wc-form': {
-      CustomElementClass: Form,
-    },
-    'wc-phone-field': {
-      CustomElementClass: PhoneField,
-    },
-    'wc-currency-field': {
-      CustomElementClass: CurrencyField,
-    },
-    'wc-description-list': {
-      CustomElementClass: DescriptionList,
-    },
-    'wc-description-item': {
-      CustomElementClass: DescriptionItem,
-    },
-    'wc-stat': {
-      CustomElementClass: Stat,
-    },
-    'wc-sparkline': {
-      CustomElementClass: Sparkline,
-    },
-    'wc-transfer-list': {
-      CustomElementClass: TransferList,
-    },
-    'wc-status-indicator': {
-      CustomElementClass: StatusIndicator,
-    },
-    'wc-app-shell': {
-      CustomElementClass: AppShell,
-    },
-    'wc-page-header': {
-      CustomElementClass: PageHeader,
-    },
-    'wc-resizable-panels': {
-      CustomElementClass: ResizablePanels,
-    },
-    'wc-panel': {
-      CustomElementClass: Panel,
-    },
-    'wc-stack': {
-      CustomElementClass: Stack,
-    },
-    'wc-grid': {
-      CustomElementClass: Grid,
-    },
-    'wc-avatar-group': {
-      CustomElementClass: AvatarGroup,
-    },
-    'wc-copy-button': {
-      CustomElementClass: CopyButton,
-    },
-    'wc-command-palette': {
-      CustomElementClass: CommandPalette,
-    },
-    'wc-workspace-switcher': {
-      CustomElementClass: WorkspaceSwitcher,
-    },
-    'wc-user-menu': {
-      CustomElementClass: UserMenu,
-    },
-    'wc-banner': {
-      CustomElementClass: Banner,
-    },
-    'wc-notification-center': {
-      CustomElementClass: NotificationCenter,
-    },
-    'wc-tour': {
-      CustomElementClass: Tour,
-    },
-    'wc-inline-edit': {
-      CustomElementClass: InlineEdit,
-    },
-    'wc-password-rules': {
-      CustomElementClass: PasswordRules,
-    },
-    'wc-rating': {
-      CustomElementClass: Rating,
-    },
-    'wc-signature-pad': {
-      CustomElementClass: SignaturePad,
-    },
-    'wc-mention-input': {
-      CustomElementClass: MentionInput,
-    },
-    'wc-kbd': {
-      CustomElementClass: Kbd,
-    },
-    'wc-ai-badge': {
-      CustomElementClass: AiBadge,
-    },
-    'wc-typing-indicator': {
-      CustomElementClass: TypingIndicator,
-    },
-    'wc-citation': {
-      CustomElementClass: Citation,
-    },
-    'wc-chat-message': {
-      CustomElementClass: ChatMessage,
-    },
-    'wc-chat-thread': {
-      CustomElementClass: ChatThread,
-    },
-    'wc-chat-event': {
-      CustomElementClass: ChatEvent,
-    },
-    'wc-assistant-steps': {
-      CustomElementClass: AssistantSteps,
-    },
-    'wc-assistant-step': {
-      CustomElementClass: AssistantStep,
-    },
-    'wc-draft-card': {
-      CustomElementClass: DraftCard,
-    },
-    'wc-assistant-panel': {
-      CustomElementClass: AssistantPanel,
-    },
-    'wc-ai-summary': {
-      CustomElementClass: AiSummary,
-    },
-    'wc-generative-view': {
-      CustomElementClass: GenerativeView,
-    },
-    'wc-prompt-input': {
-      importPath: `${distDirectory}/prompt-input.js`,
-    },
-    'wc-hover-card': {
-      CustomElementClass: HoverCard,
-    },
-    'wc-gantt-chart': {
-      CustomElementClass: GanttChart,
-    },
-    'wc-kanban': {
-      CustomElementClass: Kanban,
-    },
-    'wc-virtual-list': {
-      CustomElementClass: VirtualList,
-    },
-    'wc-json-viewer': {
-      CustomElementClass: JsonViewer,
-    },
-    'wc-diff-viewer': {
-      CustomElementClass: DiffViewer,
-    },
-    'wc-anchor-nav': {
-      CustomElementClass: AnchorNav,
-    },
-    'wc-scroll-area': {
-      CustomElementClass: ScrollArea,
-    },
-    'wc-presence-indicator': {
-      CustomElementClass: PresenceIndicator,
-    },
-    'wc-illustration': {
-      CustomElementClass: Illustration,
-    },
-    'wc-redvars-loader': {
-      CustomElementClass: RedvarsLoader,
-    },
-    'wc-relative-time': {
-      CustomElementClass: RelativeTime,
-    },
-    'wc-toolbar': {
-      CustomElementClass: Toolbar,
-    },
-    'wc-app-bar': {
-      CustomElementClass: AppBar,
-    },
-    'wc-navigation-rail': {
-      CustomElementClass: NavigationRail,
-    },
-    'wc-navigation-rail-item': {
-      CustomElementClass: NavigationRailItem,
-    },
-    'wc-navigation-bar': {
-      CustomElementClass: NavigationBar,
-    },
-    'wc-navigation-bar-item': {
-      CustomElementClass: NavigationBarItem,
-    },
-    'wc-navigation-drawer': {
-      CustomElementClass: NavigationDrawer,
-    },
-    'wc-navigation-drawer-item': {
-      CustomElementClass: NavigationDrawerItem,
-    },
-    'wc-navigation-drawer-group': {
-      CustomElementClass: NavigationDrawerGroup,
-    },
-    'wc-site-header': {
-      CustomElementClass: SiteHeader,
-    },
-    'wc-site-nav-menu': {
-      CustomElementClass: SiteNavMenu,
-    },
-    'wc-site-nav-group': {
-      CustomElementClass: SiteNavGroup,
-    },
-    'wc-site-nav-link': {
-      CustomElementClass: SiteNavLink,
-    },
-    'wc-site-footer': {
-      CustomElementClass: SiteFooter,
-    },
-    'wc-site-footer-group': {
-      CustomElementClass: SiteFooterGroup,
-    },
-    'wc-carousel': {
-      CustomElementClass: Carousel,
-    },
-    'wc-video': {
-      CustomElementClass: Video,
-    },
-    'wc-highlight': {
-      CustomElementClass: Highlight,
-    },
-    'wc-calendar': {
-      importPath: `${distDirectory}/calendar.js`,
-      dependencies: [
-        'wc-calendar-column-view',
-        'wc-calendar-month-view',
-        'wc-linear-progress',
-      ],
-    },
-    'wc-calendar-column-view': {
-      importPath: `${distDirectory}/calendar-column-view.js`,
-    },
-    'wc-calendar-timeline': {
-      importPath: `${distDirectory}/calendar-timeline.js`,
-      dependencies: ['wc-linear-progress'],
-    },
-    'wc-calendar-month-view': {
-      importPath: `${distDirectory}/calendar-month-view.js`,
-    },
-    'wc-diagram': {
-      importPath: `${distDirectory}/diagram.js`,
-    },
-    'wc-flow': {
-      importPath: `${distDirectory}/flow.js`,
-    },
-    'wc-workflow': {
-      importPath: `${distDirectory}/workflow.js`,
-    },
-    'wc-tree-chart': {
-      importPath: `${distDirectory}/tree-chart.js`,
-    },
-    'wc-dependency-map': {
-      importPath: `${distDirectory}/dependency-map.js`,
-    },
-    'wc-erd': {
-      importPath: `${distDirectory}/erd.js`,
-    },
-    'wc-workflow-timeline': {
-      importPath: `${distDirectory}/workflow-timeline.js`,
-    },
-    'wc-diagram-controls': {
-      importPath: `${distDirectory}/diagram-controls.js`,
-    },
-    'wc-diagram-minimap': {
-      importPath: `${distDirectory}/diagram-minimap.js`,
-    },
-    'wc-chart-doughnut': {
-      importPath: `${distDirectory}/chart-doughnut.js`,
-    },
-    'wc-chart-pie': {
-      importPath: `${distDirectory}/chart-pie.js`,
-    },
-    'wc-chart-bar': {
-      importPath: `${distDirectory}/chart-bar.js`,
-    },
-    'wc-chart-line': {
-      importPath: `${distDirectory}/chart-line.js`,
-    },
-    'wc-chart-area': {
-      importPath: `${distDirectory}/chart-area.js`,
-    },
-    'wc-condition-builder': {
-      importPath: `${distDirectory}/condition-builder.js`,
-      dependencies: ['wc-cb-group', 'wc-cb-rule', 'wc-cb-divider'],
-    },
-    'wc-cb-group': {
-      importPath: `${distDirectory}/cb-group.js`,
-      dependencies: ['wc-cb-divider'],
-    },
-    'wc-cb-rule': {
-      importPath: `${distDirectory}/cb-rule.js`,
-    },
-    'wc-cb-divider': {
-      importPath: `${distDirectory}/cb-divider.js`,
-    },
-  },
+// The components loader.js defines as soon as it runs. Every other tag in the component table
+// loads from its own module when it first appears.
+const eager: Record<string, unknown> = {
+  // @generated:eager begin
+  'wc-icon': Icon,
+  'wc-focus-ring': FocusRing,
+  'wc-avatar': Avatar,
+  'wc-badge': Badge,
+  'wc-button': Button,
+  'wc-icon-button': IconButton,
+  'wc-link-button': LinkButton,
+  'wc-fab': Fab,
+  'wc-button-group': ButtonGroup,
+  'wc-segmented-button': SegmentedButton,
+  'wc-segmented-button-group': SegmentedButtonGroup,
+  'wc-split-button': SplitButton,
+  'wc-fab-menu': FabMenu,
+  'wc-fab-menu-item': FabMenuItem,
+  'wc-dropdown-button': DropdownButton,
+  'wc-divider': Divider,
+  'wc-elevation': Elevation,
+  'wc-ripple': Ripple,
+  'wc-accordion': Accordion,
+  'wc-accordion-item': AccordionItem,
+  'wc-tabs': Tabs,
+  'wc-tab-group': TabGroup,
+  'wc-tab': Tab,
+  'wc-tab-panel': TabPanel,
+  'wc-link': Link,
+  'wc-chip': Chip,
+  'wc-chip-set': ChipSet,
+  'wc-card': Card,
+  'wc-card-content': CardContent,
+  'wc-alert': Alert,
+  'wc-notification-manager': NotificationManager,
+  'wc-tag': Tag,
+  'wc-linear-progress': LinearProgress,
+  'wc-circular-progress': CircularProgress,
+  'wc-loading-indicator': LoadingIndicator,
+  'wc-skeleton': Skeleton,
+  'wc-field': Field,
+  'wc-input': Input,
+  'wc-password-field': PasswordField,
+  'wc-url-field': UrlField,
+  'wc-number-field': NumberField,
+  'wc-textarea': Textarea,
+  'wc-date-picker': DatePicker,
+  'wc-time-picker': TimePicker,
+  'wc-date-field': DateField,
+  'wc-date-range-field': DateRangeField,
+  'wc-time-field': TimeField,
+  'wc-datetime-field': DatetimeField,
+  'wc-tooltip': Tooltip,
+  'wc-popover': Popover,
+  'wc-popover-content': PopoverContent,
+  'wc-breadcrumb': Breadcrumb,
+  'wc-breadcrumb-item': BreadcrumbItem,
+  'wc-switch': Switch,
+  'wc-checkbox': Checkbox,
+  'wc-radio': Radio,
+  'wc-radio-group': RadioGroup,
+  'wc-menu': Menu,
+  'wc-menu-item': MenuItem,
+  'wc-sub-menu': SubMenu,
+  'wc-list': List,
+  'wc-list-item': ListItem,
+  'wc-timeline': Timeline,
+  'wc-timeline-item': TimelineItem,
+  'wc-item': Item,
+  'wc-container': Container,
+  'wc-image': Image,
+  'wc-svg': Svg,
+  'wc-slider': Slider,
+  'wc-color-picker': ColorPicker,
+  'wc-color-field': ColorField,
+  'wc-table': Table,
+  'wc-pagination': Pagination,
+  'wc-snackbar': Snackbar,
+  'wc-bottom-sheet': BottomSheet,
+  'wc-side-sheet': SideSheet,
+  'wc-modal': Modal,
+  'wc-select': Select,
+  'wc-option': SelectOptionElement,
+  'wc-listbox': Listbox,
+  'wc-listbox-option': ListboxOption,
+  'wc-search': Search,
+  'wc-filter-bar': FilterBar,
+  'wc-pin-input': PinInput,
+  'wc-file-upload': FileUpload,
+  'wc-stepper': Stepper,
+  'wc-step': Step,
+  'wc-confirm-dialog': ConfirmDialog,
+  'wc-tree': Tree,
+  'wc-tree-item': TreeItem,
+  'wc-checkbox-group': CheckboxGroup,
+  'wc-fieldset': Fieldset,
+  'wc-form': Form,
+  'wc-phone-field': PhoneField,
+  'wc-currency-field': CurrencyField,
+  'wc-description-list': DescriptionList,
+  'wc-description-item': DescriptionItem,
+  'wc-stat': Stat,
+  'wc-sparkline': Sparkline,
+  'wc-transfer-list': TransferList,
+  'wc-status-indicator': StatusIndicator,
+  'wc-app-shell': AppShell,
+  'wc-page-header': PageHeader,
+  'wc-resizable-panels': ResizablePanels,
+  'wc-panel': Panel,
+  'wc-stack': Stack,
+  'wc-grid': Grid,
+  'wc-avatar-group': AvatarGroup,
+  'wc-copy-button': CopyButton,
+  'wc-command-palette': CommandPalette,
+  'wc-workspace-switcher': WorkspaceSwitcher,
+  'wc-user-menu': UserMenu,
+  'wc-banner': Banner,
+  'wc-notification-center': NotificationCenter,
+  'wc-tour': Tour,
+  'wc-inline-edit': InlineEdit,
+  'wc-password-rules': PasswordRules,
+  'wc-rating': Rating,
+  'wc-signature-pad': SignaturePad,
+  'wc-mention-input': MentionInput,
+  'wc-kbd': Kbd,
+  'wc-ai-badge': AiBadge,
+  'wc-typing-indicator': TypingIndicator,
+  'wc-citation': Citation,
+  'wc-chat-message': ChatMessage,
+  'wc-chat-thread': ChatThread,
+  'wc-chat-event': ChatEvent,
+  'wc-assistant-steps': AssistantSteps,
+  'wc-assistant-step': AssistantStep,
+  'wc-draft-card': DraftCard,
+  'wc-assistant-panel': AssistantPanel,
+  'wc-ai-summary': AiSummary,
+  'wc-generative-view': GenerativeView,
+  'wc-hover-card': HoverCard,
+  'wc-gantt-chart': GanttChart,
+  'wc-kanban': Kanban,
+  'wc-virtual-list': VirtualList,
+  'wc-json-viewer': JsonViewer,
+  'wc-diff-viewer': DiffViewer,
+  'wc-anchor-nav': AnchorNav,
+  'wc-scroll-area': ScrollArea,
+  'wc-presence-indicator': PresenceIndicator,
+  'wc-illustration': Illustration,
+  'wc-redvars-loader': RedvarsLoader,
+  'wc-relative-time': RelativeTime,
+  'wc-toolbar': Toolbar,
+  'wc-app-bar': AppBar,
+  'wc-navigation-rail': NavigationRail,
+  'wc-navigation-rail-item': NavigationRailItem,
+  'wc-navigation-bar': NavigationBar,
+  'wc-navigation-bar-item': NavigationBarItem,
+  'wc-navigation-drawer': NavigationDrawer,
+  'wc-navigation-drawer-item': NavigationDrawerItem,
+  'wc-navigation-drawer-group': NavigationDrawerGroup,
+  'wc-site-header': SiteHeader,
+  'wc-site-nav-menu': SiteNavMenu,
+  'wc-site-nav-group': SiteNavGroup,
+  'wc-site-nav-link': SiteNavLink,
+  'wc-site-footer': SiteFooter,
+  'wc-site-footer-group': SiteFooterGroup,
+  'wc-carousel': Carousel,
+  'wc-video': Video,
+  'wc-highlight': Highlight,
+  // @generated:eager end
 };
 
-const loader = new LoaderUtils(loaderConfig);
+const loader = new LoaderUtils(
+  LoaderUtils.configFromTable(componentTable, distDirectory, { eager }),
+);
 
 // Example: loader.js?no-shadow-watch leaves Element.prototype.attachShadow alone; the page then
 // calls loadComponents(shadowRoot) for shadow roots it creates that contain Peacock components.
@@ -816,20 +367,14 @@ export function loadComponents(root: Document | Element | ShadowRoot): void {
   loader.lazyLoadComponents(root);
 }
 
-export {
-  setPeacockStrings,
-  defaultStrings,
-} from '@/__internal/i18n/strings.js';
-export type { PeacockStrings } from '@/__internal/i18n/strings.js';
-export {
-  setPeacockAi,
-  peacockAi,
-  onPeacockAiChange,
-  isAiAvailable,
-} from '@/__internal/ai/config.js';
-export { readStream } from '@/__internal/ai/stream.js';
-export { generativeViewSchema } from '@/generative-view/schema.js';
-export type {
-  PeacockAiConfig,
-  PeacockAiProvider,
-} from '@/__internal/ai/types.js';
+/**
+ * Resolves once every Peacock tag in `root` (default the document) and in the open shadow roots
+ * inside it is defined, including the tags those components render.
+ */
+export function whenDefined(
+  root: Document | Element | ShadowRoot = document,
+): Promise<void> {
+  return loader.whenDefined(root);
+}
+
+export * from './loader-exports.js';

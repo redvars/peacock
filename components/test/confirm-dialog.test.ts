@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixtureSync, expect, oneEvent, waitUntil } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 // Import modules directly: src/index.js pulls in html-editor's CommonJS js-beautify, which the
 // test server cannot load.
 import { Button } from '../src/button/button/button.js';
@@ -43,6 +44,13 @@ const confirmButton = (el: ConfirmDialog) =>
 const cancelButton = (el: ConfirmDialog) =>
   part<TestButton>(el, '.cancel-button');
 const field = (el: ConfirmDialog) => part<Input>(el, '.confirm-field');
+
+/** Presses Shift+Tab with the real keyboard. */
+async function shiftTab() {
+  await sendKeys({ down: 'Shift' });
+  await sendKeys({ press: 'Tab' });
+  await sendKeys({ up: 'Shift' });
+}
 
 /** Types into the type-to-confirm field the way a person would. */
 async function type(el: ConfirmDialog, text: string) {
@@ -102,6 +110,8 @@ describe('ConfirmDialog', () => {
     expect(confirmButton(el).textContent?.trim()).to.equal('Confirm');
     expect(cancelButton(el).textContent?.trim()).to.equal('Cancel');
     expect(confirmButton(el).color).to.equal('danger');
+    // Only the destructive action is red, even when the theme's primary is red.
+    expect(cancelButton(el).color).to.equal('on-surface');
 
     el.confirmLabel = 'Delete';
     el.cancelLabel = 'Keep';
@@ -110,6 +120,7 @@ describe('ConfirmDialog', () => {
     expect(confirmButton(el).textContent?.trim()).to.equal('Delete');
     expect(cancelButton(el).textContent?.trim()).to.equal('Keep');
     expect(confirmButton(el).color).to.equal('primary');
+    expect(cancelButton(el).color).to.equal('primary');
   });
 
   it('fires confirm, then close with reason action and confirmed true', async () => {
@@ -300,6 +311,34 @@ describe('ConfirmDialog', () => {
       >`,
     );
     await waitUntil(() => focused(typed) === field(typed));
+  });
+
+  it('keeps Tab and Shift+Tab between its buttons, and returns focus to the opener', async () => {
+    const opener = document.createElement('button');
+    opener.textContent = 'Delete';
+    document.body.append(opener);
+    opener.focus();
+    try {
+      const el = await openDialog(
+        html`<wc-confirm-dialog headline="Delete?">Sure?</wc-confirm-dialog>`,
+      );
+      const focused = () => el.shadowRoot?.activeElement;
+      await waitUntil(() => focused() === confirmButton(el));
+
+      // Confirm is the last button: Tab wraps to Cancel, Shift+Tab wraps back.
+      await sendKeys({ press: 'Tab' });
+      expect(focused()).to.equal(cancelButton(el));
+      await shiftTab();
+      expect(focused()).to.equal(confirmButton(el));
+      await shiftTab();
+      expect(focused()).to.equal(cancelButton(el));
+
+      el.hide();
+      await el.updateComplete;
+      expect(document.activeElement).to.equal(opener);
+    } finally {
+      opener.remove();
+    }
   });
 
   it('confirmDialog() resolves true on confirm and removes the element', async () => {

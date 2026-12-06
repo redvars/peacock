@@ -5,6 +5,7 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
 import { AiController } from '@/__internal/ai/ai-controller.js';
 import InputBase from '@/__internal/input-base.js';
+import { isSameOrigin } from '@/__internal/utils/cache-fetch.js';
 import { observeThemeChange } from '../__internal/utils/observe-theme-change.js';
 import { buildEditorTheme, resolvePalette } from './editor-theme.js';
 
@@ -85,9 +86,17 @@ function loadMonaco(): Promise<Monaco> {
   loading ??= (async () => {
     Reflect.set(window, 'MonacoEnvironment', {
       getWorker(_id: string, label: string) {
-        return new Worker(new URL(workerFile(label), WORKERS), {
-          type: 'module',
-        });
+        const url = new URL(workerFile(label), WORKERS);
+        if (isSameOrigin(url)) return new Worker(url, { type: 'module' });
+        // A worker script must come from the page's origin. When Peacock is on another origin, or
+        // the page's origin is opaque (a sandboxed frame), start the worker from a data: URL that
+        // imports the real one with CORS. (Chrome refuses a blob: module worker in an opaque
+        // origin; a data: one works.)
+        const source = `import ${JSON.stringify(url.href)};`;
+        return new Worker(
+          `data:text/javascript,${encodeURIComponent(source)}`,
+          { type: 'module' },
+        );
       },
     });
     const font = (styles as CSSResult).cssText.match(

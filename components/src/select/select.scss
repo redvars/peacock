@@ -135,6 +135,12 @@
   cursor: default;
 }
 
+/* A read-only select does not open: its arrow is dimmed, as a read-only date field's picker
+   icon is, so it does not look like a control to press. */
+:host([readonly]) .dropdown-icon {
+  opacity: 0.38;
+}
+
 /* The search field in the list's header slot; only the options below it scroll. */
 .menu-search {
   padding: var(--spacing-100) var(--spacing-100) var(--spacing-050);

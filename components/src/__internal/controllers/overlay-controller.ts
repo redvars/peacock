@@ -1,4 +1,5 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { tabbableElements } from '@/__internal/utils/tabbable.js';
 
 /** Why an overlay closed. The same type for every overlay (ADR-030001). */
 export type CloseReason =
@@ -72,6 +73,28 @@ function deepActiveElement(): HTMLElement | null {
   return active instanceof HTMLElement ? active : null;
 }
 
+/**
+ * Keeps Tab inside the topmost modal overlay: from its last tabbable element Tab wraps to the
+ * first, and Shift+Tab from the first wraps to the last. A modal `<dialog>` alone makes the page
+ * inert, but Tab still leaves it for the browser's toolbar, or for the parent page when the dialog
+ * is in an iframe.
+ */
+function handleDocumentTab(event: KeyboardEvent) {
+  // In the bubble phase, so a field that takes Tab itself (a mention list, an AI suggestion)
+  // handles it first and marks it handled.
+  if (
+    event.key !== 'Tab' ||
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  ) {
+    return;
+  }
+  const top = [...stack].reverse().find(overlay => overlay.isModal);
+  top?.wrapTab(event);
+}
+
 function handleDocumentKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
   // A component that handles Escape itself while open (a menu, a select's list) marks itself with
@@ -101,9 +124,11 @@ function handleDocumentPointerdown(event: PointerEvent) {
 function updateDocumentListeners() {
   if (stack.length > 0) {
     document.addEventListener('keydown', handleDocumentKeydown, true);
+    document.addEventListener('keydown', handleDocumentTab);
     document.addEventListener('pointerdown', handleDocumentPointerdown, true);
   } else {
     document.removeEventListener('keydown', handleDocumentKeydown, true);
+    document.removeEventListener('keydown', handleDocumentTab);
     document.removeEventListener(
       'pointerdown',
       handleDocumentPointerdown,
@@ -212,6 +237,34 @@ export class OverlayController implements ReactiveController {
   requestClose(reason: CloseReason) {
     this.requestedReason = reason;
     this.options.requestClose(reason);
+  }
+
+  /**
+   * For Tab while this is the topmost modal overlay: wraps focus from the last tabbable element to
+   * the first (Shift+Tab: from the first to the last), and brings focus back in when it is on the
+   * surface itself or outside. Other Tab presses are left to the browser.
+   */
+  wrapTab(event: KeyboardEvent) {
+    const surface = this.options.surface();
+    if (!surface) return;
+    const tabbables = tabbableElements(surface);
+    const active = deepActiveElement();
+    const first = tabbables[0];
+    const last = tabbables[tabbables.length - 1];
+    let target: HTMLElement | undefined;
+    if (!first || !last) {
+      // Nothing to tab to: keep focus where it is, inside.
+      event.preventDefault();
+      return;
+    }
+    if (event.shiftKey) {
+      if (active === first || !this.focusIsWithin(active)) target = last;
+    } else if (active === last || !this.focusIsWithin(active)) {
+      target = first;
+    }
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
   }
 
   /** Whether a pointer event happened inside the host, its surface or an inside element. */
@@ -344,6 +397,24 @@ export class OverlayController implements ReactiveController {
     ) {
       surface.hidePopover();
     }
+  }
+
+  /**
+   * Whether `element` is a descendant of the surface (across shadow roots and slots), not the
+   * surface itself: an element Tab can move on from.
+   */
+  private focusIsWithin(element: HTMLElement | null): boolean {
+    const surface = this.options.surface();
+    if (!element || !surface || element === surface) return false;
+    let node: Node | null = element;
+    while (node) {
+      if (node === surface) return true;
+      node =
+        (node as Element).assignedSlot ??
+        node.parentNode ??
+        (node instanceof ShadowRoot ? node.host : null);
+    }
+    return false;
   }
 
   /** Whether focus is inside the host or its surface, so returning it will not steal focus. */

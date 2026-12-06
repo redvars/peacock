@@ -44,9 +44,18 @@ export default async function () {
   const files = componentEntries();
   return [
     {
-      // shipped-icons is an entry of its own so loader-full.js runs it before loader.js; inlined, it
-      // would run after.
-      input: ['src/index.ts', 'src/loader.ts', 'src/loader-full.ts', 'src/shipped-icons.ts', 'src/agent.ts', ...files], // Your main TypeScript entry file
+      // shipped-icons is an entry of its own so loader-full.js and loader-lazy-full.js run it before
+      // the loader; inlined, it would run after.
+      input: [
+        'src/index.ts',
+        'src/loader.ts',
+        'src/loader-full.ts',
+        'src/loader-lazy.ts',
+        'src/loader-lazy-full.ts',
+        'src/shipped-icons.ts',
+        'src/agent.ts',
+        ...files,
+      ],
       // Yjs is a peer dependency: the app's collaboration provider and the document editor must
       // share one copy, or Yjs's type checks fail. It loads only when collaboration is turned on.
       external: id => id === 'yjs' || id.startsWith('yjs/'),

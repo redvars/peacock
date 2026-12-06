@@ -3,7 +3,12 @@ import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
 // Ships with @web/test-runner, which registers these commands by default.
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { sendKeys, sendMouse, resetMouse } from '@web/test-runner-commands';
+import {
+  a11ySnapshot,
+  sendKeys,
+  sendMouse,
+  resetMouse,
+} from '@web/test-runner-commands';
 import { Checkbox } from '../src/checkbox/index.js';
 import { Radio } from '../src/radio/radio.js';
 import { RadioGroup } from '../src/radio/radio-group.js';
@@ -289,5 +294,54 @@ describe('Toggle label clicks', () => {
       expect(b.checked).to.be.true;
       expect(a.checked).to.be.false;
     });
+  });
+});
+
+describe('Toggle names from the host', () => {
+  interface AXNode {
+    role: string;
+    name: string;
+    children?: AXNode[];
+  }
+
+  async function checkboxNames(): Promise<string[]> {
+    const root = (await a11ySnapshot({})) as unknown as AXNode;
+    const names: string[] = [];
+    const walk = (node: AXNode) => {
+      if (node.role === 'checkbox') names.push(node.name);
+      node.children?.forEach(walk);
+    };
+    walk(root);
+    return names;
+  }
+
+  it('names a wc-checkbox by its host aria-label', async () => {
+    const el = await fixture<Checkbox>(
+      html`<wc-checkbox aria-label="Mark done"></wc-checkbox>`,
+    );
+    await el.updateComplete;
+    expect(control(el).getAttribute('aria-label')).to.equal('Mark done');
+    expect(await checkboxNames()).to.deep.equal(['Mark done']);
+  });
+
+  it('prefers the host aria-label over its visible label', async () => {
+    const el = await fixture<Checkbox>(
+      html`<wc-checkbox aria-label="Mark Buy milk done">Done</wc-checkbox>`,
+    );
+    await el.updateComplete;
+    expect(await checkboxNames()).to.deep.equal(['Mark Buy milk done']);
+  });
+
+  it('names a wc-checkbox by its host aria-labelledby', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <span id="task-title">Buy milk</span>
+        <wc-checkbox aria-labelledby="task-title"></wc-checkbox>
+      </div>
+    `);
+    const el = wrapper.querySelector<Checkbox>('wc-checkbox')!;
+    await el.updateComplete;
+    expect(control(el).hasAttribute('aria-labelledby')).to.equal(false);
+    expect(await checkboxNames()).to.deep.equal(['Buy milk']);
   });
 });

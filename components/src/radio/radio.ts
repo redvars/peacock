@@ -238,11 +238,7 @@ export class Radio extends ToggleBase {
             @keydown=${this.keyDownHandler}
             @focus=${this.handleFocusChange}
             @blur=${this.handleFocusChange}
-            ${spread({
-              ...attributes,
-              // Named for the agent bridge (ADR-030004): its name comes from the label or slotted text.
-              'aria-label': this.label || this.textContent?.trim() || undefined,
-            })}
+            ${spread({ ...attributes, ...this.controlName() })}
           >
             <div class="state-layer"></div>
             <div class="outer-circle"></div>

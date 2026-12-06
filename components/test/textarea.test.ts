@@ -204,4 +204,22 @@ describe('Textarea validation', () => {
     expect(field.errorText).to.equal(el.validationMessage);
     expect(nativeTextarea(el).getAttribute('aria-invalid')).to.equal('true');
   });
+
+  it("draws in the page's font, not the browser's monospace textarea font", async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="font: 17px Georgia, serif">
+        <wc-textarea label="Notes" value="Hello"></wc-textarea>
+      </div>
+    `);
+    const el = wrapper.querySelector<Textarea>('wc-textarea')!;
+    await el.updateComplete;
+    const textarea = nativeTextarea(el);
+    const style = getComputedStyle(textarea);
+    // The element it inherits from: its slot's parent inside wc-field, or its own parent.
+    const parent =
+      textarea.assignedSlot?.parentElement ?? textarea.parentElement!;
+    expect(style.fontFamily).not.to.match(/monospace/);
+    expect(style.fontFamily).to.equal(getComputedStyle(parent).fontFamily);
+    expect(style.fontSize).to.equal(getComputedStyle(parent).fontSize);
+  });
 });

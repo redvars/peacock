@@ -88,6 +88,13 @@
     opacity: 0.12;
   }
 
+  // A visible ring for keyboard focus, in light and dark themes. Drawn inside the segment: the
+  // group clips anything outside its rounded border.
+  &:focus-visible {
+    outline: 3px solid var(--segmented-button-focus-ring-color, var(--color-primary, #6750a4));
+    outline-offset: -3px;
+  }
+
   &.active:not(.disabled) .state-layer {
     opacity: 0.16;
   }
@@ -117,4 +124,15 @@
 
 :host(:last-child) .segment-outline {
   display: none;
+}
+
+// The end segments follow the group's rounded corners, so the focus ring does too.
+:host(:first-child) .segment {
+  border-start-start-radius: var(--segmented-button-group-shape, var(--_segmented-button-group-shape, 0));
+  border-end-start-radius: var(--segmented-button-group-shape, var(--_segmented-button-group-shape, 0));
+}
+
+:host(:last-child) .segment {
+  border-start-end-radius: var(--segmented-button-group-shape, var(--_segmented-button-group-shape, 0));
+  border-end-end-radius: var(--segmented-button-group-shape, var(--_segmented-button-group-shape, 0));
 }

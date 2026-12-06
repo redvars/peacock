@@ -3,6 +3,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { renderedTags } from '../rendered-tags.mjs';
 
 /** Event types that are plain DOM events, for which frameworks need no custom binding. */
 const NATIVE_EVENT_TYPES = new Set(['MouseEvent', 'FocusEvent', 'KeyboardEvent', 'PointerEvent']);
@@ -88,47 +89,6 @@ function bindingOf(fields, events) {
     if (carriesValue(event('change'))) return { kind: 'value', prop: 'value', event: 'change' };
   }
   return undefined;
-}
-
-/** Local modules a source file imports, resolved to `.ts` files under `srcDir`. */
-function localImports(file, srcDir) {
-  const code = readFileSync(file, 'utf8');
-  const result = [];
-  for (const [, spec] of code.matchAll(/(?:from|import)\s*['"]([^'"]+)['"]/g)) {
-    let target;
-    if (spec.startsWith('@/')) target = path.join(srcDir, spec.slice(2));
-    else if (spec.startsWith('.')) target = path.join(path.dirname(file), spec);
-    else continue;
-    target = target.replace(/\.js$/, '.ts');
-    if (!target.endsWith('.ts')) target += '.ts';
-    if (existsSync(target)) result.push(target);
-  }
-  return result;
-}
-
-/** Every `<wc-*>` tag the file and the local modules it imports render, transitively. */
-function renderedTags(file, srcDir, cache) {
-  const seen = new Set();
-  const tags = new Set();
-  const stack = [file];
-  while (stack.length) {
-    const current = stack.pop();
-    if (seen.has(current)) continue;
-    seen.add(current);
-    if (!cache.has(current)) {
-      // Comments are scanned too: stripping them with a regex can swallow code (a `/*` inside a
-      // string), and a tag named in a comment only costs one extra registration.
-      const code = readFileSync(current, 'utf8');
-      cache.set(current, {
-        tags: [...code.matchAll(/<(wc-[a-z0-9-]+)/g)].map(m => m[1]),
-        imports: localImports(current, srcDir),
-      });
-    }
-    const entry = cache.get(current);
-    entry.tags.forEach(tag => tags.add(tag));
-    stack.push(...entry.imports);
-  }
-  return tags;
 }
 
 /**

@@ -1,18 +1,44 @@
+/**
+ * The page's origin, or `null` when it is opaque: a sandboxed iframe without `allow-same-origin`,
+ * a `data:` page. `location.origin` still reads the URL's origin there, so it cannot tell.
+ */
+export function pageOrigin(): string | null {
+  const origin = window.origin ?? window.location.origin;
+  return origin === 'null' ? null : origin;
+}
+
+/**
+ * Whether `url` is on the page's own origin. Never true in an opaque origin, where every request,
+ * even one to the URL's own host, is cross-origin and needs CORS.
+ */
+export function isSameOrigin(url: string | URL): boolean {
+  const origin = pageOrigin();
+  return origin !== null && new URL(url, document.baseURI).origin === origin;
+}
+
+/**
+ * Opens a Cache API cache, or returns `null` without a warning where there is none: an opaque
+ * origin (where `caches` throws), an insecure context (where it is missing), or storage the
+ * browser blocks. The cache only saves requests; everything works without it.
+ */
+async function openCache(name: string): Promise<Cache | null> {
+  if (pageOrigin() === null) return null;
+  try {
+    if (typeof caches === 'undefined') return null;
+    return await caches.open(name);
+  } catch {
+    return null;
+  }
+}
+
 export async function createCacheFetch(name: string) {
-  let cache: Cache | null = null;
+  const cache = await openCache(name);
   // This map tracks requests currently being processed
   const inFlightRequests = new Map<string, Promise<string>>();
 
-  try {
-    cache = await window.caches.open(name);
-  } catch (e) {
-    console.warn('window.caches access not allowed');
-  }
-
   return async (url: string): Promise<string> => {
-    if (inFlightRequests.has(url)) {
-      return inFlightRequests.get(url)!;
-    }
+    const pending = inFlightRequests.get(url);
+    if (pending) return pending;
 
     const fetchPromise = (async () => {
       const request = new Request(url);
@@ -28,12 +54,14 @@ export async function createCacheFetch(name: string) {
         }
       }
 
-      const isSameOrigin = urlObj.origin === window.location.origin;
+      // Same origin: a plain request with the page's cookies. Anything else, including every
+      // request from an opaque origin, is a CORS request; a no-cors one would read an empty body.
+      const sameOrigin = isSameOrigin(urlObj);
 
       const response = await fetch(request.url, {
         method: 'GET',
-        mode: isSameOrigin ? 'no-cors' : 'cors',
-        credentials: isSameOrigin ? 'same-origin' : 'omit',
+        mode: sameOrigin ? 'no-cors' : 'cors',
+        credentials: sameOrigin ? 'same-origin' : 'omit',
       });
 
       if (response.status === 404) {

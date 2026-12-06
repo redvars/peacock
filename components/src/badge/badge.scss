@@ -10,8 +10,8 @@
 }
 
 :host([intent=info]) {
-  --badge-color: var(--color-primary);
-  --badge-text-color: var(--color-on-primary);
+  --badge-color: var(--color-blue);
+  --badge-text-color: var(--color-on-blue);
 }
 
 :host([intent=success]) {

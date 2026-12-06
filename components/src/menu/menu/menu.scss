@@ -17,6 +17,16 @@
   --_menu-item-leading-space: 0px;
 }
 
+// Closed, the menu stays laid out (the surface's display overrides the popover's display: none),
+// so hide it: the host, with its listbox or menu role, leaves the accessibility tree and its items
+// leave the tab order. Visibility turns hidden at the end of the exit fade; on open it turns
+// visible at once, since only the closed state transitions it, so items can take focus straight
+// away.
+:host(:not([open]):not([preview])) {
+  visibility: hidden;
+  transition: visibility var(--motion-spring-fast-effects-duration, 0s);
+}
+
 :host([has-icons]) {
   --_menu-item-leading-space: calc(
     var(--menu-item-icon-size, 1.25rem) + var(--spacing-150)

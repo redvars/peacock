@@ -41,7 +41,7 @@ type Focusable = HTMLElement & { updateComplete?: Promise<unknown> };
  * <code>alertdialog</code> role: the headline is its name and the message its description.</p>
  * <p>Escape and the cancel button close it; a click on the scrim does not, because a confirmation
  * needs an explicit answer. Set <code>intent="danger"</code> for destructive actions: the confirm
- * button turns the danger color and Cancel gets the initial focus. Set <code>confirm-text</code> to
+ * button turns the danger color, and Cancel is a neutral text button with the initial focus. Set <code>confirm-text</code> to
  * make the person type that text (for example the project name) before Confirm enables.</p>
  * <p>For an async action, call <code>preventDefault()</code> on <code>confirm</code>: the dialog
  * stays open; set <code>loading</code> while the request runs (the buttons are disabled and
@@ -330,6 +330,7 @@ export class ConfirmDialog extends LitElement {
               <wc-button
                 class="cancel-button"
                 variant="text"
+                color=${this.intent === 'danger' ? 'on-surface' : 'primary'}
                 ?disabled=${this.loading}
                 @click=${this._handleCancelClick}
               >

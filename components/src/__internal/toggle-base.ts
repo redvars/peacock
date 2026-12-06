@@ -188,6 +188,35 @@ export default abstract class ToggleBase extends InputBase {
     };
   }
 
+  /**
+   * The inner control's name, spread after `controlAttributes()`. A host `aria-labelledby` wins,
+   * then a host `aria-label`, then `label` or the slotted text. The ids of `aria-labelledby` are
+   * looked up next to the host and their text becomes the name, since an id inside the shadow
+   * root cannot point out of it. The name is also what the agent bridge reads (ADR-030004).
+   */
+  protected controlName(): Record<
+    'aria-label' | 'aria-labelledby',
+    string | undefined
+  > {
+    const labelledBy = this.configAria['aria-labelledby'];
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const labelledByText = labelledBy
+      ? labelledBy
+          .split(/\s+/)
+          .map(id => root.getElementById?.(id)?.textContent?.trim() ?? '')
+          .filter(Boolean)
+          .join(' ')
+      : '';
+    const hostName = labelledByText || this.configAria['aria-label'];
+    if (hostName) {
+      return { 'aria-label': hostName, 'aria-labelledby': undefined };
+    }
+    return {
+      'aria-label': this.label || this.textContent?.trim() || undefined,
+      'aria-labelledby': this.slotHasContent ? this.labelId : undefined,
+    };
+  }
+
   /** Flips `checked` and fires `change`, unless the control is disabled or read-only. */
   protected toggleChecked(originalEvent?: Event) {
     if (this.disabled || this.readonly) return;

@@ -57,6 +57,15 @@ const aliasResolvePlugin = {
   },
 };
 
+/**
+ * Serves every file with `Access-Control-Allow-Origin: *`, as the platform serves Peacock, so tests
+ * can load modules and icons into a sandboxed iframe whose origin is opaque.
+ */
+async function allowAnyOrigin(context, next) {
+  await next();
+  context.set('Access-Control-Allow-Origin', '*');
+}
+
 export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   /**
    * Mocha's default 2s per test is too tight when a busy machine runs files in parallel: tests that
@@ -66,6 +75,8 @@ export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
 
   /** Test files to run */
   files: 'dist/test/**/*.test.js',
+
+  middleware: [allowAnyOrigin],
 
   /** Resolve bare module imports */
   nodeResolve: {

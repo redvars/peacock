@@ -83,9 +83,41 @@ See [peacock.redvars.com/frameworks](https://peacock.redvars.com/frameworks/) fo
 <script type='module' src='/assets/peacock/dist/loader-full.js'></script>
 ```
 
-To keep icons somewhere else, call `setIconBase('material-symbols', '/my/icons/')` before the first icon renders; the folder holds one `<name>.svg` per icon.
+To keep icons somewhere else, call `setIconBase('material-symbols', '/my/icons/')` before the first icon renders; the folder holds one `<name>.svg` per icon. `loader-lazy-full.js` (below) ships icons the same way.
 
 `wc-code-editor` stays on the origin too: Monaco is bundled in the package and loaded when the first editor appears, and its language workers are `dist/monaco/*.worker.js`, which the page loads from beside the component. Serve the whole `dist/` folder.
+
+### Loading only what a page draws
+
+`loader.js` defines about 160 components as soon as it runs, so every page imports their modules, about 240 files. For pages that draw a few components, load `loader-lazy.js` instead. It defines each `wc-*` tag only when the tag first appears, in the page or in any shadow root, and imports only that component's module and the tags it renders. A page with a button, a chip, an input, a select, a checkbox and a modal loads 78 modules with `loader-lazy-full.js`, against 245 with `loader-full.js`.
+
+```html
+<link rel="stylesheet" href="/assets/peacock/dist/assets/styles.css">
+<script type="module" src="/assets/peacock/dist/loader-lazy-full.js"></script>
+```
+
+`loader-lazy-full.js` takes Material Symbols from `dist/icons/`; `loader-lazy.js` takes them from the CDN. Both export what `loader.js` exports.
+
+Components are defined a moment after the page renders. Until then a `wc-*` tag is an empty element: hide it with `:not(:defined) { visibility: hidden; }` if the flash matters. To wait for them, await `whenDefined()`. It resolves once every Peacock tag in the page is defined, including the tags those components render, and it takes an element or shadow root to wait for just that part:
+
+```js
+import { whenDefined } from '/assets/peacock/dist/loader-lazy-full.js';
+
+await whenDefined();
+document.querySelector('wc-modal').show();
+```
+
+Import from the same URL as the `<script>` tag, query string included, so both get the same loader. `loader.js` exports `whenDefined` too.
+
+### Sandboxed pages
+
+Peacock works in a page whose origin is opaque, such as an iframe sandboxed without `allow-same-origin`:
+
+- Serve Peacock's files with `Access-Control-Allow-Origin: *`. From an opaque origin every request is cross-origin, even one to the same host, so modules, icons and stylesheets load only with CORS.
+- Peacock decides "same origin" from `self.origin`, which is `"null"` there, so it fetches its icons with CORS.
+- Such a page has no Cache API. Peacock then fetches icons without caching them, and logs no warning.
+- `wc-code-editor` starts its workers from a `data:` URL that imports them, since a worker must come from the page's origin. The page's content security policy must allow `worker-src data:`.
+- Many sandboxed frames load Peacock at once. Use `loader-lazy.js` there: each frame then loads only what it draws.
 
 ### Translating Peacock's own text
 
@@ -149,9 +181,12 @@ In Windows high contrast (`forced-colors: active`), selected and current items a
 
 ### Loader options
 
+These work the same for `loader.js`, `loader-full.js`, `loader-lazy.js` and `loader-lazy-full.js`.
+
 - `loader.js?styles` also loads `styles.css`.
 - `loader.js` wraps `Element.prototype.attachShadow` once, so Peacock components rendered inside any shadow root load automatically. To leave `attachShadow` alone, load `loader.js?no-shadow-watch` and call `loadComponents(shadowRoot)` (exported from `loader.js`) for each shadow root that contains Peacock components.
 - If a `wc-*` tag is already defined by other code, for example a second copy of Peacock, the loader keeps that definition and logs one warning.
+- `whenDefined(root?)` resolves once every Peacock tag in `root` (the page by default) is defined.
 
 # Components
 

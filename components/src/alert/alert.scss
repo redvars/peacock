@@ -106,10 +106,12 @@
 // Intents. `note`, the default, is a neutral surface; the others use their container role.
 .alert.info,
 .alert-content.info {
-  --alert-container-color: var(--color-primary-container);
-  --alert-label-text-color: var(--color-on-primary-container);
-  --alert-description-text-color: var(--color-on-primary-container);
-  --alert-icon-color: var(--color-on-primary-container);
+  // Info is blue, not the primary colour, so a theme whose primary is red does not make it read
+  // as an error.
+  --alert-container-color: var(--color-blue-container);
+  --alert-label-text-color: var(--color-on-blue-container);
+  --alert-description-text-color: var(--color-on-blue-container);
+  --alert-icon-color: var(--color-on-blue-container);
 }
 
 .alert.success,

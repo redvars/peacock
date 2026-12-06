@@ -16,7 +16,7 @@
 }
 
 :host([intent='info']) {
-  --_dot-color: var(--status-indicator-color, var(--color-primary));
+  --_dot-color: var(--status-indicator-color, var(--color-blue));
 }
 
 :host([intent='success']) {

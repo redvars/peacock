@@ -162,9 +162,11 @@ export class Menu extends LitElement {
 
   /**
    * Direct reference to the anchor element; takes precedence over the `anchor` ID property. Set by
-   * the components that own a menu (dropdown button, split button, select, sub-menu).
+   * the components that own a menu (dropdown button, split button, select, sub-menu). A reactive
+   * property, so a value set before the tag is defined (as the lazy loader defines it) is kept.
    * @internal
    */
+  @property({ attribute: false })
   anchorElement: HTMLElement | null = null;
 
   /** Controller managing floating-UI positioning. */

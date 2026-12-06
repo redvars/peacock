@@ -125,8 +125,24 @@ describe('Field', () => {
   }
 
   function inputColor(el: Field) {
-    return getComputedStyle(el.querySelector('input') as HTMLInputElement).color;
+    return getComputedStyle(el.querySelector('input') as HTMLInputElement)
+      .color;
   }
+
+  describe('colours', () => {
+    it('colours the label and the typed text with separate variables', async () => {
+      const el = await field('');
+      expect(style(el, '.label').color).to.equal('rgb(13, 14, 15)');
+      expect(inputColor(el)).to.equal('rgb(1, 2, 3)');
+
+      // A theme that makes labels neutral leaves the typed text alone, and the other way round.
+      el.style.setProperty('--field-label-text-color', 'rgb(4, 5, 6)');
+      expect(style(el, '.label').color).to.equal('rgb(4, 5, 6)');
+      expect(inputColor(el)).to.equal('rgb(1, 2, 3)');
+      el.style.setProperty('--field-input-text-color', 'rgb(20, 21, 22)');
+      expect(inputColor(el)).to.equal('rgb(20, 21, 22)');
+    });
+  });
 
   describe('container', () => {
     it('fills the default field with surface-container-lowest', async () => {
@@ -153,7 +169,9 @@ describe('Field', () => {
     });
 
     it('keeps the filled bottom line at 38% and the outlined field unfilled', async () => {
-      expect(style(await field('disabled', 'filled'), '.outline').opacity).to.equal('0.38');
+      expect(
+        style(await field('disabled', 'filled'), '.outline').opacity,
+      ).to.equal('0.38');
       expect(containerInk(await field('disabled', 'outlined'))).to.equal(0);
     });
   });
@@ -168,7 +186,9 @@ describe('Field', () => {
       expect(part(el, '.outline .outline-start')).to.exist;
       expect(part(el, '.outline .outline-notch')).to.exist;
       expect(part(el, '.outline .outline-end')).to.exist;
-      expect(part(el, '.outline-notch-label')?.textContent?.trim()).to.equal('Name');
+      expect(part(el, '.outline-notch-label')?.textContent?.trim()).to.equal(
+        'Name',
+      );
       expect(style(el, '.outline-notch').borderTopStyle).to.equal('none');
       expect(style(el, '.outline').borderTopStyle).to.equal('none');
     });
@@ -177,7 +197,9 @@ describe('Field', () => {
       const el = await field('', 'outlined');
 
       expect(part(el, '.field-header')).to.not.exist;
-      expect(part(el, '.field-body .outlined-label')?.textContent).to.contain('Name');
+      expect(part(el, '.field-body .outlined-label')?.textContent).to.contain(
+        'Name',
+      );
     });
 
     it('rests the label until focused or populated, then floats it into the notch', async () => {
@@ -216,7 +238,9 @@ describe('Field', () => {
 
     it('keeps the label in the same place for the required mark', async () => {
       const el = await fixture<Field>(
-        html`<wc-field variant="outlined" label="Name" required><input /></wc-field>`,
+        html`<wc-field variant="outlined" label="Name" required
+          ><input
+        /></wc-field>`,
       );
       expect(part(el, '.outlined-label .required')).to.exist;
       expect(part(el, '.outline-notch-label .required')).to.exist;

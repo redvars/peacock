@@ -23,7 +23,7 @@ You are an expert Frontend Engineer specializing in **Lit** (3.x), TypeScript, a
 3.  **Events:** Use standard CustomEvents for component communication.
 4.  **TypeScript:** Strongly type all props, events, and lifecycle methods. Avoid `any`.
 5.  **Structure:** Put components in `src/<component-name>/` and shared styles in `scss/`.
-6.  **Component Registration:** Always add every new component to `src/loader.ts` and `src/index.ts`.
+6.  **Component Registration:** Add every new component to `src/components.manifest.json`, then run `node bin/gen-components.mjs`. It writes `src/loader.ts`, `src/index.ts` and `src/component-table.ts`, the tag table every loader reads. Run it again when a template starts or stops rendering a `wc-*` tag; `npm run lint` fails while the table is stale.
 
 ## Styling Rules
 - Use design tokens: `npm run lint:css` (stylelint, `stylelint/token-compliance.mjs`) rejects raw colors and hardcoded corner radii in `src/**/*.scss`. A raw color is fine as a `var()` fallback; radii may be `0`, a percentage or a `--shape-corner-*` token.

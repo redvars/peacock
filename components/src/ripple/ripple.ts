@@ -400,12 +400,16 @@ export class Ripple extends LitElement implements Attachable {
       SOFT_EDGE_MINIMUM_SIZE,
     );
 
-    const initialSize = Math.floor(maxDim * INITIAL_ORIGIN_SCALE);
+    // A host with no size (not laid out yet, or hidden) gets no ripple; a tiny one starts at 1px,
+    // so the scale below never divides by zero.
+    const initialSize =
+      maxDim > 0 ? Math.max(Math.floor(maxDim * INITIAL_ORIGIN_SCALE), 1) : 0;
     const hypotenuse = Math.sqrt(width ** 2 + height ** 2);
     const maxRadius = hypotenuse + PADDING;
 
     this.initialSize = initialSize;
-    const maybeZoomedScale = (maxRadius + softEdgeSize) / initialSize;
+    const maybeZoomedScale =
+      initialSize > 0 ? (maxRadius + softEdgeSize) / initialSize : 1;
     this.rippleScale = `${maybeZoomedScale}`;
     this.rippleSize = `${initialSize}px`;
   }
@@ -445,6 +449,11 @@ export class Ripple extends LitElement implements Attachable {
     this.pressed = true;
     this.growAnimation?.cancel();
     this.determineRippleSize();
+    if (this.initialSize === 0) {
+      // Nothing to draw on a host with no size; the press still ends as usual.
+      this.growAnimation = undefined;
+      return;
+    }
     const { startPoint, endPoint } =
       this.getTranslationCoordinates(positionEvent);
     const translateStart = `${startPoint.x}px, ${startPoint.y}px`;
