@@ -1,6 +1,10 @@
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import styles from './list.scss';
 import { ListItem, type ListItemPosition } from './list-item.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
@@ -37,7 +41,7 @@ import { RovingFocusController } from '@/__internal/controllers/roving-focus-con
  * ```
  * @tags display
  */
-export class List extends LitElement {
+export class List extends mixinElementInternals(LitElement) {
   // ── Static
 
   static styles = [styles];
@@ -69,7 +73,7 @@ export class List extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.setAttribute('role', 'list');
+    this[internals].role = 'list';
   }
 
   // ── Public

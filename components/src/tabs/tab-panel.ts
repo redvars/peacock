@@ -1,5 +1,9 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import styles from './tab-panel.scss';
 
 /**
@@ -20,7 +24,7 @@ import styles from './tab-panel.scss';
  * ```
  * @tags navigation
  */
-export class TabPanel extends LitElement {
+export class TabPanel extends mixinElementInternals(LitElement) {
   // ── Static
 
   static styles = [styles];
@@ -37,7 +41,7 @@ export class TabPanel extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) this.setAttribute('role', 'tabpanel');
+    this[internals].role = 'tabpanel';
     if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
   }
 

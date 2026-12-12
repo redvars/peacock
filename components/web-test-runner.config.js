@@ -37,6 +37,19 @@ const scssPlugin = {
   },
 };
 
+/**
+ * `ax-tree`: the whole accessibility tree, boring nodes included. `a11ySnapshot` prunes generic
+ * containers, and with them roles that are set through `ElementInternals` (a tablist, a toolbar).
+ */
+const axTreePlugin = {
+  name: 'ax-tree-command',
+  async executeCommand({ command, session }) {
+    if (command !== 'ax-tree') return undefined;
+    const page = session.browser.getPage(session.id);
+    return page.accessibility.snapshot({ interestingOnly: false });
+  },
+};
+
 /** Plugin to handle @/ imports in tests by rewriting them to relative paths */
 const aliasResolvePlugin = {
   name: 'alias-resolve',
@@ -84,7 +97,7 @@ export default /** @type {import("@web/test-runner").TestRunnerConfig} */ ({
   },
 
   /** a11ySnapshot lets tests read the browser's accessibility tree, such as computed names. */
-  plugins: [scssPlugin, aliasResolvePlugin, a11ySnapshotPlugin()],
+  plugins: [scssPlugin, aliasResolvePlugin, a11ySnapshotPlugin(), axTreePlugin],
 
   /** Stylesheets are served as JS modules but have no source to map coverage onto. */
   coverageConfig: {

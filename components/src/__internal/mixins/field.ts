@@ -115,6 +115,10 @@ export function mixinField<T extends BaseInputConstructor>(
     }
 
     // ── Protected ──────────────────────────────────────────────────────────
+    /** Also invalid while the consumer's `error` is set. */
+    protected override get showsUserInvalid(): boolean {
+      return this.error || super.showsUserInvalid;
+    }
 
     /**
      * The error text the field shows: the consumer's `error-text` while `error` is set, else an

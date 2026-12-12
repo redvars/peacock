@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { axByRole } from './helpers/ax.js';
 import { html } from 'lit';
 import { expect, fixtureSync } from '@open-wc/testing';
 import { Step, Stepper } from '../src/stepper/index.js';
@@ -205,8 +206,8 @@ describe('Stepper', () => {
       const { el, steps } = await checkout();
       const list = el.shadowRoot!.querySelector('[role="list"]')!;
       expect(list.getAttribute('aria-label')).to.equal('Progress');
-      expect(steps.every(step => step.getAttribute('role') === 'listitem')).to
-        .be.true;
+      // The steps' role comes from ElementInternals, so read it from the accessibility tree.
+      expect(await axByRole('listitem')).to.have.length(steps.length);
       el.label = 'Checkout';
       await settle(el);
       expect(list.getAttribute('aria-label')).to.equal('Checkout');

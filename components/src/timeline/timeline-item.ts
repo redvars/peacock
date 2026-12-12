@@ -1,5 +1,9 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import styles from './timeline-item.scss';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 
@@ -34,7 +38,7 @@ import { I18nController } from '@/__internal/i18n/i18n-controller.js';
  * ```
  * @tags display
  */
-export class TimelineItem extends LitElement {
+export class TimelineItem extends mixinElementInternals(LitElement) {
   static styles = [styles];
 
   /** Marks the step as in progress (busy): the marker shows a spinner instead of the `dot` slot. */
@@ -45,9 +49,7 @@ export class TimelineItem extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) {
-      this.setAttribute('role', 'listitem');
-    }
+    this[internals].role = 'listitem';
   }
 
   render() {

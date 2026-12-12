@@ -2,6 +2,7 @@
 import { html } from 'lit';
 import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
 import { emulateMedia } from '@web/test-runner-commands';
+import { axByRole } from './helpers/ax.js';
 import { Tab, TabGroup, TabPanel, Tabs } from '../src/tabs/index.js';
 
 for (const [tag, element] of [
@@ -117,7 +118,7 @@ describe('Tab', () => {
 describe('Tabs', () => {
   it('has role="tablist" and one tab stop, on the selected tab', async () => {
     const { el, tabs } = await tabList();
-    expect(el.getAttribute('role')).to.equal('tablist');
+    expect(await axByRole('tablist')).to.have.length(1);
     expect(tabs.map(tab => tab.tabIndex)).to.deep.equal([0, -1, -1, -1]);
   });
 
@@ -203,7 +204,7 @@ describe('Tabs', () => {
       </wc-tabs>
     `);
     await settle(el);
-    expect(el.hasAttribute('role')).to.be.false;
+    expect(await axByRole('tablist')).to.have.length(0);
 
     // Arrowing onto a link moves focus but does not select it.
     const [one, two] = Array.from(el.querySelectorAll<Tab>('wc-tab'));
@@ -337,7 +338,7 @@ describe('TabGroup', () => {
     await settle(el);
     const [one, two] = Array.from(el.querySelectorAll<Tab>('wc-tab'));
     const panelTwo = el.querySelector<TabPanel>('wc-tab-panel[value="two"]')!;
-    expect(panelTwo.getAttribute('role')).to.equal('tabpanel');
+    expect(await axByRole('tabpanel')).to.not.be.empty;
     expect(panelTwo.getAttribute('aria-labelledby')).to.equal(two.id);
     expect(two.panel).to.equal(panelTwo);
     expect(one.panel).to.equal(el.querySelector('wc-tab-panel[value="one"]'));

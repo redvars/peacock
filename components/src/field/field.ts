@@ -280,7 +280,10 @@ export class Field extends LitElement {
   }
 
   __renderHelperText() {
-    if (this.error) return html`<div class="helper">${this.errorText}</div>`;
+    if (this.error) {
+      // An alert, so a screen reader announces an error that appears after the person interacts.
+      return html`<div class="helper" role="alert">${this.errorText}</div>`;
+    }
     if (this.warning)
       return html`<div class="helper">${this.warningText}</div>`;
     if (this.helperText || this.helperText === '')

@@ -1,5 +1,9 @@
 import { html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type {
@@ -48,7 +52,7 @@ export const STEP_STATUS: Record<
  * <wc-assistant-step status="done" app="Asset management">found LT-0412 assigned to you</wc-assistant-step>
  * ```
  */
-export class AssistantStep extends LitElement {
+export class AssistantStep extends mixinElementInternals(LitElement) {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
@@ -73,7 +77,7 @@ export class AssistantStep extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) this.setAttribute('role', 'listitem');
+    this[internals].role = 'listitem';
   }
 
   // ── Render ───────────────────────────────────────────────────────────────
