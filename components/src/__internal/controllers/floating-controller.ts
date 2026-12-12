@@ -1,31 +1,25 @@
-import type { Placement, Strategy, Middleware } from '@floating-ui/dom';
 import { ReactiveController, ReactiveControllerHost } from 'lit';
 import {
   setAnchorSource,
   shownAnchorSource,
   showAnchoredPopover,
-  supportsPopoverSource,
 } from '../utils/anchor-source.js';
 
-type FloatingUi = typeof import('@floating-ui/dom');
+/** A physical placement: a side, optionally followed by an alignment along it. */
+export type Placement =
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | `${'top' | 'bottom' | 'left' | 'right'}-${'start' | 'end'}`;
 
-let floatingUiPromise: Promise<FloatingUi> | null = null;
-let floatingUi: FloatingUi | null = null;
-
-/** Loads Floating UI on first use, so pages that only use CSS anchor positioning never fetch it. */
-function loadFloatingUi(): Promise<FloatingUi> {
-  floatingUiPromise ??= import('@floating-ui/dom').then(module => {
-    floatingUi = module;
-    return module;
-  });
-  return floatingUiPromise;
-}
+export type Strategy = 'absolute' | 'fixed';
 
 let anchorSupport: boolean | null = null;
 
 /**
- * Whether the browser supports CSS anchor positioning with `position-area`, which positions
- * overlays without JavaScript. Floating UI takes over where it does not (ADR-030006).
+ * Whether the browser supports CSS anchor positioning with `position-area`. Overlays are placed
+ * with it alone (ADR-030006): without it they are not placed next to their anchor.
  */
 export function supportsAnchorPositioning(): boolean {
   anchorSupport ??=
@@ -35,9 +29,6 @@ export function supportsAnchorPositioning(): boolean {
     CSS.supports('position-area: top');
   return anchorSupport;
 }
-
-/** For tests: force the Floating UI fallback (`true`) or the browser's own support (`false`). */
-export const floatingTestOverrides = { forceFallback: false };
 
 let nextAnchorId = 0;
 
@@ -93,15 +84,8 @@ export class FloatingController implements ReactiveController {
 
   private floating: HTMLElement | null = null;
 
-  private arrowElement: HTMLElement | null = null;
-
-  private cleanup: (() => void) | null = null;
-
   /** Name of the CSS anchor the reference declares, while anchor positioning is in use. */
   private anchorName: string | null = null;
-
-  /** Bumped on every positioning pass, so a late Floating UI result of an older pass is dropped. */
-  private generation = 0;
 
   private options: Required<FloatingOptions>;
 
@@ -133,8 +117,6 @@ export class FloatingController implements ReactiveController {
 
   hostDisconnected() {
     this.isHostConnected = false;
-    this.cleanup?.();
-    this.cleanup = null;
     this.removeEventListeners();
     document.removeEventListener('mousedown', this.handleOutsideClick);
   }
@@ -150,23 +132,14 @@ export class FloatingController implements ReactiveController {
     this.host.removeController(this);
   }
 
-  setElements(
-    reference: HTMLElement,
-    floating: HTMLElement,
-    arrowElement?: HTMLElement,
-  ) {
-    this.cleanup?.();
-    this.cleanup = null;
+  setElements(reference: HTMLElement, floating: HTMLElement) {
     this.removeEventListeners();
     this.clearAnchor();
     this.reference = reference;
     this.floating = floating;
-    this.arrowElement = arrowElement || null;
     // The popover opens anchored to the reference, also across shadow roots.
     setAnchorSource(floating, reference);
     this.setupEventListeners();
-    // Start loading the fallback now, so the first position does not wait for it.
-    if (!this.usesAnchorPositioning()) loadFloatingUi().catch(() => undefined);
     if (this.isOpen) {
       this.updatePosition();
     }
@@ -284,50 +257,26 @@ export class FloatingController implements ReactiveController {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.options.onOpenChange(this.isOpen);
-    this.cleanup?.();
-    this.cleanup = null;
     this.host.requestUpdate();
   };
 
   /**
-   * How the floating element is placed. `name`: CSS anchor positioning with a named anchor, when
-   * the reference and the floating element are in the same tree. `implicit`: CSS anchor
-   * positioning with the popover's implicit anchor, which also works across shadow roots, for a
-   * popover opened with `showPopover({ source })`. `fallback`: Floating UI, for browsers without
-   * anchor positioning and for an arrow, which it places.
+   * How the floating element is placed. `name`: with a generated anchor name, when the reference
+   * and the floating element are in the same tree. `implicit`: with the popover's implicit anchor,
+   * which also works across shadow roots, for a popover opened with `showPopover({ source })`.
+   * `none`: the browser has no anchor positioning, or the elements are in different trees and the
+   * floating element is not a popover.
    */
-  get positioningMode(): 'name' | 'implicit' | 'fallback' {
+  get positioningMode(): 'name' | 'implicit' | 'none' {
     const { reference, floating } = this;
-    if (
-      floatingTestOverrides.forceFallback ||
-      !supportsAnchorPositioning() ||
-      !reference ||
-      !floating ||
-      this.arrowElement
-    ) {
-      return 'fallback';
-    }
+    if (!supportsAnchorPositioning() || !reference || !floating) return 'none';
     if (reference.getRootNode() === floating.getRootNode()) return 'name';
-    return floating.hasAttribute('popover') && supportsPopoverSource()
-      ? 'implicit'
-      : 'fallback';
-  }
-
-  usesAnchorPositioning(): boolean {
-    return this.positioningMode !== 'fallback';
+    return floating.hasAttribute('popover') ? 'implicit' : 'none';
   }
 
   private updatePosition() {
     if (!this.reference || !this.floating) return;
-    this.generation += 1;
-    this.cleanup?.();
-    this.cleanup = null;
-
-    if (this.usesAnchorPositioning()) {
-      this.applyAnchor();
-    } else {
-      this.applyFloatingUi();
-    }
+    if (this.positioningMode !== 'none') this.applyAnchor();
   }
 
   /** Removes the anchor declared on the reference and the anchor styles on the floating element. */
@@ -367,7 +316,7 @@ export class FloatingController implements ReactiveController {
     const facing = OPPOSITE_SIDE[side];
     const pad = `${this.options.viewportPadding}px`;
 
-    // Like Floating UI, `-start` and `-end` follow the writing direction beside a top or bottom
+    // `-start` and `-end` follow the writing direction beside a top or bottom
     // placement, so they swap in right-to-left.
     const rtl = vertical && getComputedStyle(floating).direction === 'rtl';
     const alignStart = (alignment === 'start') !== rtl;
@@ -423,87 +372,5 @@ export class FloatingController implements ReactiveController {
       style.setProperty('--floating-available-height', '100%');
       style.setProperty('--floating-available-width', '100%');
     }
-  }
-
-  /** Floating UI fallback for browsers without anchor positioning, and for an arrow. */
-  private applyFloatingUi() {
-    this.clearAnchor();
-    const { generation } = this;
-    if (!floatingUi) {
-      loadFloatingUi()
-        .then(() => {
-          if (generation === this.generation && this.isOpen) {
-            this.updatePosition();
-          }
-        })
-        .catch(() => undefined);
-      return;
-    }
-    const { autoUpdate, computePosition, offset, flip, shift, size, arrow } =
-      floatingUi;
-
-    this.cleanup = autoUpdate(this.reference!, this.floating!, () => {
-      if (!this.reference || !this.floating) return;
-
-      const middleware: Middleware[] = [
-        offset(this.options.offset),
-        flip({ padding: this.options.viewportPadding }),
-        shift({ padding: this.options.viewportPadding }),
-      ];
-
-      if (this.options.fitViewport) {
-        middleware.push(
-          size({
-            padding: this.options.viewportPadding,
-            apply: ({ availableWidth, availableHeight, elements }) => {
-              elements.floating.style.setProperty(
-                '--floating-available-height',
-                `${Math.max(0, Math.floor(availableHeight))}px`,
-              );
-              elements.floating.style.setProperty(
-                '--floating-available-width',
-                `${Math.max(0, Math.floor(availableWidth))}px`,
-              );
-            },
-          }),
-        );
-      }
-
-      if (this.arrowElement) {
-        middleware.push(arrow({ element: this.arrowElement }));
-      }
-
-      computePosition(this.reference, this.floating, {
-        placement: this.options.placement,
-        strategy: this.options.strategy,
-        middleware,
-      }).then(({ x, y, placement, middlewareData }) => {
-        if (!this.floating || generation !== this.generation) return;
-
-        Object.assign(this.floating.style, {
-          left: `${x}px`,
-          top: `${y}px`,
-          position: this.options.strategy,
-        });
-
-        if (this.arrowElement && middlewareData.arrow) {
-          const { x: ax, y: ay } = middlewareData.arrow;
-          const staticSide = {
-            top: 'bottom',
-            right: 'left',
-            bottom: 'top',
-            left: 'right',
-          }[placement.split('-')[0]]!;
-
-          Object.assign(this.arrowElement.style, {
-            left: ax != null ? `${ax}px` : '',
-            top: ay != null ? `${ay}px` : '',
-            right: '',
-            bottom: '',
-            [staticSide]: '-4px',
-          });
-        }
-      });
-    });
   }
 }

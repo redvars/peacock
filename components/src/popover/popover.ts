@@ -5,7 +5,6 @@ import {
   type CloseReason,
   OverlayController,
 } from '../__internal/controllers/overlay-controller.js';
-import { supportsPopoverSource } from '../__internal/utils/anchor-source.js';
 import {
   type OverlayPlacement,
   toPhysicalPlacement,
@@ -23,7 +22,7 @@ let nextContentId = 0;
  * @overview
  * <p>The Popover component wraps a trigger element and a <code>wc-popover-content</code> child. The panel
  * opens in the browser's top layer, so it shows above modals, sheets, menus and any parent with
- * <code>overflow: hidden</code>; CSS anchor positioning keeps it next to the trigger and inside the viewport (Floating UI does where the browser lacks it).</p>
+ * <code>overflow: hidden</code>; CSS anchor positioning keeps it next to the trigger and inside the viewport.</p>
  * <p>The panel is a non-modal dialog: Escape closes it, and so does a press outside the trigger and the
  * panel (<code>no-light-dismiss</code> turns that off). The panel is a <code>popover="auto"</code>, so the browser
  * handles both, and opening another popover that is not nested in it closes it. Name it with <code>label</code> or with an element in
@@ -215,10 +214,6 @@ export class Popover extends LitElement {
       onOpenChange: isOpen => this._handleTriggerChange(isOpen),
     });
     this._setFloatingElements();
-    // The arrow exists once the content has rendered.
-    if (!content.hasUpdated) {
-      content.updateComplete.then(() => this._setFloatingElements());
-    }
 
     if (this.open) {
       this._overlay.sync(true);
@@ -236,11 +231,7 @@ export class Popover extends LitElement {
     const content = this._contentEl;
     if (!content || (this.open && content.hasAttribute('popover'))) return;
     const mode =
-      this.trigger === 'hover' ||
-      this.noLightDismiss ||
-      !supportsPopoverSource()
-        ? 'manual'
-        : 'auto';
+      this.trigger === 'hover' || this.noLightDismiss ? 'manual' : 'auto';
     if (content.getAttribute('popover') !== mode) {
       content.setAttribute('popover', mode);
     }
@@ -248,10 +239,40 @@ export class Popover extends LitElement {
 
   private _setFloatingElements() {
     if (!this._floating || !this._triggerEl || !this._contentEl) return;
-    const arrow = this.arrow
-      ? (this._contentEl.arrowElement ?? undefined)
-      : undefined;
-    this._floating.setElements(this._triggerEl, this._contentEl, arrow);
+    this._floating.setElements(this._triggerEl, this._contentEl);
+    this._syncArrow();
+  }
+
+  /**
+   * Tells the content where its arrow goes: the edge of the panel that faces the trigger, and the
+   * edge the panel is aligned to (none: centred). The content's CSS flips the edge when the
+   * browser moves the panel to the other side of the trigger.
+   */
+  private _syncArrow() {
+    const content = this._contentEl;
+    if (!content) return;
+    const [side, alignment] = toPhysicalPlacement(this.placement, this).split(
+      '-',
+    );
+    const facing = {
+      top: 'bottom',
+      bottom: 'top',
+      left: 'right',
+      right: 'left',
+    }[side] as string;
+    let along = '';
+    if (alignment) {
+      if (side === 'top' || side === 'bottom') {
+        // `-start` and `-end` follow the writing direction beside a top or bottom placement.
+        const rtl = getComputedStyle(content).direction === 'rtl';
+        along = (alignment === 'start') !== rtl ? 'left' : 'right';
+      } else {
+        along = alignment === 'start' ? 'top' : 'bottom';
+      }
+    }
+    content.setAttribute('data-arrow-edge', facing);
+    if (along) content.setAttribute('data-arrow-along', along);
+    else content.removeAttribute('data-arrow-along');
   }
 
   /** The floating controller saw the trigger open or close the popover. */

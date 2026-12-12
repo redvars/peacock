@@ -1,7 +1,7 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { autoUpdate } from '@floating-ui/dom';
+import { showAnchoredPopover } from '@/__internal/utils/anchor-source.js';
 
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import {
@@ -176,6 +176,7 @@ export class Tour extends LitElement {
 
   disconnectedCallback() {
     this.stopFollowing();
+    this.hidePopup();
     super.disconnectedCallback();
   }
 
@@ -208,6 +209,7 @@ export class Tour extends LitElement {
         this.dispatch('open');
       } else {
         this.stopFollowing();
+        this.hidePopup();
         // The floating controller re-renders its host; let this update finish first.
         this.updateComplete.then(() => {
           if (!this.open) this.floating.close();
@@ -333,24 +335,21 @@ export class Tour extends LitElement {
       this.bringIntoView(target);
       const spotlight = this.spotlightElement;
       if (spotlight) {
-        this.stopSpotlight = autoUpdate(target, spotlight, () =>
-          this.placeSpotlight(target),
-        );
+        this.stopSpotlight = this.followTarget(target);
       }
       this.floating.setOptions({
-        placement: toPhysicalPlacement(
-          step.placement ?? 'bottom',
-          this,
-        ),
+        placement: toPhysicalPlacement(step.placement ?? 'bottom', this),
       });
       this.floating.setElements(target, popup);
+      // The popup is a popover of its own, opened with the target as its anchor.
+      if (popup.matches(':popover-open')) popup.hidePopover();
+      showAnchoredPopover(popup, target);
       this.floating.open();
     } else {
       this.floating.close();
-      // A centered step: drop the coordinates floating-ui wrote.
-      popup.style.removeProperty('left');
-      popup.style.removeProperty('top');
-      popup.style.removeProperty('position');
+      // A centered step: the popup sits in the middle of the page, not at an anchor.
+      this.clearPopupPlacement(popup);
+      if (!popup.matches(':popover-open')) popup.showPopover();
     }
 
     popup.focus({ preventScroll: true });
@@ -389,9 +388,46 @@ export class Tour extends LitElement {
     spotlight.style.setProperty('--_height', `${rect.height}px`);
   }
 
+  /** Removes what the floating controller set on the popup, so a centered step is centered. */
+  private clearPopupPlacement(popup: HTMLElement) {
+    for (const name of [
+      'position-area',
+      'position-try-fallbacks',
+      'justify-self',
+      'align-self',
+      'margin',
+      'inset',
+      'position',
+    ]) {
+      popup.style.removeProperty(name);
+    }
+  }
+
+  /** Keeps the spotlight on the target while the page scrolls, resizes or the target changes. */
+  private followTarget(target: HTMLElement): () => void {
+    const place = () => this.placeSpotlight(target);
+    place();
+    const controller = new AbortController();
+    const options = { capture: true, passive: true, signal: controller.signal };
+    window.addEventListener('scroll', place, options);
+    window.addEventListener('resize', place, options);
+    const observer = new ResizeObserver(place);
+    observer.observe(target);
+    observer.observe(document.documentElement);
+    return () => {
+      controller.abort();
+      observer.disconnect();
+    };
+  }
+
   private stopFollowing() {
     this.stopSpotlight?.();
     this.stopSpotlight = undefined;
+  }
+
+  private hidePopup() {
+    const popup = this.popupElement;
+    if (popup?.matches(':popover-open')) popup.hidePopover();
   }
 
   private handleKeydown(event: KeyboardEvent) {
@@ -416,6 +452,7 @@ export class Tour extends LitElement {
     const format = new Intl.NumberFormat(this.i18n.locale);
     return html`<div
       class=${classMap({ popup: true, centered: !this.target })}
+      popover="manual"
       role="dialog"
       aria-labelledby="headline"
       aria-describedby=${step?.body ? 'body' : nothing}

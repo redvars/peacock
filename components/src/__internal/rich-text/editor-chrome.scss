@@ -11,13 +11,13 @@
 // `--prose-*` and `--mention-list-*` ones of the included partials.
 
 @mixin popup-surface {
-  // Reset the UA popover styles; floating-ui positions it in the top layer.
+  // Reset the UA popover styles; CSS anchor positioning places it in the top layer.
   margin: 0;
   border: 0;
   inset: auto;
   position: fixed;
   top: 0;
-  // floating-ui positions popups with physical left/top.
+  // The floating controller overrides the position with inline anchor styles.
   // stylelint-disable-next-line property-disallowed-list
   left: 0;
   box-sizing: border-box;

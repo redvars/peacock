@@ -11,15 +11,6 @@
 const registered = new WeakMap<Element, Element>();
 const shownWith = new WeakMap<Element, Element>();
 
-let sourceSupport: boolean | null = null;
-
-/** Whether `showPopover({ source })` is supported. */
-export function supportsPopoverSource(): boolean {
-  sourceSupport ??=
-    typeof ToggleEvent !== 'undefined' && 'source' in ToggleEvent.prototype;
-  return sourceSupport;
-}
-
 /** Records the anchor of `popover`, for the next `showAnchoredPopover()`. */
 export function setAnchorSource(popover: Element, source: Element | null) {
   if (source) registered.set(popover, source);
@@ -49,7 +40,7 @@ export function showAnchoredPopover(
   if (typeof popover.showPopover !== 'function') return;
   if (popover.matches(':popover-open')) return;
   const anchor = source ?? getAnchorSource(popover);
-  if (anchor && supportsPopoverSource()) {
+  if (anchor) {
     (popover.showPopover as (options: { source: Element }) => void).call(
       popover,
       { source: anchor },

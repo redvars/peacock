@@ -275,22 +275,70 @@ describe('Popover', () => {
     expect(content.getAttribute('aria-label')).to.equal('Pick a date');
   });
 
-  it('positions the arrow with floating-ui', async () => {
-    const el = await fixture<Popover>(html`
-      <wc-popover arrow placement="bottom">
-        <button>Open</button>
-        <wc-popover-content>Content</wc-popover-content>
-      </wc-popover>
-    `);
+  /** The arrow's and the panel's boxes, with the popover open. */
+  async function arrowBoxes(markup: ReturnType<typeof html>) {
+    const wrapper = await fixture<HTMLDivElement>(markup);
+    const el = wrapper.querySelector<Popover>('wc-popover')!;
     await el.updateComplete;
     el.show();
     await el.updateComplete;
     const content = el.querySelector<PopoverContent>('wc-popover-content')!;
+    await content.updateComplete;
     const arrow = content.shadowRoot!.querySelector<HTMLElement>('.arrow')!;
-    await waitUntil(() => arrow.style.top !== '', 'arrow positioned');
-    expect(getComputedStyle(arrow).display).to.equal('block');
-    // Below the trigger, the arrow sits on the panel's top edge.
-    expect(arrow.style.top).to.equal('-4px');
+    await new Promise(resolve => {
+      setTimeout(resolve, 400);
+    });
+    return {
+      arrow: arrow.getBoundingClientRect(),
+      panel: content.getBoundingClientRect(),
+      trigger: el.querySelector('button')!.getBoundingClientRect(),
+      display: getComputedStyle(arrow).display,
+    };
+  }
+
+  const mid = (box: DOMRect) => box.left + box.width / 2;
+
+  it('puts the arrow on the panel edge facing the trigger, pointing at it', async () => {
+    const { arrow, panel, trigger, display } = await arrowBoxes(html`
+      <div style="padding: 200px">
+        <wc-popover arrow placement="bottom">
+          <button>Open</button>
+          <wc-popover-content>Content</wc-popover-content>
+        </wc-popover>
+      </div>
+    `);
+    expect(display).to.equal('block');
+    // Below the trigger, the arrow sits on the panel's top edge, over the trigger's centre.
+    expect(arrow.top + arrow.height / 2).to.be.closeTo(panel.top, 8);
+    expect(mid(arrow)).to.be.closeTo(mid(trigger), 2);
+  });
+
+  it('moves the arrow to the other edge when the panel flips', async () => {
+    const { arrow, panel, trigger } = await arrowBoxes(html`
+      <div
+        style="padding: 0; height: 100vh; display: flex; align-items: flex-end"
+      >
+        <wc-popover arrow placement="bottom">
+          <button>Open</button>
+          <wc-popover-content>Content</wc-popover-content>
+        </wc-popover>
+      </div>
+    `);
+    // No room below, so the panel is above the trigger and the arrow on its bottom edge.
+    expect(panel.bottom).to.be.at.most(trigger.top);
+    expect(arrow.top + arrow.height / 2).to.be.closeTo(panel.bottom, 8);
+  });
+
+  it('keeps the arrow near the aligned edge for -start', async () => {
+    const { arrow, panel } = await arrowBoxes(html`
+      <div style="padding: 200px">
+        <wc-popover arrow placement="bottom-start">
+          <button>Open</button>
+          <wc-popover-content>Content</wc-popover-content>
+        </wc-popover>
+      </div>
+    `);
+    expect(arrow.left - panel.left).to.be.within(8, 24);
   });
 
   it('maps the logical start placement to the side the text starts on', async () => {

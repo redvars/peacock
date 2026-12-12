@@ -4,7 +4,7 @@
 @include mixin.base-styles;
 
 :host(:not([preview])) {
-  /* Reset the UA popover styles; floating-ui positions the tooltip in the top layer. */
+  /* Reset the UA popover styles; CSS anchor positioning places the tooltip in the top layer. */
   margin: 0;
   padding: 0;
   border: 0;
@@ -15,7 +15,7 @@
 
   position: fixed;
   top: 0;
-  // floating-ui positions the tooltip with physical left/top.
+  // The floating controller overrides the position with inline anchor styles.
   // stylelint-disable-next-line property-disallowed-list
   left: 0;
   pointer-events: none;
