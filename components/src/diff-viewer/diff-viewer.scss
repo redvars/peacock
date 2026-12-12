@@ -229,3 +229,21 @@ td {
     color: CanvasText;
   }
 }
+
+// ── Syntax tokens ──────────────────────────────────────────────────────────
+
+.italic {
+  font-style: italic;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.underline {
+  text-decoration: underline;
+}
+
+.strikethrough {
+  text-decoration: line-through;
+}

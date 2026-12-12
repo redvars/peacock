@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixtureSync, expect } from '@open-wc/testing';
+import { fixtureSync, expect, waitUntil } from '@open-wc/testing';
 import { DiffViewer } from '../src/diff-viewer/index.js';
 import {
   diffTexts,
@@ -270,5 +270,53 @@ describe('wc-diff-viewer', () => {
     await el.updateComplete;
     expect(el.additions).to.equal(1);
     expect(el.deletions).to.equal(1);
+  });
+
+  it('colors the code of both sides when a language is set', async function colors() {
+    this.timeout(20000);
+    const el = await mount(
+      html`<wc-diff-viewer
+        language="javascript"
+        old-value="const a = 1;"
+        new-value="const a = 2;"
+      ></wc-diff-viewer>`,
+    );
+    const root = el.shadowRoot as ShadowRoot;
+    await waitUntil(
+      () => root.querySelector('.code span[style]'),
+      'no tokens',
+      {
+        timeout: 15000,
+      },
+    );
+    const rows = [...root.querySelectorAll('tr.line')];
+    expect(rows.length).to.equal(2);
+    // Text is unchanged by highlighting, and the changed word is still marked.
+    expect(rows[0].querySelector('.code')?.textContent).to.equal(
+      'const a = 1;',
+    );
+    expect(rows[1].querySelector('.code')?.textContent).to.equal(
+      'const a = 2;',
+    );
+    expect(rows[1].querySelector('.word')?.textContent).to.equal('2');
+    expect(rows[1].querySelector('.code span[style]')).to.exist;
+  });
+
+  it('keeps plain text for an unknown language', async () => {
+    const el = await mount(
+      html`<wc-diff-viewer
+        language="not-a-language"
+        old-value="a"
+        new-value="b"
+      ></wc-diff-viewer>`,
+    );
+    await new Promise(resolve => {
+      setTimeout(resolve, 300);
+    });
+    const root = el.shadowRoot as ShadowRoot;
+    expect(root.querySelector('.code span[style]')).to.not.exist;
+    expect(
+      root.querySelector('tr[data-type="added"] .code')?.textContent,
+    ).to.equal('b');
   });
 });

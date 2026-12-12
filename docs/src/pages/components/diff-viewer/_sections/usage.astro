@@ -44,7 +44,12 @@ cache:
 </p>
 
 <DemoComponentCard lang={'html'}>
-  <wc-diff-viewer style='width: 100%;' label='config.yaml' old-value={before} new-value={after}
+  <wc-diff-viewer
+    style='width: 100%;'
+    label='config.yaml'
+    language='yaml'
+    old-value={before}
+    new-value={after}
   ></wc-diff-viewer>
 </DemoComponentCard>
 
@@ -61,6 +66,7 @@ cache:
     context='1'
     wrap
     label='config.yaml'
+    language='yaml'
     old-value={before}
     new-value={after}
   ></wc-diff-viewer>
@@ -71,6 +77,24 @@ cache:
   Lines are compared without their line endings, so a CRLF file and its LF copy show no changes
   and a note about the endings. A last line without a line break is marked when the other side
   ends with one. Texts too different or too large to compare line by line within a time budget
-  are shown as removed and then added, with a note. The text is plain: there is no syntax
-  highlighting.
+  are shown as removed and then added, with a note.
 </p>
+
+<h3>Syntax highlighting</h3>
+<p>
+  Set <code>language</code> (<code>yaml</code>, <code>typescript</code>, <code>json</code> and
+  about 190 more) to color the code with the same syntax colors as
+  <code>wc-code-highlighter</code>. Each side is highlighted as a whole, so a string or comment
+  that spans lines is colored correctly, and the changed words stay marked on top of the colors.
+  Without a language, or with one that is not known, the text is plain.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-diff-viewer
+    style='width: 100%;'
+    label='greet.ts'
+    language='typescript'
+    old-value={`export function greet(name: string) {\n  return 'Hello, ' + name;\n}\n`}
+    new-value={`export function greet(name: string, punctuation = '!') {\n  // Say hello.\n  return \`Hello, \${name}\${punctuation}\`;\n}\n`}
+  ></wc-diff-viewer>
+</DemoComponentCard>

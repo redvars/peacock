@@ -1,8 +1,18 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
+import {
+  FONT_BOLD,
+  FONT_ITALIC,
+  FONT_STRIKETHROUGH,
+  FONT_UNDERLINE,
+  hasFontFlag,
+  tokenize,
+  type ThemedToken,
+} from '@/code-highlighter/tokenize.js';
 import { diffTexts, type DiffLine, type DiffResult } from './diff.js';
 import styles from './diff-viewer.scss';
 
@@ -41,7 +51,11 @@ interface SplitRow {
  * shown as the changed part removed and then added, with a note.</p>
  * <p>The diff is a table: each row is a line, removed and added lines carry a <code>−</code> or
  * <code>+</code> marker besides their color, and screen readers hear "Removed line 12" or
- * "Added line 13" before the text. The text is shown plain, without syntax highlighting.</p>
+ * "Added line 13" before the text.</p>
+ * <p>Set <code>language</code> (such as <code>typescript</code> or <code>yaml</code>) to color the
+ * code with the same syntax colors as <code>wc-code-highlighter</code>. Each side is highlighted as
+ * a whole, so strings and comments that span lines are colored correctly; the changed words keep
+ * their highlight on top. Without a language, or with one that is not known, the text is plain.</p>
  *
  * @cssprop --diff-viewer-background - Block background. Defaults to `--color-surface-container-low`.
  * @cssprop --diff-viewer-border-color - Block border color. Defaults to `--color-outline-variant`.
@@ -99,6 +113,13 @@ export class DiffViewer extends LitElement {
   @property({ type: String })
   label: string = '';
 
+  /**
+   * Language of the texts, such as `typescript`, `yaml` or `json`, for syntax colors. Unknown
+   * or empty shows plain text.
+   */
+  @property({ type: String })
+  language: string = '';
+
   /** Wraps long lines instead of scrolling horizontally. */
   @property({ type: Boolean, reflect: true })
   wrap: boolean = false;
@@ -111,12 +132,19 @@ export class DiffViewer extends LitElement {
   /** The diff of the current texts. */
   @state() private _diff: DiffResult = diffTexts('', '');
 
+  /** Syntax tokens of each side, one array per line; null until highlighted. */
+  @state() private _oldTokens: ThemedToken[][] | null = null;
+
+  @state() private _newTokens: ThemedToken[][] | null = null;
+
   /** Start indexes of the separators the person expanded. */
   @state() private _expanded = new Set<number>();
 
   // ── Private fields ────────────────────────────────────────────────────────
 
   private readonly i18n = new I18nController(this);
+
+  private __run = 0;
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
@@ -125,6 +153,13 @@ export class DiffViewer extends LitElement {
     if (changed.has('oldValue') || changed.has('newValue')) {
       this._diff = diffTexts(this.oldValue ?? '', this.newValue ?? '');
       this._expanded = new Set();
+    }
+    if (
+      changed.has('oldValue') ||
+      changed.has('newValue') ||
+      changed.has('language')
+    ) {
+      this.__highlight();
     }
   }
 
@@ -141,6 +176,34 @@ export class DiffViewer extends LitElement {
   }
 
   // ── Private methods ───────────────────────────────────────────────────────
+
+  /** Tokenizes both texts with the language; on failure the lines stay plain. */
+  private async __highlight() {
+    this.__run += 1;
+    const run = this.__run;
+    const language = this.language?.trim();
+    if (!language) {
+      this._oldTokens = null;
+      this._newTokens = null;
+      return;
+    }
+    // Lines are split on every line ending, so tokenize the same way.
+    const normalize = (text: string) => (text ?? '').replace(/\r\n|\r/g, '\n');
+    try {
+      const [oldTokens, newTokens] = await Promise.all([
+        tokenize(normalize(this.oldValue), language),
+        tokenize(normalize(this.newValue), language),
+      ]);
+      if (run !== this.__run) return;
+      this._oldTokens = oldTokens;
+      this._newTokens = newTokens;
+    } catch {
+      // Unknown language: keep the plain lines.
+      if (run !== this.__run) return;
+      this._oldTokens = null;
+      this._newTokens = null;
+    }
+  }
 
   private __format(value: number): string {
     return new Intl.NumberFormat(this.i18n.locale).format(value);
@@ -221,13 +284,7 @@ export class DiffViewer extends LitElement {
       marker = '+';
       srText = this.i18n.t('diffAddedLine')(this.__format(line.newNumber ?? 0));
     }
-    const content = line.segments
-      ? line.segments.map(segment =>
-          segment.changed
-            ? html`<span class="word">${segment.text}</span>`
-            : segment.text,
-        )
-      : line.text;
+    const content = this.__renderCode(line);
     // No whitespace between tags: the text keeps its white space.
     return html`<td class="text" data-side=${side}>
       <span class="marker" aria-hidden="true">${marker}</span>${srText
@@ -236,6 +293,72 @@ export class DiffViewer extends LitElement {
         ? html`<span class="no-newline">${this.i18n.t('diffNoNewline')}</span>`
         : nothing}
     </td>`;
+  }
+
+  /** The line's text: syntax tokens, with the changed words marked on top of them. */
+  private __renderCode(line: DiffLine) {
+    const tokens =
+      line.type === 'removed'
+        ? this._oldTokens?.[(line.oldNumber ?? 0) - 1]
+        : this._newTokens?.[(line.newNumber ?? 0) - 1];
+    // Tokens must describe this exact text, or the line stays plain.
+    if (!tokens || tokens.map(token => token.content).join('') !== line.text) {
+      return line.segments
+        ? line.segments.map(segment =>
+            segment.changed
+              ? html`<span class="word">${segment.text}</span>`
+              : segment.text,
+          )
+        : line.text;
+    }
+    // Cut the line at every token and word boundary; each piece has one color and one state.
+    const words: { end: number; changed: boolean }[] = [];
+    let at = 0;
+    for (const segment of line.segments ?? []) {
+      at += segment.text.length;
+      words.push({ end: at, changed: segment.changed });
+    }
+    const pieces: unknown[] = [];
+    let position = 0;
+    let wordIndex = 0;
+    for (const token of tokens) {
+      const tokenEnd = position + token.content.length;
+      while (position < tokenEnd) {
+        while (wordIndex < words.length && words[wordIndex].end <= position)
+          wordIndex += 1;
+        const word = words[wordIndex];
+        const end = word ? Math.min(tokenEnd, word.end) : tokenEnd;
+        pieces.push(
+          this.__renderPiece(
+            token,
+            token.content.slice(
+              position - (tokenEnd - token.content.length),
+              end - (tokenEnd - token.content.length),
+            ),
+            word?.changed ?? false,
+          ),
+        );
+        position = end;
+      }
+    }
+    return pieces;
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  private __renderPiece(token: ThemedToken, text: string, changed: boolean) {
+    const fontStyle = token.fontStyle ?? 0;
+    if (!changed && !token.color && fontStyle <= 0) return text;
+    return html`<span
+      class=${classMap({
+        word: changed,
+        italic: hasFontFlag(fontStyle, FONT_ITALIC),
+        bold: hasFontFlag(fontStyle, FONT_BOLD),
+        underline: hasFontFlag(fontStyle, FONT_UNDERLINE),
+        strikethrough: hasFontFlag(fontStyle, FONT_STRIKETHROUGH),
+      })}
+      style=${styleMap({ color: token.color })}
+      >${text}</span
+    >`;
   }
 
   // eslint-disable-next-line class-methods-use-this
