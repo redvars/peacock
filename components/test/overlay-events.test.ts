@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
+import { sendKeys, sendMouse } from '@web/test-runner-commands';
 import { Popover, PopoverContent } from '../src/popover/index.js';
 import { Modal } from '../src/modal/index.js';
 import { Menu } from '../src/menu/menu/menu.js';
@@ -69,7 +70,8 @@ describe('Overlay events', () => {
     popover.show();
     await popover.updateComplete;
 
-    escape();
+    // A real key press: the browser closes the auto popover, and only that one.
+    await sendKeys({ press: 'Escape' });
     await popover.updateComplete;
     await el.updateComplete;
 
@@ -124,10 +126,12 @@ describe('Overlay events', () => {
     await popover.updateComplete;
     wrapper.querySelector<HTMLButtonElement>('#inside')!.focus();
 
-    elsewhere.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, composed: true }),
-    );
-    elsewhere.focus();
+    // A real click: the browser light dismisses the popover and focuses the field.
+    const box = elsewhere.getBoundingClientRect();
+    await sendMouse({
+      type: 'click',
+      position: [Math.round(box.x + 4), Math.round(box.y + 4)],
+    });
     await popover.updateComplete;
 
     expect(popover.open).to.equal(false);

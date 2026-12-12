@@ -166,6 +166,8 @@ export class BottomSheet extends LitElement {
   /** The native Escape `cancel`: the overlay controller handles Escape, so keep `open` in charge. */
   private _handleCancel(event: Event) {
     event.preventDefault();
+    // A popover opened above the dialog takes this Escape.
+    if (this.overlay.coveredByNativePopover) return;
     this._close('escape');
   }
 

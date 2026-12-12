@@ -1,0 +1,47 @@
+---
+export const title = 'Dismissing and nesting';
+export const order = 250;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+
+<p class='text-body-medium'>
+  A popover with a click trigger is a <code>popover="auto"</code>: the browser closes it on Escape and on a press outside
+  it, and opening another popover that is not inside it closes it. A menu opened from a button inside a popover counts as
+  inside it, so both stay open, and Escape closes the menu first. <code>no-light-dismiss</code> and
+  <code>trigger="hover"</code> make the panel a <code>manual</code> popover, which only the component closes.
+</p>
+
+<style is:inline>
+  .demo-dismissal-container .demo-area {
+    min-height: 16rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+
+<DemoComponentCard lang='html' cssClasses='demo-dismissal-container'>
+  <wc-popover trigger='click' label='Project'>
+    <wc-button variant='outlined'>Project</wc-button>
+    <wc-popover-content>
+      <div style='display:flex;flex-direction:column;gap:0.75rem;'>
+        <span class='text-body-medium'>Peacock UI</span>
+        <wc-button id='project-actions' variant='text'>Actions</wc-button>
+        <wc-menu anchor='project-actions'>
+          <wc-menu-item>Rename</wc-menu-item>
+          <wc-menu-item>Duplicate</wc-menu-item>
+          <wc-menu-item>Archive</wc-menu-item>
+        </wc-menu>
+      </div>
+    </wc-popover-content>
+  </wc-popover>
+
+  <script is:inline>
+    (() => {
+      const menu = document.querySelector('#project-actions + wc-menu');
+      const anchor = document.querySelector('#project-actions');
+      if (!menu || !anchor) return;
+      anchor.addEventListener('click', () => menu.toggle());
+    })();
+  </script>
+</DemoComponentCard>

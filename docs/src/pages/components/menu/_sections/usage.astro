@@ -8,7 +8,11 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   browser's top layer and moves focus to the selected item, or the first one. A selected item shows a
   check mark (give it <code>type="checkbox"</code> or <code>type="radio"</code> so the state is announced,
   see Choices), an item with a <code>wc-sub-menu</code> shows a chevron, and a disabled item is dimmed and
-  skipped by the keyboard.
+  skipped by the keyboard. The menu is placed with CSS anchor positioning, so it stays at its anchor while the
+  page scrolls and flips to the other side when there is no room. Its surface is a <code>popover="auto"</code>:
+  the browser closes it on Escape and on a press outside, and a press on the anchor itself is left to your click
+  handler, so a second click closes it. With <code>stay-open-on-outside-click</code> it is a <code>manual</code>
+  popover and only the component closes it.
 </p>
 <DemoComponentCard lang={'html'}>
   <wc-button id='menu-anchor' variant='filled'>Open menu</wc-button>

@@ -1,14 +1,21 @@
 /// <reference types="mocha" />
 import { html, LitElement } from 'lit';
 import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
+import { sendKeys, sendMouse } from '@web/test-runner-commands';
 import { Popover, PopoverContent } from '../src/popover/index.js';
 import { Modal } from '../src/modal/index.js';
+import { Item } from '../src/item/index.js';
+import { Menu } from '../src/menu/menu/menu.js';
+import { MenuItem } from '../src/menu/menu-item/menu-item.js';
 import { FloatingController } from '../src/__internal/controllers/floating-controller.js';
 
 for (const [tag, element] of [
   ['wc-popover', Popover],
   ['wc-popover-content', PopoverContent],
   ['wc-modal', Modal],
+  ['wc-item', Item],
+  ['wc-menu', Menu],
+  ['wc-menu-item', MenuItem],
 ] as const) {
   if (!customElements.get(tag)) customElements.define(tag, element);
 }
@@ -106,7 +113,8 @@ describe('Popover', () => {
   it('shows the content in the top layer while open', async () => {
     const el = await basic();
     const content = el.querySelector<PopoverContent>('wc-popover-content')!;
-    expect(content.getAttribute('popover')).to.equal('manual');
+    // A click popover is an auto popover: the browser handles Escape and light dismiss.
+    expect(content.getAttribute('popover')).to.equal('auto');
     expect(content.matches(':popover-open')).to.be.false;
 
     el.show();
@@ -124,11 +132,8 @@ describe('Popover', () => {
     el.show();
     await el.updateComplete;
 
-    setTimeout(() =>
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      ),
-    );
+    // A real key press: the browser, not a listener, closes an auto popover on Escape.
+    setTimeout(() => sendKeys({ press: 'Escape' }));
     const event = (await oneEvent(el, 'close')) as CustomEvent<{
       reason: string;
     }>;
@@ -146,7 +151,8 @@ describe('Popover', () => {
     await el.updateComplete;
     expect(el.open).to.be.true;
 
-    setTimeout(() => pointerdown(document.body));
+    // A real press: the browser light dismisses an auto popover.
+    setTimeout(() => sendMouse({ type: 'click', position: [700, 500] }));
     const event = (await oneEvent(el, 'close')) as CustomEvent<{
       reason: string;
     }>;
@@ -328,13 +334,73 @@ describe('Popover in a modal', () => {
     const content = el.querySelector<PopoverContent>('wc-popover-content')!;
     expect(content.matches(':popover-open')).to.be.true;
 
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    );
+    await sendKeys({ press: 'Escape' });
     await el.updateComplete;
     expect(el.open).to.be.false;
     expect(modal.open).to.be.true;
     modal.open = false;
     await modal.updateComplete;
+  });
+});
+
+describe('Popover as an auto popover', () => {
+  it('closes with a click on its trigger and does not reopen', async () => {
+    const el = await basic();
+    const trigger = el.querySelector('button')!;
+    const box = () => trigger.getBoundingClientRect();
+    const click = () =>
+      sendMouse({
+        type: 'click',
+        position: [Math.round(box().x + 4), Math.round(box().y + 4)],
+      });
+    await click();
+    await waitUntil(() => el.open, 'the popover did not open');
+    await click();
+    await waitUntil(() => !el.open, 'the popover did not close');
+    // The trigger is the popover's source: a press on it is not a light dismiss.
+    await new Promise(resolve => {
+      setTimeout(resolve, 50);
+    });
+    expect(el.open).to.be.false;
+  });
+
+  it('stays open while a menu opens inside it', async () => {
+    const el = await fixture<Popover>(html`
+      <wc-popover>
+        <button>Open</button>
+        <wc-popover-content>
+          <button id="actions">Actions</button>
+          <wc-menu anchor="actions">
+            <wc-menu-item>Rename</wc-menu-item>
+          </wc-menu>
+        </wc-popover-content>
+      </wc-popover>
+    `);
+    el.show();
+    await el.updateComplete;
+    const menu = el.querySelector<Menu>('wc-menu')!;
+    menu.open = true;
+    await menu.updateComplete;
+    // The menu opened from a button inside the popover, so the browser keeps both open.
+    expect(menu.shadowRoot!.querySelector('.menu')!.matches(':popover-open')).to
+      .be.true;
+    expect(el.open).to.be.true;
+    expect(el.querySelector('wc-popover-content')!.matches(':popover-open')).to
+      .be.true;
+  });
+
+  it('stays a manual popover with no-light-dismiss and for hover', async () => {
+    const el = await basic();
+    el.noLightDismiss = true;
+    await el.updateComplete;
+    expect(
+      el.querySelector('wc-popover-content')!.getAttribute('popover'),
+    ).to.equal('manual');
+    el.noLightDismiss = false;
+    el.trigger = 'hover';
+    await el.updateComplete;
+    expect(
+      el.querySelector('wc-popover-content')!.getAttribute('popover'),
+    ).to.equal('manual');
   });
 });

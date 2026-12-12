@@ -47,7 +47,7 @@ export class PopoverContent extends LitElement {
 
   // ── Queries ──────────────────────────────────────────────────────────────
 
-  /** The arrow element, positioned by the popover's floating-ui arrow middleware. */
+  /** The arrow element, positioned by Floating UI's arrow middleware, which a popover with an arrow uses in place of anchor positioning. */
   @query('.arrow') arrowElement?: HTMLElement | null;
 
   // ── Render ───────────────────────────────────────────────────────────────

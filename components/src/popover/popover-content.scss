@@ -3,7 +3,7 @@
 @include mixin.base-styles;
 
 :host {
-  /* Reset the UA popover styles; floating-ui positions the panel in the top layer. */
+  /* Reset the UA popover styles; CSS anchor positioning or Floating UI places the panel in the top layer. */
   margin: 0;
   padding: 0;
   border: 0;
@@ -14,7 +14,7 @@
 
   position: fixed;
   top: 0;
-  // floating-ui positions the panel with physical left/top.
+  // Floating UI positions the panel with physical left/top.
   // stylelint-disable-next-line property-disallowed-list
   left: 0;
   z-index: var(--z-index-popover, 1000);

@@ -24,7 +24,14 @@ Peacock 4.0 cleans up the component APIs so that every component follows the sam
 
 ## Next release
 
-Three changes may need yours: see "Redvars loader", "Navigation rail" and "Container".
+Four changes may need yours: see "Overlays", "Redvars loader", "Navigation rail" and "Container".
+
+- **Overlays:** popovers, menus and the notification center are placed with CSS anchor positioning, and use `popover="auto"` ([ADR-030006](adr/030006-anchor-positioning-and-auto-popovers.md)). The browser keeps the panel next to its trigger while the page scrolls and flips it when there is no room; Floating UI loads only in a browser without anchor positioning, and for a popover with an `arrow`. The browser also closes the panel on Escape and on a press outside. What changes for you:
+  - Opening a `wc-popover` (click trigger) or a `wc-menu` closes other open popovers that are not nested in it. A menu opened from a button inside a popover is nested, so both stay open; a menu or popover opened by script from elsewhere closes the other one.
+  - A press on an overlay's trigger is not a light dismiss, so a second click closes it, as before. A press on any other element closes it first.
+  - `--floating-available-height` and `--floating-available-width` are `100%` where anchor positioning is used, not a pixel count. Use them as `max-block-size`, as the components do.
+  - `FloatingController` options and `placement` values are unchanged. Floating UI's `size`, `shift` and `hide` middleware are not used with anchor positioning; the panel stays inside the viewport through flipping and an inset of `viewportPadding`.
+  - Tests that fire a synthetic `keydown` Escape or `pointerdown` on `document` to close a popover, menu or notification center no longer close it, because the browser does that. Use real input (`sendKeys`, `sendMouse` in web-test-runner, or Playwright's keyboard and mouse).
 
 - **Container:** `wc-container` pads the sides only, with a gutter that grows with its width (16px, 24px from 672px, 32px from 1312px), instead of padding all four sides and adding side margins from 672px. `--container-padding` is replaced by `--container-gutter`, which sets the side gutter at every width. The new `flush` attribute removes the gutter. The wrapper elements and `size-*` classes in its shadow DOM are gone (use the `container` part), and the undocumented `.debug` class is removed. Add your own vertical padding where you relied on the old block padding.
 - **Haptics:** on phones that support it (Chrome on Android), switches, checkboxes and radios give a short vibration when a person changes them, a stepped slider ticks at each step (up to 20 steps), and `wc-fab-menu` pulses when it opens. Changes from script stay silent. Set `data-haptics="off"` on `<html>` to turn them off.
