@@ -12,9 +12,12 @@ import {
 } from '../src/engine/index.mjs';
 
 function declaration(css, name, block = 'root') {
-  const start = block === 'dark' ? css.indexOf("[data-theme='dark']") : 0;
-  const match = css.slice(start).match(new RegExp(`^\\s*${name}: ([^;]+);`, 'm'));
-  return match?.[1];
+  const match = css.match(new RegExp(`^\\s*${name}: ([^;]+);`, 'm'));
+  const value = match?.[1];
+  // Colors that differ in dark are `light-dark(light, dark)`.
+  const pair = value?.match(/^light-dark\((.+?\)), (var\(.+\))\)$/);
+  if (!pair) return block === 'root' ? value : undefined;
+  return block === 'dark' ? pair[2] : pair[1];
 }
 
 test('classic variant reproduces the palettes Peacock shipped for #7c5df0', () => {
@@ -93,23 +96,23 @@ test('scope declares the tokens on another selector', async () => {
   const scoped = await buildThemeCss(defaultThemeConfig, { scope: '.preview' });
   assert.match(scoped, /^\.preview \{/m);
   assert.match(scoped, /^\.preview\[data-theme='dark'\] \{/m);
+  assert.match(scoped, /^\.preview\[data-theme='light'\] \{/m);
   assert.doesNotMatch(scoped, /^:root \{/m);
   const css = await buildThemeCss(defaultThemeConfig);
   assert.equal(scopeThemeCss(css, '.preview'), scoped);
 });
 
-test('dark tokens follow the system unless data-theme opts out', async () => {
+test('dark tokens are light-dark() pairs and data-theme pins the color scheme', async () => {
   const css = await buildThemeCss(defaultThemeConfig);
-  const system = css.match(
-    /^@media \(prefers-color-scheme: dark\) \{\n {2}:root:not\(\[data-theme='light'\]\) \{\n([^}]+)\}\n\}/m,
-  );
-  assert.ok(system, 'system dark block');
-  const explicit = css.match(/^\[data-theme='dark'\] \{\n([^}]+)\}/m);
-  const normalize = block => block.replace(/^\s+/gm, '');
-  assert.equal(normalize(system[1]), normalize(explicit[1]));
+  assert.match(css, /--color-primary: light-dark\(var\(--color-primary-40\), var\(--color-primary-80\)\);/);
+  // No second copy of the tokens for dark.
+  assert.doesNotMatch(css, /prefers-color-scheme/);
+  assert.match(css, /color-scheme: light dark;/);
+  assert.match(css, /^\[data-theme='light'\] \{\n {2}color-scheme: light;/m);
+  assert.match(css, /^\[data-theme='dark'\] \{\n {2}color-scheme: dark;/m);
 
   const scoped = await buildThemeCss(defaultThemeConfig, { scope: '.preview' });
-  assert.match(scoped, /^ {2}\.preview:not\(\[data-theme='light'\]\) \{/m);
+  assert.match(scoped, /^\.preview\[data-theme='dark'\] \{\n {2}color-scheme: dark;/m);
   assert.doesNotMatch(scoped, /:root/);
 });
 
@@ -121,14 +124,14 @@ test('paletteVariables lists every palette tone as a CSS variable', () => {
 
 test('standard themes follow prefers-contrast: more with high-contrast roles', async () => {
   const css = await buildThemeCss(defaultThemeConfig);
-  assert.match(css, /@media \(prefers-contrast: more\) \{\n {2}:root:not\(\[data-contrast='standard'\]\):not\(\[data-theme='dark'\]\) \{/);
-  assert.match(css, /^\[data-contrast='high'\]\[data-theme='dark'\] \{/m);
+  assert.match(css, /@media \(prefers-contrast: more\) \{\n {2}:root:not\(\[data-contrast='standard'\]\) \{/);
+  assert.match(css, /^\[data-contrast='high'\] \{/m);
   // Every palette tone a high-contrast role points at is declared.
-  for (const [, name] of css.matchAll(/--color-[a-z-]+: var\((--color-[a-z-]+-\d+)\)/g)) {
+  for (const [, name] of css.matchAll(/var\((--color-[a-z-]+-\d+)\)/g)) {
     assert.match(css, new RegExp(`${name}: #`), `${name} is declared`);
   }
-  const block = css.slice(css.indexOf("[data-contrast='high']:not([data-theme='dark']) {"));
-  const onSurfaceVariant = block.match(/--color-on-surface-variant: var\(--color-neutral-variant-(\d+)\)/);
+  const block = css.slice(css.indexOf("[data-contrast='high'] {"));
+  const onSurfaceVariant = block.match(/--color-on-surface-variant: light-dark\(var\(--color-neutral-variant-(\d+)\)/);
   assert.ok(Number(onSurfaceVariant?.[1]) < 30, 'on-surface-variant is darker than standard');
 });
 
@@ -139,5 +142,6 @@ test('a high-contrast theme has no extra contrast overrides', async () => {
 
 test('scope also rewrites the contrast selectors', async () => {
   const scoped = await buildThemeCss(defaultThemeConfig, { scope: '.preview' });
-  assert.match(scoped, /^\.preview\[data-contrast='high'\]:not\(\[data-theme='dark'\]\) \{/m);
+  assert.match(scoped, /^\.preview\[data-contrast='high'\] \{/m);
+  assert.match(scoped, /^ {2}\.preview:not\(\[data-contrast='standard'\]\) \{/m);
 });

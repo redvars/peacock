@@ -139,6 +139,12 @@ const palettes: { title: string; id: string; intro: string; items: Palette[] }[]
       system setting through <code class='text-code-block'>prefers-color-scheme</code>. Set
       <code class='text-code-block'>data-theme="light"</code> to keep a page light on a dark system.
     </p>
+    <p class='text-body-large'>
+      Each color role is one <code class='text-code-block'>light-dark(light, dark)</code> token, so there is no second set
+      of dark tokens. The attribute only sets <code class='text-code-block'>color-scheme</code> on that element, and the
+      tokens inside it follow. You can also set <code class='text-code-block'>color-scheme: dark</code> yourself on any
+      element, for example a code block or a preview.
+    </p>
   </section>
 
   <section class='foundation-section' aria-labelledby='contrast-title'>
