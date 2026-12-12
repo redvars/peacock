@@ -1503,6 +1503,354 @@
     }
   },
   {
+    "label": "Button",
+    "tag": "wc-button",
+    "rawTag": "button",
+    "summary": "A button with a text label that runs an action, such as saving a form or sending a message; it can also toggle.",
+    "overview": "<p><code>level</code> is a preset of <code>color</code> and <code>variant</code>: <code>primary</code> (primary, filled), <code>secondary</code> (surface, tonal), <code>tertiary</code> (primary, text) and <code>danger</code> (danger, filled). A <code>color</code> or <code>variant</code> you set wins over it.</p>\n<p>Set <code>toggle</code> to make a toggle button: it renders <code>aria-pressed</code>, flips <code>selected</code> on each click and fires <code>change</code>. <code>selected</code> does nothing without <code>toggle</code>.</p>\n<p>For a link that looks like a button, use <code>wc-link-button</code>.</p>",
+    "cssprop": "--neo-button-label-text-color - Text color of the neo button label.",
+    "fires": "change - Dispatched by a `toggle` button after a click flips `selected`.",
+    "example": "```html\n<wc-button>Button</wc-button>\n```",
+    "tags": "display",
+    "customElement": {
+      "kind": "class",
+      "description": "",
+      "cssProperties": [
+        {
+          "description": "Defines the border radius of the button container shape.",
+          "name": "--button-container-shape"
+        },
+        {
+          "description": "Defines the start position of the button container shape.",
+          "name": "--button-container-shape-start-start"
+        },
+        {
+          "description": "Defines the end position of the button container shape.",
+          "name": "--button-container-shape-start-end"
+        },
+        {
+          "description": "Defines the start position of the button container shape.",
+          "name": "--button-container-shape-end-start"
+        },
+        {
+          "description": "Defines the end position of the button container shape.",
+          "name": "--button-container-shape-end-end"
+        },
+        {
+          "description": "Inline padding of the button container, on both sides.",
+          "name": "--button-container-padding"
+        },
+        {
+          "description": "Inline-start padding of the button container; overrides `--button-container-padding`.",
+          "name": "--button-container-padding-start"
+        },
+        {
+          "description": "Inline-end padding of the button container; overrides `--button-container-padding`.",
+          "name": "--button-container-padding-end"
+        },
+        {
+          "description": "Color of the filled button container.",
+          "name": "--filled-button-container-color"
+        },
+        {
+          "description": "Text color of the filled button label.",
+          "name": "--filled-button-label-text-color"
+        },
+        {
+          "description": "Color of the outlined button container.",
+          "name": "--outlined-button-container-color"
+        },
+        {
+          "description": "Text color of the outlined button label.",
+          "name": "--outlined-button-label-text-color"
+        },
+        {
+          "description": "Text color of the text button label.",
+          "name": "--text-button-label-text-color"
+        },
+        {
+          "description": "Color of the tonal button container.",
+          "name": "--tonal-button-container-color"
+        },
+        {
+          "description": "Text color of the tonal button label.",
+          "name": "--tonal-button-label-text-color"
+        },
+        {
+          "description": "Color of the elevated button container.",
+          "name": "--elevated-button-container-color"
+        },
+        {
+          "description": "Text color of the elevated button label.",
+          "name": "--elevated-button-label-text-color"
+        },
+        {
+          "description": "Color of the neo button container.",
+          "name": "--neo-button-container-color"
+        },
+        {
+          "description": "Text color of the neo button label.",
+          "name": "--neo-button-label-text-color"
+        }
+      ],
+      "events": [
+        {
+          "type": {
+            "text": "MouseEvent"
+          },
+          "description": "Dispatched when the button is clicked. Not dispatched while `loading`, `soft-disabled` or `skeleton`.",
+          "name": "click"
+        },
+        {
+          "type": {
+            "text": "CustomEvent<{ selected: boolean }>"
+          },
+          "description": "Dispatched by a `toggle` button after a click flips `selected`.",
+          "name": "change"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "trailing-icon",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "When `true`, the icon is placed after the label (trailing).\nWhen `false` (default), the icon is placed before the label (leading).",
+          "fieldName": "trailingIcon"
+        },
+        {
+          "name": "size",
+          "type": {
+            "text": "ButtonSize"
+          },
+          "default": "'sm'",
+          "description": "Button size.\nPossible values are `\"xs\"`, `\"sm\"`, `\"md\"`, `\"lg\"`, `\"xl\"`. Defaults to `\"sm\"`.",
+          "fieldName": "size",
+          "expandedType": {
+            "text": "'xs' | 'sm' | 'md' | 'lg' | 'xl'"
+          }
+        },
+        {
+          "name": "shape",
+          "type": {
+            "text": "ButtonShape"
+          },
+          "default": "'square'",
+          "description": "Shape of the button container.",
+          "fieldName": "shape",
+          "expandedType": {
+            "text": "'round' | 'square'"
+          }
+        },
+        {
+          "name": "skeleton",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "When true, renders the button as a placeholder skeleton while the page loads.",
+          "fieldName": "skeleton"
+        },
+        {
+          "name": "loading",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "When true, the button is busy: it shows a spinner in place of its icon (or before the label),\nsets `aria-busy=\"true\"` and ignores clicks, like `soft-disabled`.",
+          "fieldName": "loading"
+        },
+        {
+          "name": "toggle",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "When true, the button is a toggle button: it renders `aria-pressed`, flips `selected` on click\nand fires `change`.",
+          "fieldName": "toggle"
+        },
+        {
+          "name": "selected",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "The pressed state of a `toggle` button. Has no effect without `toggle`.",
+          "fieldName": "selected"
+        },
+        {
+          "name": "tooltip",
+          "type": {
+            "text": "string | undefined"
+          },
+          "description": "Optional tooltip text displayed on hover.",
+          "fieldName": "tooltip"
+        },
+        {
+          "name": "level",
+          "type": {
+            "text": "ButtonLevel | undefined"
+          },
+          "description": "Preset of `color` and `variant`: `primary` (primary, filled), `secondary` (surface, tonal),\n`tertiary` (primary, text), `danger` (danger, filled). A `color` or `variant` set on the\nelement wins over the preset.",
+          "fieldName": "level",
+          "inheritedFrom": {
+            "name": "mixinButtonLevel",
+            "module": "E:/git/redvars/peacock/components/src/button/base-button/base-button.ts"
+          }
+        },
+        {
+          "name": "variant",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "description": "The visual style of the button: `\"filled\"`, `\"tonal\"`, `\"outlined\"`, `\"text\"`,\n`\"elevated\"` or `\"neo\"`. Unset, it comes from `level`, else `\"filled\"`.",
+          "fieldName": "variant",
+          "inheritedFrom": {
+            "name": "mixinBaseButton",
+            "module": "E:/git/redvars/peacock/components/src/button/base-button/base-button.ts"
+          }
+        },
+        {
+          "name": "color",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "description": "The color role of the button. Unset, it comes from `level`, else `\"primary\"`.",
+          "fieldName": "color",
+          "inheritedFrom": {
+            "name": "mixinBaseButton",
+            "module": "E:/git/redvars/peacock/components/src/button/base-button/base-button.ts"
+          }
+        },
+        {
+          "name": "disabled",
+          "description": "When `true`, the button is disabled and cannot be interacted with. Reflects to the `disabled` attribute. Defaults to `false`.",
+          "fieldName": "disabled",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "inheritedFrom": {
+            "name": "mixinFormAssociated",
+            "module": "E:/git/redvars/peacock/components/src/__internal/mixins/form-associated.ts"
+          }
+        },
+        {
+          "name": "soft-disabled",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "When `true`, the button is visually styled as disabled and cannot be interacted with, but remains focusable.\nUse this in combination with `disabledReason` to communicate why the button is unavailable.\nReflects to the `soft-disabled` attribute. Defaults to `false`.",
+          "fieldName": "softDisabled",
+          "inheritedFrom": {
+            "name": "mixinBaseButton",
+            "module": "E:/git/redvars/peacock/components/src/button/base-button/base-button.ts"
+          }
+        },
+        {
+          "name": "disabled-reason",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "description": "A human-readable explanation of why the button is disabled or soft-disabled.\nRendered as a visually hidden tooltip and linked via `aria-describedby` for accessibility.\nMaps to the `disabled-reason` attribute.",
+          "fieldName": "disabledReason",
+          "inheritedFrom": {
+            "name": "mixinBaseButton",
+            "module": "E:/git/redvars/peacock/components/src/button/base-button/base-button.ts"
+          }
+        },
+        {
+          "name": "throttle-delay",
+          "type": {
+            "text": "number | undefined"
+          },
+          "description": "Throttles activation by this many milliseconds: after a click, every click inside the delay\nis swallowed (no `click` listeners, no form submit, no toggle). When undefined (default), no\nthrottle is applied.",
+          "fieldName": "throttleDelay",
+          "inheritedFrom": {
+            "name": "mixinBaseButton",
+            "module": "E:/git/redvars/peacock/components/src/button/base-button/base-button.ts"
+          }
+        },
+        {
+          "name": "type",
+          "type": {
+            "text": "string"
+          },
+          "default": "'submit'",
+          "description": "What activating the element does in a form: `\"submit\"` (default) submits it, `\"reset\"`\nresets it and `\"button\"` does nothing.",
+          "fieldName": "type",
+          "inheritedFrom": {
+            "name": "mixinFormSubmitter",
+            "module": "E:/git/redvars/peacock/components/src/__internal/mixins/form-submitter.ts"
+          }
+        },
+        {
+          "name": "value",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "description": "The value sent with the form, paired with `name`, when this element submits it.",
+          "fieldName": "value",
+          "inheritedFrom": {
+            "name": "mixinFormSubmitter",
+            "module": "E:/git/redvars/peacock/components/src/__internal/mixins/form-submitter.ts"
+          }
+        },
+        {
+          "name": "name",
+          "description": "The name the value is submitted under in a form.",
+          "fieldName": "name",
+          "inheritedFrom": {
+            "name": "mixinFormAssociated",
+            "module": "E:/git/redvars/peacock/components/src/__internal/mixins/form-associated.ts"
+          }
+        }
+      ],
+      "mixins": [
+        {
+          "name": "mixinButtonLevel",
+          "module": "/E:/git/redvars/peacock/components/src/button/base-button/base-button.js"
+        },
+        {
+          "name": "mixinBaseButton",
+          "module": "/E:/git/redvars/peacock/components/src/button/base-button/base-button.js"
+        },
+        {
+          "name": "mixinDelegatesAria",
+          "package": "@/__internal/aria/delegate.js"
+        },
+        {
+          "name": "mixinFormSubmitter",
+          "package": "@/__internal/mixins/form-submitter.js"
+        },
+        {
+          "name": "mixinFormAssociated",
+          "package": "@/__internal/mixins/form-associated.js"
+        },
+        {
+          "name": "mixinElementInternals",
+          "package": "@/__internal/mixins/element-internals.js"
+        }
+      ],
+      "superclass": {
+        "name": "LitElement",
+        "package": "lit"
+      },
+      "tagName": "wc-button",
+      "customElement": true,
+      "rawTag": {
+        "name": "button",
+        "description": ""
+      }
+    }
+  },
+  {
     "label": "Button Group",
     "tag": "wc-button-group",
     "rawTag": "button-group",
@@ -5494,11 +5842,11 @@
     "label": "Code Highlighter",
     "tag": "wc-code-highlighter",
     "rawTag": "code-highlighter",
-    "summary": "A read-only block of code with syntax highlighting, line numbers, line highlights, diffs and a copy button.",
-    "overview": "<p>Give the code as <code>value</code>, or as a <code>&lt;pre&gt;&lt;code&gt;</code> in the light\nDOM, and its <code>language</code>; unknown languages render as plain text. JavaScript, HTML and\nCSS are formatted with Prettier first unless <code>format=\"false\"</code>. The code is shown as\nwritten for people to read and copy; to let them edit it use <code>wc-code-editor</code>. Several\nblocks shown as tabs go in a <code>wc-code-group</code>.</p>\n<ul>\n<li><code>label</code> or the <code>title</code> slot shows a header, with an optional\n<code>icon</code> slot and the actions.</li>\n<li><code>line-numbers</code> and <code>start-line</code> number the lines;\n<code>highlight-lines</code>, <code>added-lines</code> and <code>removed-lines</code> mark lines\nby number or range, such as <code>\"1, 3-5\"</code>, counted after formatting.</li>\n<li><code>wrap</code> wraps long lines, and <code>wrap-toggle</code> adds a button to turn wrapping\non and off.</li>\n<li><code>collapsible</code> caps the height and adds a show more button, with\n<code>aria-expanded</code>, when the code is taller; it fires <code>expanded-change</code>.</li>\n<li>The copy button copies the code, or <code>copy-value</code>, and fires <code>copied</code>\nor <code>copy-error</code>; <code>hide-copy</code> removes it. More buttons go in the\n<code>actions</code> slot.</li>\n<li><code>inline</code> renders the code as a compact chip within text; <code>size=\"sm\"</code>\nsuits dense layouts and <code>variant=\"error\"</code> tints the block for failure output.</li>\n</ul>\n<p>The code area is always left to right and is focusable, so keyboard users can scroll it.</p>",
-    "example": "```html\n<wc-code-highlighter language=\"javascript\" label=\"hello.js\" line-numbers highlight-lines=\"2\"><pre><code>\n  function helloWorld() {\n    console.log('Hello, world!');\n  }</code></pre>\n</wc-code-highlighter>\n```",
+    "summary": "A block of code with syntax highlighting, line numbers, line highlights, diffs and a copy button; read-only, or editable for light editing.",
+    "overview": "<p>Give the code as <code>value</code>, or as a <code>&lt;pre&gt;&lt;code&gt;</code> in the light\r\nDOM, and its <code>language</code>; unknown languages render as plain text. Highlighting uses <code>@pierre/highlights</code>, which\r\nknows about 190 languages and loads on first use. JavaScript, HTML and\r\nCSS are formatted with Prettier first unless <code>format=\"false\"</code>. The code is shown as\r\nwritten for people to read and copy. Add <code>editable</code> for light editing: the colors follow\r\nas they type. For completion, diagnostics and large files use <code>wc-code-editor</code>. Several\r\nblocks shown as tabs go in a <code>wc-code-group</code>.</p>\r\n<ul>\r\n<li><code>label</code> or the <code>title</code> slot shows a header, with an optional\r\n<code>icon</code> slot and the actions.</li>\r\n<li><code>line-numbers</code> and <code>start-line</code> number the lines;\r\n<code>highlight-lines</code>, <code>added-lines</code> and <code>removed-lines</code> mark lines\r\nby number or range, such as <code>\"1, 3-5\"</code>, counted after formatting.</li>\r\n<li><code>wrap</code> wraps long lines, and <code>wrap-toggle</code> adds a button to turn wrapping\r\non and off.</li>\r\n<li><code>collapsible</code> caps the height and adds a show more button, with\r\n<code>aria-expanded</code>, when the code is taller; it fires <code>expanded-change</code>.</li>\r\n<li>The copy button copies the code, or <code>copy-value</code>, and fires <code>copied</code>\r\nor <code>copy-error</code>; <code>hide-copy</code> removes it. More buttons go in the\r\n<code>actions</code> slot.</li>\r\n<li><code>inline</code> renders the code as a compact chip within text; <code>size=\"sm\"</code>\r\nsuits dense layouts and <code>variant=\"error\"</code> tints the block for failure output.</li>\r\n</ul>\r\n<p>The code area is always left to right and is focusable, so keyboard users can scroll it.</p>",
+    "example": "```html\r\n<wc-code-highlighter language=\"javascript\" label=\"hello.js\" line-numbers highlight-lines=\"2\"><pre><code>\r\n  function helloWorld() {\r\n    console.log('Hello, world!');\r\n  }</code></pre>\r\n</wc-code-highlighter>\r\n```",
     "slot": "actions - Extra action buttons, shown in the header or floating at the top end.",
-    "csspart": "footer - The footer holding the show more button.",
+    "csspart": "input - The textarea of an `editable` block.",
     "cssprop": "--code-highlighter-token-punctuation - Punctuation color. Defaults to `--color-on-surface-variant`.",
     "fires": "expanded-change - Dispatched when a collapsible block is expanded or collapsed.",
     "tags": "display",
@@ -5583,6 +5931,10 @@
         {
           "description": "The footer holding the show more button.",
           "name": "footer"
+        },
+        {
+          "description": "The textarea of an `editable` block.",
+          "name": "input"
         }
       ],
       "slots": [
@@ -5601,11 +5953,25 @@
       ],
       "events": [
         {
+          "name": "change",
+          "type": {
+            "text": "CustomEvent<{value: string}>"
+          },
+          "description": "Dispatched when an `editable` block loses focus after its code changed."
+        },
+        {
           "name": "expanded-change",
           "type": {
             "text": "CustomEvent<{expanded: boolean}>"
           },
           "description": "Dispatched when a collapsible block is expanded or collapsed."
+        },
+        {
+          "type": {
+            "text": "InputEvent"
+          },
+          "description": "Dispatched on every edit of an `editable` block; `value` is already updated.",
+          "name": "input"
         },
         {
           "type": {
@@ -5630,10 +5996,7 @@
           },
           "default": "'javascript'",
           "description": "Language of the code. Unknown languages render as plain text.",
-          "fieldName": "language",
-          "expandedType": {
-            "text": "BundledLanguage | SpecialLanguage"
-          }
+          "fieldName": "language"
         },
         {
           "name": "value",
@@ -5650,7 +6013,7 @@
             "text": "boolean"
           },
           "default": "true",
-          "description": "Formats JavaScript, HTML and CSS with Prettier before display.\nSet `format=\"false\"` to show the code as written.",
+          "description": "Formats JavaScript, HTML and CSS with Prettier before display.\r\nSet `format=\"false\"` to show the code as written.",
           "fieldName": "format"
         },
         {
@@ -5768,6 +6131,15 @@
           }
         },
         {
+          "name": "editable",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "Lets people edit the code. A transparent textarea sits over the colored lines, and the\r\ncolors follow as they type. `value` updates on every keystroke; `input` fires then and\r\n`change` fires when focus leaves after a change. Formatting is off while editing. For\r\ncompletion, diagnostics and large files use `wc-code-editor`.",
+          "fieldName": "editable"
+        },
+        {
           "name": "hide-copy",
           "type": {
             "text": "boolean"
@@ -5799,7 +6171,7 @@
             "text": "boolean"
           },
           "default": "false",
-          "description": "Set by `wc-code-group`. The group draws the frame and shows the label as a\ntab, so the block drops its border and header.",
+          "description": "Set by `wc-code-group`. The group draws the frame and shows the label as a\r\ntab, so the block drops its border and header.",
           "fieldName": "grouped"
         }
       ],
@@ -9688,11 +10060,12 @@
     "label": "Diff Viewer",
     "tag": "wc-diff-viewer",
     "rawTag": "diff-viewer",
-    "summary": "Shows what changed between two texts, such as two versions of a config or document.",
-    "overview": "<p>The viewer compares <code>old-value</code> and <code>new-value</code> line by line\n(Myers' algorithm) and marks the changed words inside each pair of changed lines. A summary\nsuch as \"3 additions, 2 deletions\" sits at the top. Unchanged lines more than\n<code>context</code> lines (default 3) away from a change fold into a \"Show 24 unchanged lines\"\nbutton that expands them.</p>\n<p><code>view=\"unified\"</code> (the default) lists removed lines before the added lines that\nreplace them, with old and new line numbers; <code>view=\"split\"</code> puts the old text on the\nleft and the new text on the right (code reads left to right, also in right-to-left pages).</p>\n<p>Lines are compared without their line endings, so CRLF and LF texts match; a note says when\nthe endings differ. A last line without a line break is marked when the other side has one.\nTexts that are too different or too large to compare line by line within a time budget are\nshown as the changed part removed and then added, with a note.</p>\n<p>The diff is a table: each row is a line, removed and added lines carry a <code>−</code> or\n<code>+</code> marker besides their color, and screen readers hear \"Removed line 12\" or\n\"Added line 13\" before the text. The text is shown plain, without syntax highlighting.</p>",
-    "cssprop": "--diff-viewer-removed-color - Hue of removed lines and words. Defaults to `--color-error`.",
-    "csspart": "content - The scrollable area holding the table.",
-    "example": "```html\n<wc-diff-viewer view=\"split\" context=\"1\" old-value=\"a&#10;b&#10;c\" new-value=\"a&#10;B&#10;c\"></wc-diff-viewer>\n```",
+    "summary": "Shows what changed between two texts, with syntax colors, split or unified layout, line comments and virtualization for large diffs.",
+    "overview": "<p>The viewer compares <code>old-value</code> and <code>new-value</code> and shows the changes\r\nwith <a href=\"https://diffs.com\">@pierre/diffs</a>: a header with the file name and a count\r\nof additions and deletions, line numbers, changed words marked inside changed lines, and\r\nunchanged lines far from a change folded into a separator that expands on click.</p>\r\n<p><code>view=\"unified\"</code> (the default) lists removed lines before the added lines that\r\nreplace them; <code>view=\"split\"</code> puts the old text on the left and the new text on the\r\nright. <code>wrap</code> wraps long lines instead of scrolling. <code>context</code> sets how\r\nmany unchanged lines show around each change.</p>\r\n<p>Set <code>language</code> (such as <code>typescript</code> or <code>yaml</code>), or give a\r\n<code>label</code> with a file extension, to color the code with the same syntax colors as\r\n<code>wc-code-highlighter</code>, which follow the light and dark theme.</p>\r\n<p><code>annotations</code> attach your own content to a line, such as a review comment:\r\ngive each a <code>side</code>, a <code>lineNumber</code> and any <code>metadata</code>, and\r\nreturn an element for it from the <code>renderAnnotation</code> function. A click on a line\r\nfires <code>line-click</code>, so you can start a comment there.</p>\r\n<p>For diffs of thousands of lines set <code>virtualize</code> and a height with\r\n<code>--diff-viewer-max-height</code>: only the visible rows are drawn.</p>\r\n<p>The diff is drawn by a library in its own shadow root; style it with the custom properties\r\nbelow. The library loads on first use.</p>",
+    "cssprop": "--diff-viewer-modified-color - Hue of selections and the line gutter button. Defaults to `--color-primary`.",
+    "csspart": "content - The scrollable area holding the diff.",
+    "fires": "line-click - Dispatched when a line is clicked.",
+    "example": "```html\r\n<wc-diff-viewer view=\"split\" context=\"1\" language=\"text\" old-value=\"a&#10;b&#10;c\" new-value=\"a&#10;B&#10;c\"></wc-diff-viewer>\r\n```",
     "tags": "display",
     "customElement": {
       "kind": "class",
@@ -9715,7 +10088,7 @@
           "name": "--diff-viewer-foreground"
         },
         {
-          "description": "Caps the height of the lines; they scroll beyond. Defaults to `none`.",
+          "description": "Caps the height of the diff; it scrolls beyond. Required for `virtualize`. Defaults to `none`.",
           "name": "--diff-viewer-max-height"
         },
         {
@@ -9725,6 +10098,10 @@
         {
           "description": "Hue of removed lines and words. Defaults to `--color-error`.",
           "name": "--diff-viewer-removed-color"
+        },
+        {
+          "description": "Hue of selections and the line gutter button. Defaults to `--color-primary`.",
+          "name": "--diff-viewer-modified-color"
         }
       ],
       "cssParts": [
@@ -9733,16 +10110,17 @@
           "name": "container"
         },
         {
-          "description": "The row with the label and the summary.",
-          "name": "header"
-        },
-        {
-          "description": "The additions and deletions summary.",
-          "name": "summary"
-        },
-        {
-          "description": "The scrollable area holding the table.",
+          "description": "The scrollable area holding the diff.",
           "name": "content"
+        }
+      ],
+      "events": [
+        {
+          "name": "line-click",
+          "type": {
+            "text": "CustomEvent<DiffViewerLineClickDetail>"
+          },
+          "description": "Dispatched when a line is clicked."
         }
       ],
       "attributes": [
@@ -9791,8 +10169,17 @@
             "text": "string"
           },
           "default": "''",
-          "description": "Title shown in the header, such as a file name; also the table's accessible name.",
+          "description": "Title shown in the header, such as a file name; its extension also picks the language.",
           "fieldName": "label"
+        },
+        {
+          "name": "language",
+          "type": {
+            "text": "string"
+          },
+          "default": "''",
+          "description": "Language of the texts, such as `typescript`, `yaml` or `json`, for syntax colors. When empty\r\nit comes from the extension of `label`; with neither, the text is plain.",
+          "fieldName": "language"
         },
         {
           "name": "wrap",
@@ -9802,6 +10189,15 @@
           "default": "false",
           "description": "Wraps long lines instead of scrolling horizontally.",
           "fieldName": "wrap"
+        },
+        {
+          "name": "virtualize",
+          "type": {
+            "text": "boolean"
+          },
+          "default": "false",
+          "description": "Draws only the rows in view. Set `--diff-viewer-max-height` so the diff has a scroll box.",
+          "fieldName": "virtualize"
         }
       ],
       "superclass": {
