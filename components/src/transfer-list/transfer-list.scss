@@ -275,3 +275,16 @@ wc-listbox-option.dragging {
     color: GrayText;
   }
 }
+
+// Items glide to their new side on the default spatial spring (an element-scoped view transition,
+// run only without reduced motion). Items that appear or leave without a partner fade.
+.panes::view-transition-group(*) {
+  animation-duration: var(--motion-spring-default-spatial-duration);
+  animation-timing-function: var(--motion-spring-default-spatial-easing);
+}
+
+.panes::view-transition-old(*),
+.panes::view-transition-new(*) {
+  animation-duration: var(--motion-spring-fast-effects-duration);
+  animation-timing-function: var(--motion-spring-fast-effects-easing);
+}

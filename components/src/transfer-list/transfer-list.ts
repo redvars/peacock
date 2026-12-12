@@ -3,6 +3,7 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
+import { styleMap } from 'lit/directives/style-map.js';
 
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import {
@@ -13,6 +14,10 @@ import {
 import type { Listbox } from '@/listbox/listbox.js';
 import type { ListboxOption } from '@/listbox/listbox-option.js';
 
+import {
+  canTransition,
+  transitionElement,
+} from '@/__internal/utils/view-transition.js';
 import InputBase from '@/__internal/input-base.js';
 import styles from './transfer-list.scss';
 
@@ -406,19 +411,21 @@ export class TransferList extends InputBase {
       next = values.filter(value => !items.includes(value));
     }
 
-    this.setChecked(
-      from,
-      this.checked(from).filter(value => !items.includes(value)),
-    );
-    const target: Side = from === 'available' ? 'selected' : 'available';
-    this.commit(
-      next,
-      this.i18n.t('transferListMoved')(
-        items.length,
-        this.formatCount(items.length),
-        this.headline(target),
-      ),
-    );
+    this.moveWithTransition(() => {
+      this.setChecked(
+        from,
+        this.checked(from).filter(value => !items.includes(value)),
+      );
+      const target: Side = from === 'available' ? 'selected' : 'available';
+      this.commit(
+        next,
+        this.i18n.t('transferListMoved')(
+          items.length,
+          this.formatCount(items.length),
+          this.headline(target),
+        ),
+      );
+    });
     return true;
   }
 
@@ -467,6 +474,78 @@ export class TransferList extends InputBase {
       const other = values[values.indexOf(value) + direction];
       return other !== undefined && !checked.includes(other);
     });
+  }
+
+  /** Names of the items while a move transition runs, by value; `view-transition-name` needs one per item. */
+  private viewNames = new Map<string, string>();
+
+  /** While set, rendering waits for the move transition to take its snapshot of the old layout. */
+  private holdRender = false;
+
+  /** Settles when the move transition, if one runs, has finished and the names are cleared. */
+  private transitionDone: Promise<void> = Promise.resolve();
+
+  private inTransitionCallback = false;
+
+  protected override async getUpdateComplete() {
+    const complete = await super.getUpdateComplete();
+    // The transition's own callback waits for the render, so it must not wait for the transition.
+    if (!this.inTransitionCallback) await this.transitionDone;
+    return complete;
+  }
+
+  protected override shouldUpdate(changed: PropertyValues<this>) {
+    return !this.holdRender && super.shouldUpdate(changed);
+  }
+
+  /**
+   * Runs `change` (which sets the value and fires `change` at once), but lets the items glide to
+   * their new places: they are named, the browser snapshots them, and only then does the list
+   * render. Without view transitions, or with reduced motion, it just runs `change`.
+   */
+  private moveWithTransition(change: () => void) {
+    // The panes are the transition's scope: its items are named inside them.
+    const scope = this.shadowRoot?.querySelector<HTMLElement>('.panes');
+    if (
+      !scope ||
+      !canTransition(scope) ||
+      this.holdRender ||
+      !this.options.length
+    ) {
+      change();
+      return;
+    }
+    this.viewNames = new Map(
+      this.options.map((option, index) => [option.value, `wc-tl-${index}`]),
+    );
+    this.shadowRoot
+      ?.querySelectorAll<HTMLElement>('wc-listbox-option')
+      .forEach(el => {
+        const name = this.viewNames.get(el.getAttribute('value') ?? '');
+        // eslint-disable-next-line no-param-reassign
+        if (name) el.style.viewTransitionName = name;
+      });
+    this.holdRender = true;
+    const release = () => {
+      this.holdRender = false;
+      this.requestUpdate();
+    };
+    const transition = transitionElement(this, async () => {
+      this.inTransitionCallback = true;
+      release();
+      await this.updateComplete;
+      this.inTransitionCallback = false;
+    });
+    // A held render must always end, even if the browser never runs the callback (a hidden page).
+    const timeout = new Promise<void>(resolve => {
+      window.setTimeout(resolve, 1500);
+    });
+    this.transitionDone = Promise.race([transition, timeout]).then(() => {
+      release();
+      this.viewNames = new Map();
+      this.requestUpdate();
+    });
+    change();
   }
 
   private commit(next: string[], message: string) {
@@ -910,6 +989,9 @@ export class TransferList extends InputBase {
       value=${option.value}
       class=${classMap({
         dragging: draggable && this.dragValues.includes(option.value),
+      })}
+      style=${styleMap({
+        viewTransitionName: this.viewNames.get(option.value),
       })}
       ?disabled=${!!option.disabled}
       ?hidden=${!this.matchesSearch(option, side)}

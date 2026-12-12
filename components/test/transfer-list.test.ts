@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html, type TemplateResult } from 'lit';
 import { expect, fixtureSync, waitUntil } from '@open-wc/testing';
+import { emulateMedia } from '@web/test-runner-commands';
 import {
   TransferList,
   type TransferListChangeDetail,
@@ -811,5 +812,37 @@ describe('TransferList', () => {
     expect(getComputedStyle(icon).transform).to.equal(
       'matrix(0, 1, -1, 0, 0, 0)',
     );
+  });
+
+  describe('move transition', () => {
+    it('renders the moved items once the transition is done and leaves no view-transition names', async () => {
+      const el = await setup();
+      option(el, 'guest').dispatchEvent(
+        new MouseEvent('dblclick', { bubbles: true, composed: true }),
+      );
+      // The value changes at once; the lists render when the browser has taken its snapshot.
+      expect(el.values).to.deep.equal(['guest']);
+      await el.updateComplete;
+      expect(shownValues(el, 'selected')).to.deep.equal(['guest']);
+      for (const item of el.shadowRoot!.querySelectorAll<HTMLElement>(
+        'wc-listbox-option',
+      )) {
+        expect(item.style.viewTransitionName).to.equal('');
+      }
+    });
+
+    it('moves without a transition when motion is reduced', async () => {
+      await emulateMedia({ reducedMotion: 'reduce' });
+      try {
+        const el = await setup();
+        option(el, 'guest').dispatchEvent(
+          new MouseEvent('dblclick', { bubbles: true, composed: true }),
+        );
+        await settle(el);
+        expect(shownValues(el, 'selected')).to.deep.equal(['guest']);
+      } finally {
+        await emulateMedia({ reducedMotion: 'no-preference' });
+      }
+    });
   });
 });
