@@ -10,7 +10,7 @@ export default {
 
     // Right-to-left support: lay out with logical properties (`margin-inline-start`,
     // `inset-inline-end`, `border-inline-start`), which mirror with `dir="rtl"`. Disable per line,
-    // with a reason, for coordinates that must not mirror (floating-ui, centering, canvases).
+    // with a reason, for coordinates that must not mirror (anchored overlays, centering, canvases).
     'property-disallowed-list': [
       [
         /^(margin|padding)-(left|right)$/,

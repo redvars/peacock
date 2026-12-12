@@ -73,11 +73,13 @@
   inline-size: min(var(--tour-popup-width), calc(100vw - 1rem));
   padding: var(--spacing-200);
   pointer-events: auto;
+  // Reset the UA popover styles; the floating controller anchors the popup to its target.
+  border: 0;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   position: fixed;
-  top: 0;
-  // floating-ui positions the popup with physical left/top.
-  // stylelint-disable-next-line property-disallowed-list
-  left: 0;
+  z-index: var(--tour-z-index);
 
   // The popup takes focus at each step only as a starting point, like a modal; it is not a
   // control, so it shows no focus ring.

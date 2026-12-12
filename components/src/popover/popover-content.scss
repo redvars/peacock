@@ -3,7 +3,7 @@
 @include mixin.base-styles;
 
 :host {
-  /* Reset the UA popover styles; CSS anchor positioning or Floating UI places the panel in the top layer. */
+  /* Reset the UA popover styles; CSS anchor positioning places the panel in the top layer. */
   margin: 0;
   padding: 0;
   border: 0;
@@ -14,7 +14,7 @@
 
   position: fixed;
   top: 0;
-  // Floating UI positions the panel with physical left/top.
+  // The floating controller overrides the position with inline anchor styles.
   // stylelint-disable-next-line property-disallowed-list
   left: 0;
   z-index: var(--z-index-popover, 1000);
@@ -97,6 +97,84 @@
   background: var(--popover-content-background);
   transform: rotate(45deg);
 }
+
+// The arrow sits on the edge of the panel that faces the trigger (`data-arrow-edge`, set by
+// `wc-popover`) and points at the trigger: centred, or 1rem from the edge the panel is aligned to
+// (`data-arrow-along`). When the browser flips the panel to the other side of the trigger, the
+// anchored container queries below move the arrow to the opposite edge.
+:host {
+  container-type: anchored;
+}
+
+// stylelint-disable property-disallowed-list
+:host([data-arrow-edge='top']) .arrow {
+  top: -0.25rem;
+}
+
+:host([data-arrow-edge='bottom']) .arrow {
+  bottom: -0.25rem;
+}
+
+:host([data-arrow-edge='left']) .arrow {
+  left: -0.25rem;
+}
+
+:host([data-arrow-edge='right']) .arrow {
+  right: -0.25rem;
+}
+
+:host([data-arrow-edge='top']) .arrow,
+:host([data-arrow-edge='bottom']) .arrow {
+  left: calc(50% - 0.375rem);
+}
+
+:host([data-arrow-edge='left']) .arrow,
+:host([data-arrow-edge='right']) .arrow {
+  top: calc(50% - 0.375rem);
+}
+
+:host([data-arrow-along='left']) .arrow {
+  left: 1rem;
+}
+
+:host([data-arrow-along='right']) .arrow {
+  left: auto;
+  right: 1rem;
+}
+
+:host([data-arrow-along='top']) .arrow {
+  top: 1rem;
+}
+
+:host([data-arrow-along='bottom']) .arrow {
+  top: auto;
+  bottom: 1rem;
+}
+
+@container anchored(fallback: flip-block) {
+  :host([data-arrow-edge='top']) .arrow {
+    top: auto;
+    bottom: -0.25rem;
+  }
+
+  :host([data-arrow-edge='bottom']) .arrow {
+    top: -0.25rem;
+    bottom: auto;
+  }
+}
+
+@container anchored(fallback: flip-inline) {
+  :host([data-arrow-edge='left']) .arrow {
+    left: auto;
+    right: -0.25rem;
+  }
+
+  :host([data-arrow-edge='right']) .arrow {
+    left: -0.25rem;
+    right: auto;
+  }
+}
+// stylelint-enable property-disallowed-list
 
 :host([arrow]) .arrow {
   display: block;

@@ -1,4 +1,4 @@
-import type { Placement } from '@floating-ui/dom';
+import type { Placement } from '../controllers/floating-controller.js';
 
 type Side = 'top' | 'bottom' | 'start' | 'end';
 
@@ -10,8 +10,8 @@ type Side = 'top' | 'bottom' | 'start' | 'end';
 export type OverlayPlacement = Side | `${Side}-start` | `${Side}-end`;
 
 /**
- * Turns a logical placement into the physical one floating-ui takes, using the direction of
- * `element`. floating-ui already flips `-start` / `-end` alignment for right-to-left, so only the
+ * Turns a logical placement into the physical one `FloatingController` takes, using the direction of
+ * `element`. `FloatingController` flips `-start` / `-end` alignment for right-to-left, so only the
  * side needs mapping.
  */
 export function toPhysicalPlacement(

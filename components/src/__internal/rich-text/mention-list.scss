@@ -16,13 +16,13 @@
   .mention-list {
     --_option-height: calc(2.75rem + var(--density, 0) * 0.25rem);
 
-    // Reset the UA popover styles; floating-ui positions the list in the top layer.
+    // Reset the UA popover styles; CSS anchor positioning places the list in the top layer.
     margin: 0;
     border: 0;
     inset: auto;
     position: fixed;
     top: 0;
-    // floating-ui positions the list with physical left/top.
+    // The floating controller overrides the position with inline anchor styles.
     // stylelint-disable-next-line property-disallowed-list
     left: 0;
     box-sizing: border-box;

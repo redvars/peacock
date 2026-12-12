@@ -1,5 +1,5 @@
 import { html, LitElement } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import styles from './popover-content.scss';
 
@@ -44,11 +44,6 @@ export class PopoverContent extends LitElement {
 
   /** Shows the arrow that points at the trigger. Set by the enclosing `wc-popover`. */
   @property({ type: Boolean, reflect: true }) arrow = false;
-
-  // ── Queries ──────────────────────────────────────────────────────────────
-
-  /** The arrow element, positioned by Floating UI's arrow middleware, which a popover with an arrow uses in place of anchor positioning. */
-  @query('.arrow') arrowElement?: HTMLElement | null;
 
   // ── Render ───────────────────────────────────────────────────────────────
 

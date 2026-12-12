@@ -8,10 +8,7 @@ import {
   type OverlayPlacement,
   toPhysicalPlacement,
 } from '../../__internal/utils/placement.js';
-import {
-  showAnchoredPopover,
-  supportsPopoverSource,
-} from '../../__internal/utils/anchor-source.js';
+import { showAnchoredPopover } from '../../__internal/utils/anchor-source.js';
 import { nativeDismissReason } from '../../__internal/utils/popover-dismiss.js';
 import { MenuItem } from '../menu-item/menu-item.js';
 
@@ -177,7 +174,7 @@ export class Menu extends LitElement {
   /** Controller managing floating-UI positioning. */
   private readonly _floatingController = new FloatingController(this, {
     trigger: 'manual',
-    // Only for a `manual` surface; a `popover="auto"` one is light dismissed by the browser.
+    // The browser light dismisses the `popover="auto"` surface.
     closeOnClickOutside: false,
     strategy: 'fixed',
     fitViewport: true,
@@ -701,14 +698,10 @@ export class Menu extends LitElement {
 
   /**
    * `auto`: the browser closes the menu on Escape and on a press outside it, and when another
-   * popover that is not nested in it opens. `manual` when the menu stays open on a press outside,
-   * or the browser cannot tell the popover its anchor (a press on the anchor would then close
-   * it and the click reopen it); the floating controller then closes it on a press outside.
+   * popover that is not nested in it opens. `manual` when the menu stays open on a press outside.
    */
   private _popoverMode(): 'auto' | 'manual' {
-    return this.stayOpenOnOutsideClick || !supportsPopoverSource()
-      ? 'manual'
-      : 'auto';
+    return this.stayOpenOnOutsideClick ? 'manual' : 'auto';
   }
 
   /** The browser closed the surface (a press outside, or Escape with focus outside the menu). */
@@ -782,8 +775,6 @@ export class Menu extends LitElement {
       placement: toPhysicalPlacement(this.placement, this),
       offset: this.offset,
       strategy: 'fixed',
-      closeOnClickOutside:
-        this._popoverMode() === 'manual' && !this.stayOpenOnOutsideClick,
     });
     this._floatingController.setElements(anchorEl, this.menuListElement);
     this._floatingController.open();

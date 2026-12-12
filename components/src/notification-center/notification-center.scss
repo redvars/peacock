@@ -33,7 +33,7 @@
 // ── Panel ────────────────────────────────────────────────────────────────────
 
 .panel {
-  // Reset the UA popover box; floating-ui positions the panel in the top layer.
+  // Reset the UA popover box; CSS anchor positioning places the panel in the top layer.
   background: var(--color-surface-container);
   border: 0;
   border-radius: var(--shape-corner-medium);
@@ -52,7 +52,7 @@
   padding: 0;
   position: fixed;
   top: 0;
-  // floating-ui positions the panel with physical left/top.
+  // The floating controller overrides the position with inline anchor styles.
   // stylelint-disable-next-line property-disallowed-list
   left: 0;
 }

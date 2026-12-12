@@ -3,7 +3,6 @@ import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { supportsPopoverSource } from '@/__internal/utils/anchor-source.js';
 import { FloatingController } from '@/__internal/controllers/floating-controller.js';
 import {
   type CloseReason,
@@ -679,7 +678,7 @@ export class NotificationCenter extends LitElement {
     const unread = this.unreadCount;
     return html`<div
       class=${classMap({ panel: true, sheet: this.sheet })}
-      popover=${supportsPopoverSource() ? 'auto' : 'manual'}
+      popover="auto"
       role="dialog"
       aria-labelledby="headline"
       tabindex="-1"

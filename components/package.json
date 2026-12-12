@@ -65,7 +65,6 @@
     "test:watch": "tsc && concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"wtr --watch\""
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.7.5",
     "@tiptap/core": "^3.33.0",
     "@tiptap/extension-collaboration": "^3.33.0",
     "@tiptap/extension-collaboration-caret": "^3.33.0",
