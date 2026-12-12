@@ -2,7 +2,7 @@ import { html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { sanitizeHtml } from '@/__internal/utils/sanitize-html.js';
 
 import { getAlign } from './table-columns.js';
 import type {
@@ -79,7 +79,7 @@ export function renderCellContent(row: TableRow, column: TableColumn) {
   if (column.template) {
     const content = column.template(row, column);
     return html`<div class="cell-template">
-      ${typeof content === 'string' ? unsafeHTML(content) : content}
+      ${typeof content === 'string' ? sanitizeHtml(content) : content}
     </div>`;
   }
   const value = row?.[column.name];

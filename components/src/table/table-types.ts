@@ -69,8 +69,8 @@ export interface TableColumn {
    */
   headerTemplate?: (column: TableColumn) => string | TemplateResult;
   /**
-   * Custom cell content. Return a Lit `TemplateResult` (preferred), or a string of trusted
-   * HTML. A string is inserted as HTML without escaping, so never build it from user input.
+   * Custom cell content. Return a Lit `TemplateResult` (preferred), or a string of HTML,
+   * which is sanitised before it renders (scripts, event handlers and `javascript:` URLs go).
    */
   template?: (row: TableRow, column: TableColumn) => string | TemplateResult;
   /**

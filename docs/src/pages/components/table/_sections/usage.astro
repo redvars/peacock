@@ -72,5 +72,6 @@ import dataSource from '../_data-source.json';
 </p>
 <p>
   A column <code>template</code> may return a Lit <code>TemplateResult</code> or a string. A string
-  is inserted as HTML without escaping, so build it only from trusted values.
+  is inserted as HTML after sanitising: scripts, frames, event handler attributes and <code>javascript:</code> URLs are
+  removed. Return a <code>TemplateResult</code> when you need markup the sanitiser would strip.
 </p>
