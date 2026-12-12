@@ -1,6 +1,6 @@
 # ADR-030006: CSS anchor positioning and `popover="auto"` for overlays
 
-- **Status:** Accepted
+- **Status:** Accepted, shipped in 4.13.0
 - **Date:** 2026-12-12
 - **Packages:** `@redvars/peacock` (`FloatingController`, `OverlayController`, `wc-popover`, `wc-menu`, `wc-notification-center`, `wc-tooltip`, the dialogs)
 - **Links:** `src/__internal/controllers/floating-controller.ts`, `src/__internal/utils/anchor-source.ts`, `src/__internal/utils/popover-dismiss.ts`, modern web audit (items 1, 2 and 9)
