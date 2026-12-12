@@ -9,7 +9,8 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   <code>top</code>, <code>bottom</code> (default), <code>start</code> or <code>end</code>, optionally followed by
   an alignment, <code>-start</code> or <code>-end</code>. <code>start</code> and <code>end</code> follow the
   writing direction, so in right-to-left pages they flip.
-  floating-ui automatically flips or shifts the panel to keep it visible inside the viewport.
+  The panel is placed with CSS anchor positioning, so it stays next to the trigger while the page scrolls, and flips to the
+  other side when there is no room. Browsers without anchor positioning, and a popover with an arrow, use Floating UI instead.
   Add <code>arrow</code> to show an arrow that points at the trigger.
 </p>
 

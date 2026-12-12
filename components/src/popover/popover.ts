@@ -5,6 +5,7 @@ import {
   type CloseReason,
   OverlayController,
 } from '../__internal/controllers/overlay-controller.js';
+import { supportsPopoverSource } from '../__internal/utils/anchor-source.js';
 import {
   type OverlayPlacement,
   toPhysicalPlacement,
@@ -22,9 +23,10 @@ let nextContentId = 0;
  * @overview
  * <p>The Popover component wraps a trigger element and a <code>wc-popover-content</code> child. The panel
  * opens in the browser's top layer, so it shows above modals, sheets, menus and any parent with
- * <code>overflow: hidden</code>; floating-ui keeps it next to the trigger and inside the viewport.</p>
+ * <code>overflow: hidden</code>; CSS anchor positioning keeps it next to the trigger and inside the viewport (Floating UI does where the browser lacks it).</p>
  * <p>The panel is a non-modal dialog: Escape closes it, and so does a press outside the trigger and the
- * panel (<code>no-light-dismiss</code> turns that off). Name it with <code>label</code> or with an element in
+ * panel (<code>no-light-dismiss</code> turns that off). The panel is a <code>popover="auto"</code>, so the browser
+ * handles both, and opening another popover that is not nested in it closes it. Name it with <code>label</code> or with an element in
  * the content's <code>heading</code> slot. With <code>trigger="click"</code> or <code>"hover"</code> the trigger gets
  * <code>aria-haspopup="dialog"</code>, <code>aria-controls</code> and <code>aria-expanded</code>; with
  * <code>"manual"</code> the component that opens the popover owns the trigger's ARIA.</p>
@@ -138,7 +140,8 @@ export class Popover extends LitElement {
       changed.has('trigger') ||
       changed.has('placement') ||
       changed.has('offset') ||
-      changed.has('arrow')
+      changed.has('arrow') ||
+      changed.has('noLightDismiss')
     ) {
       this._setup();
     }
@@ -197,7 +200,7 @@ export class Popover extends LitElement {
       nextContentId += 1;
       content.id = `wc-popover-content-${nextContentId}`;
     }
-    content.setAttribute('popover', 'manual');
+    this._applyPopoverMode();
     content.arrow = this.arrow;
     this._syncContentAria();
     this._syncTriggerAria();
@@ -223,6 +226,26 @@ export class Popover extends LitElement {
     }
   }
 
+  /**
+   * `popover="auto"` gives the panel the browser's light dismiss and Escape, and closes it when
+   * another popover that is not nested in it opens. A hover popover, one that ignores presses
+   * outside, and a browser that cannot tell the popover its trigger (so a press on the trigger
+   * would close it and the click reopen it) use `manual`, with the overlay controller doing it.
+   */
+  private _applyPopoverMode() {
+    const content = this._contentEl;
+    if (!content || (this.open && content.hasAttribute('popover'))) return;
+    const mode =
+      this.trigger === 'hover' ||
+      this.noLightDismiss ||
+      !supportsPopoverSource()
+        ? 'manual'
+        : 'auto';
+    if (content.getAttribute('popover') !== mode) {
+      content.setAttribute('popover', mode);
+    }
+  }
+
   private _setFloatingElements() {
     if (!this._floating || !this._triggerEl || !this._contentEl) return;
     const arrow = this.arrow
@@ -235,7 +258,7 @@ export class Popover extends LitElement {
   private _handleTriggerChange(isOpen: boolean) {
     if (isOpen) {
       this.open = true;
-      // Enter the top layer before floating-ui measures the panel.
+      // Enter the top layer before the panel is placed.
       this._overlay.sync(true);
     } else {
       this._close(this.trigger === 'hover' ? 'light-dismiss' : 'action');
@@ -263,6 +286,7 @@ export class Popover extends LitElement {
     } else {
       this._floating?.close();
       this._overlay.sync(false);
+      this._applyPopoverMode();
     }
     this._syncTriggerAria();
 

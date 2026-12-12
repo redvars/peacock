@@ -62,7 +62,7 @@ interface ResolvedStep {
  * <code>placement</code>. <code>start()</code> shows the first step: the target scrolls into view
  * (instantly when the person prefers reduced motion), a spotlight cut out of a dimmed scrim marks it,
  * and a popup next to it shows "Step 2 of 5", the text, Back, Next (Done on the last step) and a
- * close button that skips the tour. floating-ui flips and shifts the popup so it stays in view. A
+ * close button that skips the tour. The popup is placed with CSS anchor positioning, which flips it so it stays in view. A
  * step without <code>target</code> is centered on the page.</p>
  * <p>A step whose target is not on the page is skipped in the direction of travel, with a console
  * warning once per target, so a tour survives a missing feature or a collapsed panel.</p>

@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { expect, fixtureSync, waitUntil } from '@open-wc/testing';
+import { sendKeys, sendMouse } from '@web/test-runner-commands';
 import {
   NotificationCenter,
   type NotificationCenterItem,
@@ -121,11 +122,9 @@ describe('wc-notification-center', () => {
     const closes = record(el, 'close');
     el.show();
     await el.updateComplete;
-    document.body.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-    );
-    await el.updateComplete;
-    expect(el.open).to.be.false;
+    // A real key press: the panel is an auto popover, which the browser closes on Escape.
+    await sendKeys({ press: 'Escape' });
+    await waitUntil(() => !el.open, 'the panel stayed open');
     expect(closes[0].detail.reason).to.equal('escape');
   });
 
@@ -134,10 +133,9 @@ describe('wc-notification-center', () => {
     const closes = record(el, 'close');
     el.show();
     await el.updateComplete;
-    document.body.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, composed: true }),
-    );
-    await el.updateComplete;
+    // A real press: the browser light dismisses an auto popover.
+    await sendMouse({ type: 'click', position: [700, 500] });
+    await waitUntil(() => !el.open, 'the panel stayed open');
     expect(closes[0]?.detail.reason).to.equal('light-dismiss');
   });
 

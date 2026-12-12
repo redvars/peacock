@@ -309,7 +309,7 @@ export class HoverCard extends LitElement {
 
   private _syncOpen(wasOpen: boolean) {
     if (this.open) {
-      // Enter the top layer before floating-ui measures the card.
+      // Enter the top layer before the card is placed.
       this._overlay.sync(true);
       this._floating.open();
       this._dispatch('open');

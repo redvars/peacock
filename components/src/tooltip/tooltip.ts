@@ -1,6 +1,7 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import styles from './tooltip.scss';
+import { showAnchoredPopover } from '../__internal/utils/anchor-source.js';
 import { FloatingController } from '../__internal/controllers/floating-controller.js';
 import {
   type OverlayPlacement,
@@ -172,7 +173,7 @@ export class Tooltip extends LitElement {
       onOpenChange: isOpen => {
         if (this.open === isOpen) return;
         this.open = isOpen;
-        // Enter the top layer before floating-ui measures the tooltip.
+        // Enter the top layer before the tooltip is placed.
         this._syncLayer();
       },
     });
@@ -257,7 +258,7 @@ export class Tooltip extends LitElement {
       return;
     }
     const showing = this.matches(':popover-open');
-    if (this.open && this.isConnected && !showing) this.showPopover();
+    if (this.open && this.isConnected && !showing) showAnchoredPopover(this);
     else if (!this.open && showing) this.hidePopover();
   }
 

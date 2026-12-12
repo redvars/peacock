@@ -1,5 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
+import { sendMouse } from '@web/test-runner-commands';
 import {
   fixture,
   fixtureSync,
@@ -523,8 +524,8 @@ describe('Menu', () => {
       </wc-menu>
     `);
 
-    // The floating controller closes on mousedown outside the menu and its anchor.
-    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    // The surface is an auto popover: a real press outside light dismisses it.
+    await sendMouse({ type: 'click', position: [700, 500] });
     await el.updateComplete;
 
     expect(el.open).to.equal(false);

@@ -255,6 +255,8 @@ export class ConfirmDialog extends LitElement {
   /** The native Escape `cancel`: the overlay controller handles Escape, so keep `open` in charge. */
   private _handleNativeCancel(event: Event) {
     event.preventDefault();
+    // A popover opened above the dialog takes this Escape.
+    if (this.overlay.coveredByNativePopover) return;
     this._handleRequestClose('escape');
   }
 

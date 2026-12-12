@@ -1,5 +1,7 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import { tabbableElements } from '@/__internal/utils/tabbable.js';
+import { nativeDismissReason } from '@/__internal/utils/popover-dismiss.js';
+import { showAnchoredPopover } from '@/__internal/utils/anchor-source.js';
 
 /** Why an overlay closed. The same type for every overlay (ADR-030001). */
 export type CloseReason =
@@ -17,12 +19,16 @@ export interface OverlayOptions {
   surface: () => HTMLElement | null | undefined;
   /** Modal: the rest of the page is inert, focus stays inside, and page scrolling stops. */
   modal?: boolean | (() => boolean);
-  /** Whether Escape closes the overlay. Default true. */
+  /**
+   * Whether Escape closes the overlay. Default true. Ignored for a `popover="auto"` surface, which
+   * the browser always closes on Escape.
+   */
   closeOnEscape?: () => boolean;
   /**
    * Whether a pointer press outside closes the overlay. For a modal `<dialog>` that means a
    * click on its backdrop; for other overlays, a press anywhere outside the host and `surface`.
-   * Default false.
+   * Default false. A surface with `popover="auto"` gets this from the browser, so give it
+   * `popover="manual"` when this is false.
    */
   lightDismiss?: () => boolean;
   /** Elements outside the host that do not count as "outside", such as a popover's trigger. */
@@ -109,7 +115,8 @@ function handleDocumentKeydown(event: KeyboardEvent) {
   // The topmost overlay that Escape may close; overlays that ignore Escape (a standard side
   // sheet) don't block the ones below them.
   const top = [...stack].reverse().find(overlay => overlay.escapeAllowed);
-  if (!top) return;
+  // A `popover="auto"` surface closes on Escape by itself; leave the key to the browser.
+  if (!top || top.isNativePopover) return;
   event.preventDefault();
   event.stopPropagation();
   top.requestClose('escape');
@@ -117,7 +124,9 @@ function handleDocumentKeydown(event: KeyboardEvent) {
 
 function handleDocumentPointerdown(event: PointerEvent) {
   const top = stack[stack.length - 1];
-  if (!top || top.isModal || !top.lightDismissAllowed) return;
+  if (!top || top.isModal || top.isNativePopover || !top.lightDismissAllowed) {
+    return;
+  }
   if (!top.containsEvent(event)) top.requestClose('light-dismiss');
 }
 
@@ -205,9 +214,28 @@ export class OverlayController implements ReactiveController {
     return this.options.closeOnEscape?.() ?? true;
   }
 
+  /**
+   * Whether the surface is a `popover="auto"`: the browser closes it on Escape and on a press
+   * outside, and this controller only reports it.
+   */
+  get isNativePopover(): boolean {
+    return this.options.surface()?.getAttribute('popover') === 'auto';
+  }
+
   /** Whether a press outside may close it. */
   get lightDismissAllowed(): boolean {
     return this.options.lightDismiss?.() ?? false;
+  }
+
+  /**
+   * Whether an overlay opened after this one is a `popover="auto"`. The browser closes that one on
+   * Escape. Without a user gesture before it opened, the browser also sends this dialog's
+   * `cancel` for the same key press, so a dialog ignores a `cancel` while this is true.
+   */
+  get coveredByNativePopover(): boolean {
+    return stack
+      .slice(stack.indexOf(this) + 1)
+      .some(overlay => overlay.isNativePopover);
   }
 
   /** Whether the overlay is the topmost open overlay. */
@@ -292,6 +320,7 @@ export class OverlayController implements ReactiveController {
       updateDocumentListeners();
     }
 
+    this.watchNativeClose(surface);
     this.showSurface(surface);
 
     if (this.isModal && !this.locked) {
@@ -373,14 +402,29 @@ export class OverlayController implements ReactiveController {
       else surface.show();
       return;
     }
-    if (
-      surface.hasAttribute('popover') &&
-      typeof surface.showPopover === 'function' &&
-      !surface.matches(':popover-open')
-    ) {
-      surface.showPopover();
-    }
+    if (surface.hasAttribute('popover')) showAnchoredPopover(surface);
   }
+
+  private nativeCloseSurface: HTMLElement | null = null;
+
+  /**
+   * A `popover="auto"` closes itself on Escape and on a press outside. Tell the host, so it sets
+   * `open = false` and fires its `close` event with the reason.
+   */
+  private watchNativeClose(surface: HTMLElement) {
+    if (this.nativeCloseSurface === surface) return;
+    this.nativeCloseSurface?.removeEventListener('toggle', this.handleToggle);
+    this.nativeCloseSurface = surface;
+    surface.addEventListener('toggle', this.handleToggle);
+  }
+
+  private handleToggle = (event: Event) => {
+    if ((event as ToggleEvent).newState !== 'closed' || !this.shown) return;
+    const surface = this.options.surface();
+    if (surface !== event.target || surface?.matches(':popover-open')) return;
+    // Our own `hidePopover()` runs after `shown` is cleared, so this is the browser's close.
+    this.requestClose(nativeDismissReason());
+  };
 
   private hideSurface(surface: HTMLElement) {
     if (surface instanceof HTMLDialogElement) {
