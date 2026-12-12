@@ -50,6 +50,11 @@ const PATCHED = Symbol.for('peacock.attachShadowPatched');
 
 const warnedTags = new Set<string>();
 
+/** Active loaders watching `Element.prototype.attachShadow`. Empty once all loaders finish. */
+const shadowWatchers = new Set<{
+  lazyLoadComponents(root: ShadowRoot): void;
+}>();
+
 /** Waits a task, so components defined meanwhile render and their inner tags are found. */
 function nextTask(): Promise<void> {
   return new Promise(resolve => {
@@ -63,16 +68,35 @@ export class LoaderUtils {
   private _options: LoaderOptions;
 
   private _observer = new MutationObserver(mutations => {
+    if (this._remaining.size === 0) return;
     for (const { addedNodes } of mutations) {
       for (const node of addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) {
-          this.load(node as Element);
+          this._pendingElements.add(node as Element);
         }
       }
+    }
+    if (this._pendingElements.size > 0 && !this._flushScheduled) {
+      this._flushScheduled = true;
+      queueMicrotask(() => this.flushMutations());
     }
   });
 
   private _observed = new WeakSet<Node>();
+
+  /** Added elements queued by `_observer`, flushed once per microtask. */
+  private _pendingElements = new Set<Element>();
+
+  private _flushScheduled = false;
+
+  /** Lazy tags configured in this loader that are not yet defined or failed. */
+  private _remaining = new Set<string>();
+
+  /** Observed open shadow roots, kept weakly so detached trees can be garbage-collected. */
+  private _openShadowRoots = new Set<WeakRef<ShadowRoot>>();
+
+  /** Tracks which open shadow roots are currently referenced in `_openShadowRoots`. */
+  private _trackedShadowRoots = new WeakSet<ShadowRoot>();
 
   /** Each lazy tag's import, started once. Resolves to its class, or undefined when it failed. */
   private _imports = new Map<string, Promise<unknown>>();
@@ -86,6 +110,11 @@ export class LoaderUtils {
   constructor(loaderConfig: LoaderConfig, options: LoaderOptions = {}) {
     this._loaderConfig = loaderConfig;
     this._options = options;
+    for (const [tag, config] of Object.entries(loaderConfig.components ?? {})) {
+      if (config.importPath && !customElements.get(tag)) {
+        this._remaining.add(tag);
+      }
+    }
   }
 
   /**
@@ -162,16 +191,21 @@ export class LoaderUtils {
    * `attachShadow` once per page, even when two loaders run.
    */
   watchShadowRoots() {
+    if (this._remaining.size === 0) return;
+    shadowWatchers.add(this);
+
     const proto = Element.prototype as Element & { [PATCHED]?: boolean };
     if (proto[PATCHED]) return;
     proto[PATCHED] = true;
 
-    const watch = (shadowRoot: ShadowRoot) =>
-      this.lazyLoadComponents(shadowRoot);
     const { attachShadow } = Element.prototype;
     Element.prototype.attachShadow = function attachShadowAndWatch(init) {
       const shadowRoot = attachShadow.call(this, init);
-      watch(shadowRoot);
+      if (shadowWatchers.size > 0) {
+        for (const watcher of shadowWatchers) {
+          watcher.lazyLoadComponents(shadowRoot);
+        }
+      }
       return shadowRoot;
     };
   }
@@ -179,8 +213,10 @@ export class LoaderUtils {
   eagerLoadComponents() {
     if (!this._loaderConfig.components) return;
     for (const [name, value] of Object.entries(this._loaderConfig.components)) {
-      if (value.CustomElementClass)
+      if (value.CustomElementClass) {
         LoaderUtils.registerComponent(name, value.CustomElementClass);
+        this.markSettled(name);
+      }
     }
   }
 
@@ -190,38 +226,24 @@ export class LoaderUtils {
   }
 
   async load(root: LoadRoot): Promise<void> {
-    const rootTagName =
-      root instanceof Element ? root.tagName.toLowerCase() : '';
-
-    const tags = Array.from(root.querySelectorAll(':not(:defined)')).map(el =>
-      el.tagName.toLowerCase(),
-    );
-
-    if (rootTagName.includes('-') && !customElements.get(rootTagName)) {
-      tags.unshift(rootTagName);
-    }
-
-    const tagsToRegister = [...new Set(tags)].filter(tag => this.isLazy(tag));
-    if (tagsToRegister.length === 0) return;
-
-    if (this._options.defineTogether) {
-      // Last found first: children come after their parents in document order, so they are
-      // defined, and upgraded, before the parents that read them.
-      await this.track(this.defineAll(tagsToRegister.reverse()));
-    } else {
-      await Promise.allSettled(
-        tagsToRegister.map(tag => this.track(this.defineAll([tag]))),
-      );
-    }
+    if (this._remaining.size === 0) return;
+    await this.loadRoots([root]);
   }
 
   /** Loads the lazy components in `root` (a document or a shadow root) and those added later. */
   lazyLoadComponents(root: Document | Element | ShadowRoot) {
+    if (this._remaining.size === 0) return;
     const target = root instanceof Document ? root.documentElement : root;
     if (this._observed.has(target)) return;
     this._observed.add(target);
 
+    if (target instanceof ShadowRoot && target.mode === 'open') {
+      this.trackOpenShadowRoot(target);
+    }
+
     this.load(target);
+
+    if (this._remaining.size === 0) return;
 
     this._observer.observe(target, {
       subtree: true,
@@ -261,32 +283,164 @@ export class LoaderUtils {
 
   // ── Private ──────────────────────────────────────────────────────────────
 
-  /** A tag this loader can still load: in the config with a module, not defined, not failed. */
-  private isLazy(tagName: string): boolean {
-    const config = this._loaderConfig.components?.[tagName];
-    return (
-      !!config?.importPath &&
-      !customElements.get(tagName) &&
-      !this._failed.has(tagName)
-    );
+  /** Marks a configured tag settled and tears down observers once no lazy tags remain. */
+  private markSettled(tagName: string) {
+    if (this._remaining.delete(tagName) && this._remaining.size === 0) {
+      this.teardown();
+    }
   }
 
-  /** Lazy tags not yet defined in `root` and the open shadow roots inside it. */
-  private undefinedTags(root: Document | Element | ShadowRoot): string[] {
+  /** Disconnects mutation and shadow-root watching once all lazy tags are settled. */
+  private teardown() {
+    this._observer.disconnect();
+    this._pendingElements.clear();
+    this._flushScheduled = false;
+    shadowWatchers.delete(this);
+  }
+
+  /** Flushes queued mutation targets in one coalesced scan after pruning nested descendants. */
+  private flushMutations() {
+    this._flushScheduled = false;
+    if (this._remaining.size === 0 || this._pendingElements.size === 0) {
+      this._pendingElements.clear();
+      return;
+    }
+
+    const queued = this._pendingElements;
+    this._pendingElements = new Set<Element>();
+
+    const roots: Element[] = [];
+    for (const element of queued) {
+      let ancestor = element.parentElement;
+      let hasQueuedAncestor = false;
+      while (ancestor) {
+        if (queued.has(ancestor)) {
+          hasQueuedAncestor = true;
+          break;
+        }
+        ancestor = ancestor.parentElement;
+      }
+      if (!hasQueuedAncestor) roots.push(element);
+    }
+
+    if (roots.length > 0) {
+      this.loadRoots(roots);
+    }
+  }
+
+  /** Scans one or more roots for undefined lazy tags and starts loading them. */
+  private async loadRoots(roots: LoadRoot[]): Promise<void> {
+    if (this._remaining.size === 0) return;
+
     const tags = new Set<string>();
-    const visit = (node: Document | Element | ShadowRoot) => {
+    for (const root of roots) {
+      let skipDescendantQuery = false;
+      if (root instanceof Element) {
+        if (root.shadowRoot && root.shadowRoot.mode === 'open') {
+          this.trackOpenShadowRoot(root.shadowRoot);
+        }
+        const rootTagName = root.localName;
+        if (rootTagName.includes('-') && this.isLazy(rootTagName)) {
+          tags.add(rootTagName);
+        }
+        skipDescendantQuery = root.childElementCount === 0;
+      }
+
+      if (!skipDescendantQuery) {
+        for (const element of root.querySelectorAll(':not(:defined)')) {
+          const tag = element.localName;
+          if (this.isLazy(tag)) tags.add(tag);
+        }
+      }
+    }
+
+    if (tags.size === 0) return;
+    const tagsToRegister = [...tags];
+
+    if (this._options.defineTogether) {
+      // Last found first: children come after their parents in document order, so they are
+      // defined, and upgraded, before the parents that read them.
+      await this.track(this.defineAll(tagsToRegister.reverse()));
+    } else {
+      await Promise.allSettled(
+        tagsToRegister.map(tag => this.track(this.defineAll([tag]))),
+      );
+    }
+  }
+
+  /** Registers an open shadow root weakly so upgrades and `whenDefined` can query it. */
+  private trackOpenShadowRoot(shadowRoot: ShadowRoot) {
+    if (this._trackedShadowRoots.has(shadowRoot)) return;
+    this._trackedShadowRoots.add(shadowRoot);
+    this._openShadowRoots.add(new WeakRef(shadowRoot));
+  }
+
+  /** Returns live, connected tracked open shadow roots, pruning dead or disconnected entries. */
+  private liveOpenShadowRoots(): ShadowRoot[] {
+    const live: ShadowRoot[] = [];
+    for (const ref of this._openShadowRoots) {
+      const shadowRoot = ref.deref();
+      if (!shadowRoot || !shadowRoot.host.isConnected) {
+        this._openShadowRoots.delete(ref);
+        if (shadowRoot) this._trackedShadowRoots.delete(shadowRoot);
+      } else {
+        live.push(shadowRoot);
+      }
+    }
+    return live;
+  }
+
+  /** Whether `shadowRoot` is nested inside `root`, walking across shadow boundaries. */
+  private static isInsideRoot(
+    shadowRoot: ShadowRoot,
+    root: Document | Element | ShadowRoot,
+  ): boolean {
+    if (root === document) return shadowRoot.host.isConnected;
+    let node: Node | null = shadowRoot.host;
+    while (node) {
+      if (node === root) return true;
+      if (node.parentNode) {
+        node = node.parentNode;
+      } else if (node instanceof ShadowRoot) {
+        node = node.host;
+      } else {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  /** A tag this loader can still load: in the config with a module, not defined, not failed. */
+  private isLazy(tagName: string): boolean {
+    if (!this._remaining.has(tagName)) return false;
+    if (customElements.get(tagName) || this._failed.has(tagName)) {
+      this.markSettled(tagName);
+      return false;
+    }
+    return true;
+  }
+
+  /** Lazy tags not yet defined in `root` and the live tracked open shadow roots inside it. */
+  private undefinedTags(root: Document | Element | ShadowRoot): string[] {
+    if (this._remaining.size === 0) return [];
+    const tags = new Set<string>();
+    const scan = (node: Document | Element | ShadowRoot) => {
       if (node instanceof Element) {
-        const tag = node.tagName.toLowerCase();
+        const tag = node.localName;
+        if (tag.includes('-') && this.isLazy(tag)) tags.add(tag);
+        if (node.childElementCount === 0) return;
+      }
+      for (const element of node.querySelectorAll(':not(:defined)')) {
+        const tag = element.localName;
         if (this.isLazy(tag)) tags.add(tag);
       }
-      for (const element of node.querySelectorAll('*')) {
-        const tag = element.tagName.toLowerCase();
-        if (this.isLazy(tag)) tags.add(tag);
-        if (element.shadowRoot) visit(element.shadowRoot);
-      }
-      if (node instanceof Element && node.shadowRoot) visit(node.shadowRoot);
     };
-    visit(root);
+    scan(root);
+    for (const shadowRoot of this.liveOpenShadowRoots()) {
+      if (shadowRoot !== root && LoaderUtils.isInsideRoot(shadowRoot, root)) {
+        scan(shadowRoot);
+      }
+    }
     return [...tags];
   }
 
@@ -322,21 +476,44 @@ export class LoaderUtils {
    */
   private async defineAll(tags: string[]): Promise<void> {
     const order = this.definitionOrder(tags);
+    if (order.length === 0) return;
     const classes = order.map(tag => this.importClass(tag));
     if (this._options.defineTogether) {
       const loaded = await Promise.all(classes);
-      LoaderUtils.keepingEarlyProperties(order, () =>
+      this.keepingEarlyProperties(order, () =>
         order.forEach((tag, index) => this.define(tag, loaded[index])),
       );
       return;
     }
     // Inner tags first: each waits for the ones before it, which it renders.
-    for (let index = 0; index < order.length; index += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      const ElementClass = await classes[index];
-      LoaderUtils.keepingEarlyProperties([order[index]], () =>
-        this.define(order[index], ElementClass),
-      );
+    // Batch contiguous already-resolved modules to avoid per-tag DOM scans.
+    const settled = new Array<boolean>(order.length).fill(false);
+    const values = new Array<unknown>(order.length);
+    const tracked = classes.map((promise, index) =>
+      promise.then(value => {
+        settled[index] = true;
+        values[index] = value;
+        return value;
+      }),
+    );
+    let index = 0;
+    while (index < order.length) {
+      if (!settled[index]) {
+        // eslint-disable-next-line no-await-in-loop
+        await tracked[index];
+      }
+      const batchTags: string[] = [];
+      const batchClasses: unknown[] = [];
+      while (index < order.length && settled[index]) {
+        batchTags.push(order[index]);
+        batchClasses.push(values[index]);
+        index += 1;
+      }
+      this.keepingEarlyProperties(batchTags, () => {
+        batchTags.forEach((tag, batchIndex) =>
+          this.define(tag, batchClasses[batchIndex]),
+        );
+      });
     }
   }
 
@@ -345,32 +522,37 @@ export class LoaderUtils {
    * defined. Such a value is an own property of the plain element. When the element upgrades, a
    * class field's initialiser overwrites it, and it hides an accessor of the class. So each one is
    * taken off before `define` upgrades the element, and set again after, through the class.
-   * Elements in the document and in its open shadow roots are covered.
+   * Elements in the document and in live tracked open shadow roots are covered.
    */
-  private static keepingEarlyProperties(tags: string[], define: () => void) {
-    const wanted = new Set(tags);
+  private keepingEarlyProperties(tags: string[], define: () => void) {
+    const pendingTags = tags.filter(tag => !customElements.get(tag));
+    if (pendingTags.length === 0) {
+      define();
+      return;
+    }
+    const selector = pendingTags.map(tag => `${tag}:not(:defined)`).join(',');
     const kept: [Element, [string, unknown][]][] = [];
-    const visit = (root: Document | ShadowRoot) => {
-      for (const element of root.querySelectorAll('*')) {
-        if (wanted.has(element.localName) && !element.matches(':defined')) {
-          const values = Object.keys(element).map(
-            key =>
-              [key, (element as unknown as Record<string, unknown>)[key]] as [
-                string,
-                unknown,
-              ],
-          );
-          if (values.length) {
-            for (const [key] of values) {
-              delete (element as unknown as Record<string, unknown>)[key];
-            }
-            kept.push([element, values]);
+    const scan = (root: Document | ShadowRoot) => {
+      for (const element of root.querySelectorAll(selector)) {
+        const values = Object.keys(element).map(
+          key =>
+            [key, (element as unknown as Record<string, unknown>)[key]] as [
+              string,
+              unknown,
+            ],
+        );
+        if (values.length) {
+          for (const [key] of values) {
+            delete (element as unknown as Record<string, unknown>)[key];
           }
+          kept.push([element, values]);
         }
-        if (element.shadowRoot) visit(element.shadowRoot);
       }
     };
-    visit(document);
+    scan(document);
+    for (const shadowRoot of this.liveOpenShadowRoots()) {
+      scan(shadowRoot);
+    }
     try {
       define();
     } finally {
@@ -389,12 +571,17 @@ export class LoaderUtils {
    */
   private define(tagName: string, ElementClass: unknown) {
     // Two loads in progress may both reach a tag; the first one's failure stands.
-    if (this._failed.has(tagName)) return;
+    if (this._failed.has(tagName) || !ElementClass) {
+      this.markSettled(tagName);
+      return;
+    }
     try {
       LoaderUtils.registerComponent(tagName, ElementClass);
     } catch (error) {
       this._failed.add(tagName);
       console.error(`Unable to define <${tagName}>`, error);
+    } finally {
+      this.markSettled(tagName);
     }
   }
 
@@ -405,7 +592,10 @@ export class LoaderUtils {
     const config = this._loaderConfig.components?.[tagName];
     const importPath = config?.importPath;
     const loading = (async () => {
-      if (!importPath) return undefined;
+      if (!importPath) {
+        this.markSettled(tagName);
+        return undefined;
+      }
       try {
         const module = await import(importPath);
         // Runtime definition: the module's element class, by the export the table names. Without
@@ -427,6 +617,7 @@ export class LoaderUtils {
         return ElementClass;
       } catch (error) {
         this._failed.add(tagName);
+        this.markSettled(tagName);
         console.error(`Unable to load <${tagName}> from ${importPath}`, error);
         return undefined;
       }
