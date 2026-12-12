@@ -38,9 +38,11 @@ cache:
 
 <p>
   <code>wc-diff-viewer</code> shows what changed between <code>old-value</code> and
-  <code>new-value</code>, for config changes, audit history or document versions. A summary sits
-  at the top, changed words are marked inside changed lines, and unchanged lines more than
-  <code>context</code> lines (default 3) from a change fold into a button that shows them.
+  <code>new-value</code>, for config changes, audit history, code review or document versions. It
+  draws the diff with <a href='https://diffs.com'>@pierre/diffs</a>: a header with the file name
+  and the counts of additions and deletions, line numbers, changed words marked inside changed
+  lines, and unchanged lines more than <code>context</code> lines (default 3) from a change
+  folded into a separator that expands on click. The library loads when the first diff appears.
 </p>
 
 <DemoComponentCard lang={'html'}>
@@ -72,29 +74,107 @@ cache:
   ></wc-diff-viewer>
 </DemoComponentCard>
 
-<h3>Edge cases</h3>
-<p>
-  Lines are compared without their line endings, so a CRLF file and its LF copy show no changes
-  and a note about the endings. A last line without a line break is marked when the other side
-  ends with one. Texts too different or too large to compare line by line within a time budget
-  are shown as removed and then added, with a note.
-</p>
-
 <h3>Syntax highlighting</h3>
 <p>
   Set <code>language</code> (<code>yaml</code>, <code>typescript</code>, <code>json</code> and
   about 190 more) to color the code with the same syntax colors as
-  <code>wc-code-highlighter</code>. Each side is highlighted as a whole, so a string or comment
-  that spans lines is colored correctly, and the changed words stay marked on top of the colors.
-  Without a language, or with one that is not known, the text is plain.
+  <code>wc-code-highlighter</code>, which follow the light and dark theme. Without
+  <code>language</code>, the extension of <code>label</code> picks it, so
+  <code>label='greet.ts'</code> is enough.
 </p>
 
 <DemoComponentCard lang={'html'}>
   <wc-diff-viewer
     style='width: 100%;'
     label='greet.ts'
-    language='typescript'
     old-value={`export function greet(name: string) {\n  return 'Hello, ' + name;\n}\n`}
     new-value={`export function greet(name: string, punctuation = '!') {\n  // Say hello.\n  return \`Hello, \${name}\${punctuation}\`;\n}\n`}
   ></wc-diff-viewer>
 </DemoComponentCard>
+
+<h3>Comments on lines</h3>
+<p>
+  <code>annotations</code> attach your own content to a line: give each a <code>side</code>
+  (<code>additions</code> for the new text, <code>deletions</code> for the old), a
+  <code>lineNumber</code> and any <code>metadata</code>, and return an element from the
+  <code>renderAnnotation</code> function. Clicking a line fires <code>line-click</code> with its
+  side and number, so a review tool can start a comment there. The element is yours, so it can be
+  a <code>wc-discussion-comment</code>, a form or anything else.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-diff-viewer
+    id='diff-viewer-comments'
+    style='width: 100%;'
+    label='greet.ts'
+    old-value={`export function greet(name: string) {\n  return 'Hello, ' + name;\n}\n`}
+    new-value={`export function greet(name: string, punctuation = '!') {\n  // Say hello.\n  return \`Hello, \${name}\${punctuation}\`;\n}\n`}
+  ></wc-diff-viewer>
+  <p id='diff-viewer-comments-output'>Click a line.</p>
+</DemoComponentCard>
+
+<script>
+  const viewer = document.getElementById('diff-viewer-comments') as HTMLElement & {
+    annotations: unknown[];
+    renderAnnotation: (annotation: { metadata?: unknown }) => HTMLElement;
+  };
+  const output = document.getElementById('diff-viewer-comments-output');
+  if (viewer) {
+    viewer.annotations = [
+      { side: 'additions', lineNumber: 3, metadata: 'Template literal: nicer than concatenation.' },
+    ];
+    viewer.renderAnnotation = annotation => {
+      const note = document.createElement('div');
+      note.textContent = String(annotation.metadata);
+      note.style.cssText =
+        'padding: 0.5rem 1rem; font: 0.875rem system-ui, sans-serif; background: var(--color-secondary-container); color: var(--color-on-secondary-container);';
+      return note;
+    };
+    viewer.addEventListener('line-click', event => {
+      const { side, lineNumber } = (event as CustomEvent).detail;
+      if (output) output.textContent = `Clicked line ${lineNumber} of the ${side === 'additions' ? 'new' : 'old'} text.`;
+    });
+  }
+</script>
+
+<h3>Large diffs</h3>
+<p>
+  For diffs of thousands of lines add <code>virtualize</code> and give the viewer a height with
+  <code>--diff-viewer-max-height</code>. Only the rows in view are drawn, so a 20,000 line diff
+  scrolls as smoothly as a short one.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-diff-viewer
+    id='diff-viewer-large'
+    style='width: 100%; --diff-viewer-max-height: 20rem;'
+    label='data.json'
+    virtualize
+    context='100000'
+  ></wc-diff-viewer>
+</DemoComponentCard>
+
+<script>
+  const large = document.getElementById('diff-viewer-large') as HTMLElement & {
+    oldValue: string;
+    newValue: string;
+  };
+  if (large) {
+    const rows = Array.from({ length: 5000 }, (_, i) => `  { "id": ${i}, "name": "item ${i}" },`);
+    const changed = rows.slice();
+    changed[1200] = '  { "id": 1200, "name": "renamed item" },';
+    changed[3800] = '  { "id": 3800, "name": "another rename" },';
+    large.oldValue = `[\n${rows.join('\n')}\n]`;
+    large.newValue = `[\n${changed.join('\n')}\n]`;
+  }
+</script>
+
+<h3>Theming</h3>
+<p>
+  The diff is drawn inside its own shadow root, so style it with the custom properties on the
+  component: <code>--diff-viewer-background</code>, <code>-foreground</code>,
+  <code>-border-color</code>, <code>-shape</code>, <code>-added-color</code>,
+  <code>-removed-color</code> and <code>-modified-color</code>. Syntax colors are the
+  <code>--code-highlighter-token-*</code> variables, so one override restyles every code block and
+  diff.
+</p>
