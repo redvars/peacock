@@ -33,6 +33,13 @@ export type {
 } from '@/button/button-types.js';
 
 /**
+ * ui-sdk's button fires a composed `action` event on each press. It would reach every shadow host
+ * above the button, and Peacock components such as `wc-generative-view` fire an `action` of their
+ * own, so keep it inside.
+ */
+const stopUiSdkEvent = (event: Event) => event.stopPropagation();
+
+/**
  * @label Button
  * @tag wc-button
  * @rawTag button
@@ -81,13 +88,6 @@ export type {
  * ```
  * @tags display
  */
-/**
- * ui-sdk's button fires a composed `action` event on each press. It would reach every shadow host
- * above the button, and Peacock components such as `wc-generative-view` fire an `action` of their
- * own, so keep it inside.
- */
-const stopUiSdkEvent = (event: Event) => event.stopPropagation();
-
 export class Button extends mixinButtonLevel(
   mixinBaseButton(
     mixinDelegatesAria(
