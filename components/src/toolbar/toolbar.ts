@@ -1,6 +1,10 @@
 import { LitElement, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
 import styles from './toolbar.scss';
 import colorStyles from './toolbar-colors.scss';
@@ -77,7 +81,7 @@ const SEPARATOR_SELECTOR = 'wc-divider, hr, [role="separator"]';
  * ```
  * @tags display
  */
-export class Toolbar extends LitElement {
+export class Toolbar extends mixinElementInternals(LitElement) {
   // ── Static
   static styles = [styles, colorStyles];
 
@@ -150,7 +154,7 @@ export class Toolbar extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     // The role lives on the host so the host's aria-label names the toolbar.
-    this.setAttribute('role', 'toolbar');
+    this[internals].role = 'toolbar';
     this.__actionStateObserver.observe(this, {
       subtree: true,
       attributes: true,
@@ -166,7 +170,7 @@ export class Toolbar extends LitElement {
 
   override updated(changed: Map<string, unknown>) {
     if (changed.has('orientation')) {
-      this.setAttribute('aria-orientation', this.orientation);
+      this[internals].ariaOrientation = this.orientation;
     }
     if (changed.has('hideOnScroll')) {
       // Capture catches scrolls of any container on the page, not only the document.

@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { axByRole } from './helpers/ax.js';
 import { html } from 'lit';
 import { fixture, expect, oneEvent } from '@open-wc/testing';
 import {
@@ -98,7 +99,8 @@ describe('NavigationBar', () => {
         >
       </wc-navigation-bar>
     `);
-    expect(el.getAttribute('role')).to.equal('navigation');
+    const [landmark] = await axByRole('navigation');
+    expect(landmark?.name).to.not.be.empty;
     const off = el.querySelector<NavigationBarItem>('[value="off"]')!;
     off.click();
     expect(off.current).to.be.false;

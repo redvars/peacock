@@ -166,6 +166,11 @@ export default abstract class FieldBase extends InputBase {
     return true;
   }
 
+  /** Also invalid while the consumer's `error` is set. */
+  protected override get showsUserInvalid(): boolean {
+    return this.error || super.showsUserInvalid;
+  }
+
   /**
    * The error text the field shows: the consumer's `error-text` while `error` is set, else an
    * error the control found itself, else the validation message once it should show.

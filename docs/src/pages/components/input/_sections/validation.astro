@@ -1,0 +1,45 @@
+---
+export const title = 'Validation states';
+export const order = 320;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+---
+<p class='text-body-medium'>
+  Every form control (<code>wc-input</code>, <code>wc-select</code>, <code>wc-checkbox</code>, <code>wc-radio-group</code>
+  and the rest) behaves like a native control: <code>required</code> and its own rules block form submission, and it works with
+  <code>checkValidity()</code>, <code>reportValidity()</code> and <code>setCustomValidity()</code>. A control shows a
+  problem only after the person has interacted: edited it and left it, committed a value, or submitted the form. A
+  required field that was never touched stays quiet.
+</p>
+
+<p class='text-body-medium'>
+  That moment is exposed as two custom states, the equivalent of <code>:user-invalid</code> and <code>:user-valid</code>
+  on native inputs. Style them with <code>:state()</code>, and read them with <code>matches()</code>.
+</p>
+
+<ul class='text-body-medium'>
+  <li><code>:state(user-invalid)</code>: the person has interacted and the value is invalid, or <code>error</code> is set.</li>
+  <li><code>:state(user-valid)</code>: the person has interacted and the value is valid.</li>
+</ul>
+
+<p class='text-body-medium'>
+  While a control is <code>user-invalid</code> the host reports <code>aria-invalid="true"</code> through
+  <code>ElementInternals</code>, so no attribute appears on the element, and the message under the field is an
+  <code>alert</code>, so a screen reader announces it when it appears. The inner control keeps pointing at the message with
+  <code>aria-describedby</code>. <code>form.reset()</code> clears all of it.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <style>
+    .demo-validation wc-input:state(user-valid) {
+      --field-outline-color: var(--color-success, #1b6e3a);
+    }
+  </style>
+  <form class='demo-validation' style='display:flex;flex-direction:column;gap:1rem;max-width:20rem;'>
+    <wc-input name='email' type='email' label='Email' required helper-text='Type an address, then leave the field'></wc-input>
+    <wc-checkbox name='terms' required>I accept the terms</wc-checkbox>
+    <div style='display:flex;gap:0.5rem;'>
+      <wc-button type='submit'>Submit</wc-button>
+      <wc-button type='reset' variant='text'>Reset</wc-button>
+    </div>
+  </form>
+</DemoComponentCard>

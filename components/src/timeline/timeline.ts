@@ -1,4 +1,8 @@
 import { LitElement, html } from 'lit';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import styles from './timeline.scss';
 import { TimelineItem } from './timeline-item.js';
 
@@ -27,16 +31,14 @@ import { TimelineItem } from './timeline-item.js';
  * ```
  * @tags display
  */
-export class Timeline extends LitElement {
+export class Timeline extends mixinElementInternals(LitElement) {
   static styles = [styles];
 
   static Item = TimelineItem;
 
   connectedCallback() {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) {
-      this.setAttribute('role', 'list');
-    }
+    this[internals].role = 'list';
   }
 
   render() {

@@ -8,6 +8,7 @@ import {
   waitUntil,
 } from '@open-wc/testing';
 import type { Editor } from '@tiptap/core';
+import { axByRole } from './helpers/ax.js';
 import { setPeacockAi } from '../src/__internal/ai/config.js';
 import { AiBadge } from '../src/ai-badge/index.js';
 import {
@@ -517,12 +518,15 @@ describe('AssistantSteps', () => {
   });
 
   it('reads each step with its app and status', async () => {
-    const step = await fixture<AssistantStep>(
-      html`<wc-assistant-step status="blocked" app="Payroll"
-        >not read</wc-assistant-step
-      >`,
+    const list = await fixture<HTMLElement>(
+      html`<div role="list">
+        <wc-assistant-step status="blocked" app="Payroll"
+          >not read</wc-assistant-step
+        >
+      </div>`,
     );
-    expect(step.getAttribute('role')).to.equal('listitem');
+    const step = list.querySelector<AssistantStep>('wc-assistant-step')!;
+    expect(await axByRole('listitem')).to.not.be.empty;
     expect(root(step).querySelector('.app')?.textContent).to.equal('Payroll');
     expect(
       root(step).querySelector('.screen-reader-only')?.textContent,

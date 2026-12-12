@@ -1,6 +1,10 @@
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
@@ -51,7 +55,7 @@ const STEPPER_INPUTS = ['value', 'error', 'disabled', 'optional'] as const;
  * ```
  * @tags navigation
  */
-export class Step extends LitElement {
+export class Step extends mixinElementInternals(LitElement) {
   // ── Static
 
   /** @nocollapse */ // eslint-disable-next-line
@@ -111,7 +115,7 @@ export class Step extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) this.setAttribute('role', 'listitem');
+    this[internals].role = 'listitem';
   }
 
   updated(changed: PropertyValues<this>) {

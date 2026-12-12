@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { axByRole } from './helpers/ax.js';
 import { html } from 'lit';
 import { fixture, expect } from '@open-wc/testing';
 import { Toolbar } from '../src/toolbar/toolbar.js';
@@ -48,16 +49,19 @@ describe('Toolbar', () => {
     expect(el.elevated).to.equal(false);
   });
 
-  it('sets role="toolbar" and aria-orientation on the host', async () => {
+  it('has role="toolbar" and aria-orientation', async () => {
     const el = await fixture<Toolbar>(html`<wc-toolbar></wc-toolbar>`);
     await el.updateComplete;
 
-    expect(el.getAttribute('role')).to.equal('toolbar');
-    expect(el.getAttribute('aria-orientation')).to.equal('horizontal');
+    // The role and orientation come from ElementInternals, so read them from the accessibility tree.
+    const [bar] = await axByRole('toolbar');
+    expect(bar).to.exist;
+    expect(bar.orientation).to.equal('horizontal');
 
     el.orientation = 'vertical';
     await el.updateComplete;
-    expect(el.getAttribute('aria-orientation')).to.equal('vertical');
+    const [vertical] = await axByRole('toolbar');
+    expect(vertical.orientation).to.equal('vertical');
   });
 
   it('reflects variant and orientation attributes', async () => {

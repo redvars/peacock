@@ -1,4 +1,8 @@
 import { html, LitElement } from 'lit';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import { selectNavigationItem } from '@/__internal/navigation-item-base.js';
 import { NavigationBarItem } from './navigation-bar-item.js';
@@ -38,7 +42,7 @@ import styles from './navigation-bar.scss';
  * ```
  * @tags navigation
  */
-export class NavigationBar extends LitElement {
+export class NavigationBar extends mixinElementInternals(LitElement) {
   // ── Static ───────────────────────────────────────────────────────────────
 
   static styles = [styles];
@@ -58,7 +62,7 @@ export class NavigationBar extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     this.addEventListener('click', this.handleItemClick);
-    this.setAttribute('role', 'navigation');
+    this[internals].role = 'navigation';
     this.syncLabel();
   }
 
@@ -75,10 +79,9 @@ export class NavigationBar extends LitElement {
 
   /** Gives the landmark the default label unless the author set one. */
   private syncLabel() {
-    const current = this.getAttribute('aria-label');
-    if (current !== null && current !== this.defaultLabel) return;
+    // An `aria-label` attribute from the author wins over the internals default.
     this.defaultLabel = this.i18n.t('mainNavigation');
-    this.setAttribute('aria-label', this.defaultLabel);
+    this[internals].ariaLabel = this.defaultLabel;
   }
 
   private handleItemClick = (event: Event) => {

@@ -71,6 +71,10 @@ let focusClaimed = false;
  * matches. A control shows its message (`validationText`) once the person has committed a value
  * or the form was submitted.
  *
+ * Like `:user-invalid` and `:user-valid` on native controls, it exposes `:state(user-invalid)` and
+ * `:state(user-valid)` once the person has interacted (edited and left it, committed a value, or
+ * submitted the form), and reports `aria-invalid` through `ElementInternals`.
+ *
  * It can hold a value the assistant suggested (ADR-030002): `suggestion` fills the control and
  * marks it until the person accepts or clears it. `sensitive` keeps the control out of AI
  * altogether. Subclasses show the marker with `suggestionBadge()` and `suggestionReason`, and
@@ -138,6 +142,9 @@ export default abstract class InputBase extends mixinFormAssociated(
 
   private __customValidity = '';
 
+  /** Whether the person edited the value since the control was connected or last reset. */
+  private __dirty = false;
+
   private readonly __suggestions = new SuggestionController(this, {
     read: () => this.readSuggestionValue(),
     write: value => this.writeSuggestionValue(value),
@@ -151,6 +158,9 @@ export default abstract class InputBase extends mixinFormAssociated(
     this.addEventListener('invalid', this.__handleInvalid);
     // Every control fires `change` when the person commits a value; from then on, show problems.
     this.addEventListener('change', this.__handleCommit);
+    // Typing marks the control as interacted with, so leaving it can show a problem.
+    this.addEventListener('input', this.__handleEdit);
+    this.addEventListener('focusout', this.__handleFocusOut);
   }
 
   override connectedCallback() {
@@ -165,6 +175,7 @@ export default abstract class InputBase extends mixinFormAssociated(
     super.updated(changed);
     // After render, so a control's inner native input reflects the new value and attributes.
     this.updateValidity();
+    this.__syncValidityStates();
   }
 
   // ── Public: constraint validation ────────────────────────────────────────
@@ -329,6 +340,16 @@ export default abstract class InputBase extends mixinFormAssociated(
     return undefined;
   }
 
+  /**
+   * Whether the control shows an invalid state now: the person has interacted (edited and left it,
+   * committed a value, or submitted the form) and the value is invalid. It drives the
+   * `:state(user-invalid)` custom state and the host's `aria-invalid`. Fields also count the
+   * consumer's `error`.
+   */
+  protected get showsUserInvalid(): boolean {
+    return this.showValidity && !this[internals].validity.valid;
+  }
+
   /** The message to show under the control, or '' while there is nothing to show. */
   protected get validationText(): string {
     if (!this.showValidity) return '';
@@ -349,6 +370,7 @@ export default abstract class InputBase extends mixinFormAssociated(
     this.__suggestions.set(null);
     this.value = this.__defaultValue;
     this.showValidity = false;
+    this.__dirty = false;
   }
 
   formStateRestoreCallback(restored: FormRestoreState | null) {
@@ -382,4 +404,46 @@ export default abstract class InputBase extends mixinFormAssociated(
   private __handleCommit = (event: Event) => {
     if (event.target === this) this.showValidity = true;
   };
+
+  private __handleEdit = () => {
+    this.__dirty = true;
+  };
+
+  private __handleFocusOut = (event: FocusEvent) => {
+    // Focus moving between parts of the control is not leaving it.
+    const next = event.relatedTarget;
+    if (next instanceof Node && this.contains(next)) return;
+    if (this.__dirty) this.showValidity = true;
+  };
+
+  /**
+   * Mirrors the interaction-gated validity to the page. `user-invalid` and `user-valid` are custom
+   * states, the equivalent of `:user-invalid` and `:user-valid` on native controls, so
+   * `wc-input:state(user-invalid)` styles them. The host also reports `aria-invalid` through
+   * `ElementInternals`, without touching its attributes.
+   */
+  private __syncValidityStates() {
+    const { states } = this[internals];
+    const invalid = this.showsUserInvalid;
+    const valid =
+      this.showValidity && !invalid && this[internals].validity.valid;
+    this.__setState(states, 'user-invalid', invalid);
+    this.__setState(states, 'user-valid', valid);
+    this[internals].ariaInvalid = invalid ? 'true' : null;
+  }
+
+  private __setState(
+    // eslint-disable-next-line no-undef
+    states: CustomStateSet | undefined,
+    name: string,
+    on: boolean,
+  ) {
+    if (!states) return;
+    try {
+      if (on) states.add(name);
+      else states.delete(name);
+    } catch {
+      // Chromium before 125 only accepts custom states written as `--name`.
+    }
+  }
 }

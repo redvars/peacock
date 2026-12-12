@@ -13,6 +13,10 @@ import {
 import '@/__internal/agent/toggle-surface.js';
 import type { AgentToggleChangeEvent } from '@/__internal/agent/toggle-surface.js';
 import { isLink } from '@/__internal/utils/is-link.js';
+import {
+  resolveReference,
+  setAriaReference,
+} from '@/__internal/utils/aria-reference.js';
 
 /** What a menu item is: an action (`item`), an on/off choice (`checkbox`) or one of a set (`radio`). */
 export type MenuItemType = 'item' | 'checkbox' | 'radio';
@@ -127,6 +131,17 @@ export class MenuItem extends mixinBaseButton(
   protected override updated() {
     // wc-item reads which named slots it has in its own render; tell it when ours change.
     this.renderRoot.querySelector<LitElement>('wc-item')?.requestUpdate();
+    // The host's `aria-controls` names the submenu next to the host; the inner control sits in
+    // this shadow root, where that ID cannot resolve, so point it with an element reference.
+    const control = this.renderRoot.querySelector('#menu-item');
+    if (control) {
+      const id = this.hasSubmenu ? this.getAttribute('aria-controls') : null;
+      setAriaReference(
+        control,
+        'ariaControlsElements',
+        resolveReference(this, id),
+      );
+    }
   }
 
   /** The item's tab index, managed by the parent menu's roving focus and applied to the inner control. */
@@ -241,7 +256,6 @@ export class MenuItem extends mixinBaseButton(
 
   render() {
     const isElementLink = isLink(this);
-    const controls = this.getAttribute('aria-controls');
 
     const cssClasses = {
       'menu-item': true,
@@ -267,9 +281,6 @@ export class MenuItem extends mixinBaseButton(
             ? 'true'
             : nothing}"
           aria-haspopup="${this.hasSubmenu ? 'menu' : nothing}"
-          aria-controls="${ifDefined(
-            this.hasSubmenu && controls ? controls : undefined,
-          )}"
           aria-expanded="${ifDefined(
             this.hasSubmenu ? String(this.submenuOpen) : undefined,
           )}"
@@ -296,9 +307,6 @@ export class MenuItem extends mixinBaseButton(
           aria-current="${this.current ? 'page' : nothing}"
           aria-disabled="${this.softDisabled ? 'true' : nothing}"
           aria-haspopup="${this.hasSubmenu ? 'menu' : nothing}"
-          aria-controls="${ifDefined(
-            this.hasSubmenu && controls ? controls : undefined,
-          )}"
           aria-expanded="${ifDefined(
             this.hasSubmenu ? String(this.submenuOpen) : undefined,
           )}"

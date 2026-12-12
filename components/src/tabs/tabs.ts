@@ -1,5 +1,9 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
+import {
+  internals,
+  mixinElementInternals,
+} from '@/__internal/mixins/element-internals.js';
 import styles from './tabs.scss';
 import { Tab } from './tab.js';
 import { RovingFocusController } from '@/__internal/controllers/roving-focus-controller.js';
@@ -39,7 +43,7 @@ export interface TabsChangeDetail {
  * ```
  * @tags navigation
  */
-export class Tabs extends LitElement {
+export class Tabs extends mixinElementInternals(LitElement) {
   // ── Static
 
   static styles = [styles];
@@ -124,11 +128,7 @@ export class Tabs extends LitElement {
   private __syncRole() {
     const tabs = this.__getTabs();
     const navigation = tabs.length > 0 && tabs.every(tab => isLink(tab));
-    if (navigation) {
-      if (this.getAttribute('role') === 'tablist') this.removeAttribute('role');
-    } else if (!this.hasAttribute('role')) {
-      this.setAttribute('role', 'tablist');
-    }
+    this[internals].role = navigation ? null : 'tablist';
   }
 
   private static __getTabIndicator(tab?: Tab) {
