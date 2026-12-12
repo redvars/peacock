@@ -94,10 +94,15 @@ video {
 }
 
 html {
-  scroll-behavior: smooth;
   font-size: 16px;
   background: var(--color-surface-container-highest);
   color: var(--color-on-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 :not(:defined) {

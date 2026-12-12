@@ -14,6 +14,10 @@ interface Props {
   seo?: PageSeo;
 }
 
+// Block pages show whole-page mock-ups, and those have their own <main>. A page has one main
+// landmark, so those pages get a plain wrapper as the skip link target instead.
+const isBlockPage = /^\/blocks\/[^/]+/.test(Astro.url.pathname);
+const Content = isBlockPage ? 'div' : 'main';
 
 const {
   title,
@@ -24,6 +28,8 @@ const {
 ---
 
 <Layout title={title} description={description} keywords={keywords} seo={seo}>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <div class="default-layout">
 
@@ -38,7 +44,9 @@ const {
        <!-- For mobile -->
       <MobileNavigation />
 
-      <slot />
+      <Content id="main-content" class="default-layout-main" tabindex="-1">
+        <slot />
+      </Content>
     </div>
   </div>
 

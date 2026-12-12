@@ -81,3 +81,28 @@ html[dir='ltr'] [data-pf-sr-hidden] {
 .page-notification-manager {
   position: fixed;
 }
+
+/* Skip link: the first stop for the keyboard, visible only while it has focus. */
+.skip-link {
+  position: fixed;
+  inset-block-start: var(--spacing-100);
+  inset-inline-start: var(--spacing-100);
+  z-index: 10000;
+  padding: var(--spacing-100) var(--spacing-200);
+  border-radius: var(--shape-corner-full, 999px);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+  transform: translateY(-300%);
+
+  &:focus-visible {
+    transform: none;
+    outline: 2px solid var(--color-on-surface);
+    outline-offset: 2px;
+  }
+}
+
+/* The skip link moves focus here; the page does not need a ring around all of its content. */
+.default-layout-main:focus {
+  outline: none;
+}

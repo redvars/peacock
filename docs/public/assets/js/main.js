@@ -34,6 +34,9 @@
       $themeSwitcher.querySelector(".icon").name = theme === "dark"
         ? "dark_mode"
         : "light_mode";
+      // The label names what a press does, so a screen reader user hears the next state.
+      const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+      $themeSwitcher.setAttribute("aria-label", label);
       localStorage.setItem("theme", theme);
     }
 
@@ -71,6 +74,10 @@
       $dirSwitcher.querySelector(".icon").name = dir === "ltr"
         ? "format_textdirection_l_to_r"
         : "format_textdirection_r_to_l";
+      $dirSwitcher.setAttribute(
+        "aria-label",
+        dir === "ltr" ? "Switch to right-to-left" : "Switch to left-to-right",
+      );
       localStorage.setItem("dir", dir);
     }
 
