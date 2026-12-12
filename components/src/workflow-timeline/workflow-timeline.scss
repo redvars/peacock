@@ -21,12 +21,12 @@
 }
 
 .title {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
 .total {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--color-on-surface-variant);
 }
 
@@ -45,7 +45,7 @@
   inline-size: 100%;
   min-block-size: 30px;
   padding: 0 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: start;
   border-radius: var(--shape-corner-small);
   cursor: pointer;
@@ -117,7 +117,7 @@
 /* stylelint-enable property-disallowed-list */
 
 .duration {
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: end;
   font-variant-numeric: tabular-nums;
   color: var(--color-on-surface-variant);

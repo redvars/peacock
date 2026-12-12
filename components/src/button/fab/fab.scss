@@ -56,7 +56,7 @@
   height: var(--fab-container-size);
   border-radius: var(--_fab-shape);
   @include spring-shape;
-  font-family: var(--font-family-sans) !important;
+  font-family: var(--font-family-sans);
   z-index: 0;
 
   .fab-content {
@@ -73,10 +73,10 @@
   }
 
   .fab-label {
-    font-size: var(--_button-font-size) !important;
-    font-weight: var(--_button-font-weight) !important;
-    line-height: var(--_button-line-height) !important;
-    letter-spacing: var(--_button-letter-spacing) !important;
+    font-size: var(--_button-font-size);
+    font-weight: var(--_button-font-weight);
+    line-height: var(--_button-line-height);
+    letter-spacing: var(--_button-letter-spacing);
     white-space: nowrap;
   }
 
