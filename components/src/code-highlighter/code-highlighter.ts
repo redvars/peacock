@@ -2,15 +2,10 @@ import { html, LitElement, nothing, PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
-import type {
-  BundledLanguage,
-  SpecialLanguage,
-  ThemedToken,
-  ThemeRegistration,
-} from 'shiki';
+import type { ThemedToken } from '@pierre/highlights';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import { TOKEN_DEFAULTS } from './token-colors.js';
+import { peacockTheme } from './highlighter-theme.js';
 import {
   buildLineVariants,
   decodeEntities,
@@ -20,7 +15,11 @@ import {
 } from './line-ranges.js';
 import styles from './code-highlighter.scss';
 
-export type CodeHighlighterLanguage = BundledLanguage | SpecialLanguage;
+/**
+ * A language name or alias that `@pierre/highlights` knows (about 190, such as `typescript`,
+ * `ts`, `html`, `bash`, `diff`), or `text` for no highlighting. Unknown names show plain code.
+ */
+export type CodeHighlighterLanguage = string;
 export type CodeHighlighterSize = 'sm' | 'md';
 export type CodeHighlighterVariant = 'default' | 'error';
 
@@ -35,18 +34,7 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
 
 // Module-level loaders – Rollup splits each import() specifier into a separate chunk.
 // Caching prevents parallel loads when multiple instances initialise at the same time.
-const loadShiki = once(() => import('shiki'));
-
-// Syntax colors are CSS variables that fall back to Peacock color roles; see token-colors.ts.
-const loadTheme = once<ThemeRegistration>(async () => {
-  const { createCssVariablesTheme } = await loadShiki();
-  return createCssVariablesTheme({
-    name: 'peacock',
-    variablePrefix: '--code-highlighter-',
-    variableDefaults: TOKEN_DEFAULTS,
-    fontStyle: true,
-  });
-});
+const loadHighlights = once(() => import('@pierre/highlights'));
 
 const loadPrettier = once(() => import('prettier/standalone'));
 const loadPluginBabel = once(() => import('prettier/plugins/babel'));
@@ -102,13 +90,12 @@ async function tokenize(
   code: string,
   language: string,
 ): Promise<ThemedToken[][]> {
-  const [{ codeToTokens }, theme] = await Promise.all([
-    loadShiki(),
-    loadTheme(),
-  ]);
-  const result = await codeToTokens(code, {
-    lang: language as CodeHighlighterLanguage,
-    theme,
+  const { codeToTokens, isSupportedLanguage } = await loadHighlights();
+  if (!isSupportedLanguage(language))
+    throw new Error(`Unknown language ${language}`);
+  const result = codeToTokens(code, {
+    lang: language,
+    theme: peacockTheme,
   });
   // Plain text inherits the block color, so variants can recolor it.
   return result.tokens.map(line =>
@@ -118,13 +105,13 @@ async function tokenize(
   );
 }
 
-// Shiki font style bit flags.
+// Font style bit flags (the same values Shiki uses).
 const FONT_ITALIC = 1;
 const FONT_BOLD = 2;
 const FONT_UNDERLINE = 4;
 const FONT_STRIKETHROUGH = 8;
 
-/** Whether a Shiki font style value has the given flag. `-1` means not set. */
+/** Whether a font style value has the given flag. */
 const hasFontFlag = (fontStyle: number, flag: number) =>
   fontStyle > 0 && Math.floor(fontStyle / flag) % 2 === 1;
 
@@ -137,7 +124,8 @@ const hasFontFlag = (fontStyle: number, flag: number) =>
  *
  * @overview
  * <p>Give the code as <code>value</code>, or as a <code>&lt;pre&gt;&lt;code&gt;</code> in the light
- * DOM, and its <code>language</code>; unknown languages render as plain text. JavaScript, HTML and
+ * DOM, and its <code>language</code>; unknown languages render as plain text. Highlighting uses <code>@pierre/highlights</code>, which
+ * knows about 190 languages and loads on first use. JavaScript, HTML and
  * CSS are formatted with Prettier first unless <code>format="false"</code>. The code is shown as
  * written for people to read and copy; to let them edit it use <code>wc-code-editor</code>. Several
  * blocks shown as tabs go in a <code>wc-code-group</code>.</p>

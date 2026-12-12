@@ -65,6 +65,7 @@
     "test:watch": "tsc && concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"wtr --watch\""
   },
   "dependencies": {
+    "@pierre/highlights": "^0.7.0",
     "@tiptap/core": "^3.33.0",
     "@tiptap/extension-collaboration": "^3.33.0",
     "@tiptap/extension-collaboration-caret": "^3.33.0",
@@ -92,8 +93,7 @@
     "prettier": "^3.8.1",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-postcss-lit": "^2.2.0",
-    "sass": "^1.70.0",
-    "shiki": "^3.22.0"
+    "sass": "^1.70.0"
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.10.3",
