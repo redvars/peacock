@@ -5,7 +5,15 @@ import { styleMap } from 'lit/directives/style-map.js';
 import type { ThemedToken } from '@pierre/highlights';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
-import { peacockTheme } from './highlighter-theme.js';
+import {
+  FONT_BOLD,
+  FONT_ITALIC,
+  FONT_STRIKETHROUGH,
+  FONT_UNDERLINE,
+  hasFontFlag,
+  once,
+  tokenize,
+} from './tokenize.js';
 import {
   buildLineVariants,
   decodeEntities,
@@ -22,19 +30,6 @@ import styles from './code-highlighter.scss';
 export type CodeHighlighterLanguage = string;
 export type CodeHighlighterSize = 'sm' | 'md';
 export type CodeHighlighterVariant = 'default' | 'error';
-
-/** Runs a loader once and returns the same promise on every later call. */
-function once<T>(load: () => Promise<T>): () => Promise<T> {
-  let promise: Promise<T> | null = null;
-  return () => {
-    promise ??= load();
-    return promise;
-  };
-}
-
-// Module-level loaders – Rollup splits each import() specifier into a separate chunk.
-// Caching prevents parallel loads when multiple instances initialise at the same time.
-const loadHighlights = once(() => import('@pierre/highlights'));
 
 const loadPrettier = once(() => import('prettier/standalone'));
 const loadPluginBabel = once(() => import('prettier/plugins/babel'));
@@ -84,36 +79,6 @@ async function formatCode(code: string, language: string): Promise<string> {
       return code;
   }
 }
-
-/** Tokenizes code with the Peacock token theme. Throws for unknown languages. */
-async function tokenize(
-  code: string,
-  language: string,
-): Promise<ThemedToken[][]> {
-  const { codeToTokens, isSupportedLanguage } = await loadHighlights();
-  if (!isSupportedLanguage(language))
-    throw new Error(`Unknown language ${language}`);
-  const result = codeToTokens(code, {
-    lang: language,
-    theme: peacockTheme,
-  });
-  // Plain text inherits the block color, so variants can recolor it.
-  return result.tokens.map(line =>
-    line.map(token =>
-      token.color === result.fg ? { ...token, color: undefined } : token,
-    ),
-  );
-}
-
-// Font style bit flags (the same values Shiki uses).
-const FONT_ITALIC = 1;
-const FONT_BOLD = 2;
-const FONT_UNDERLINE = 4;
-const FONT_STRIKETHROUGH = 8;
-
-/** Whether a font style value has the given flag. */
-const hasFontFlag = (fontStyle: number, flag: number) =>
-  fontStyle > 0 && Math.floor(fontStyle / flag) % 2 === 1;
 
 /**
  * @label Code Highlighter
