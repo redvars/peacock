@@ -75,7 +75,7 @@
 
 .more {
   @include mixin.reset-button-styles;
-  @include mixin.get-typography('label-medium');
+  @include mixin.get-typography-not-important('label-medium');
 
   display: inline-flex;
   align-items: center;
@@ -87,7 +87,7 @@
   color: var(--color-on-surface-variant);
   box-shadow: 0 0 0 var(--avatar-group-ring-width)
     var(--avatar-group-ring-color);
-  font-size: calc(var(--_size) * 0.4) !important;
+  font-size: calc(var(--_size) * 0.4);
   cursor: pointer;
 
   &:hover {
@@ -113,7 +113,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-100);
-  @include mixin.get-typography('body-medium');
+  @include mixin.get-typography-not-important('body-medium');
 }
 
 @media (forced-colors: active) {
