@@ -159,7 +159,7 @@ export function scopeThemeCss(css, scope) {
   return css
     .replace(/^:root \{/m, `${scope} {`)
     .replace(`  ${systemDarkSelector()} {`, `  ${systemDarkSelector(scope)} {`)
-    .replace(/^\[data-theme='dark'\] \{/m, `${scope}[data-theme='dark'] {`)
+    .replace(/^\[data-theme='(light|dark)'\] \{/gm, `${scope}[data-theme='$1'] {`)
     .replace(/:root(?=\S*data-contrast)/g, scope)
     .replace(/^( *)\[data-contrast='high'\]/gm, `$1${scope}[data-contrast='high']`)
     .replace(REDUCED_MOTION_ROOT, `${REDUCED_MOTION_QUERY} {\n  ${scope} {`);

@@ -47,14 +47,65 @@ export function cssOptions({ scope } = {}) {
  * @returns {string}
  */
 export function finishCss(css, { scope, highContrast = [] } = {}) {
-  return (
-    css.replace(
-      `${SYSTEM_DARK_QUERY} {\n  :root {`,
-      `${SYSTEM_DARK_QUERY} {\n  ${systemDarkSelector(scope)} {`,
-    ) +
-    contrastCss(scope ?? ':root', highContrast) +
-    reducedMotionCss(scope ?? ':root')
+  const base = scope ?? ':root';
+  const narrowed = css.replace(
+    `${SYSTEM_DARK_QUERY} {\n  :root {`,
+    `${SYSTEM_DARK_QUERY} {\n  ${systemDarkSelector(scope)} {`,
   );
+  return (
+    lightDarkCss(narrowed, scope) +
+    contrastCss(base, highContrast) +
+    reducedMotionCss(base)
+  );
+}
+
+const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Reads `--name: value;` lines into a Map. */
+function declarationsOf(body) {
+  const map = new Map();
+  for (const match of body.matchAll(/^\s*(--[\w-]+):\s*(.+?);\s*$/gm)) map.set(match[1], match[2]);
+  return map;
+}
+
+/**
+ * Folds the dark mode into the light declarations with `light-dark()`: every color role that has a
+ * dark value becomes `light-dark(light, dark)` in the base block, and the two dark blocks (system
+ * and `data-theme='dark'`) go away. Which half applies follows the element's `color-scheme`, so the
+ * base `light dark` follows the system, and `data-theme` pins it on any element with a plain
+ * `color-scheme` rule instead of a second copy of every token.
+ *
+ * @param {string} css plugin-css output
+ * @param {string} [scope]
+ */
+export function lightDarkCss(css, scope) {
+  const base = scope ?? ':root';
+  const systemSelector = systemDarkSelector(scope);
+  const explicitSelector = scope ? `${base}[data-theme='dark']` : "[data-theme='dark']";
+  const system = new RegExp(
+    `${escapeRegExp(SYSTEM_DARK_QUERY)} \\{\\n  ${escapeRegExp(systemSelector)} \\{\\n([\\s\\S]*?)\\n  \\}\\n\\}\\n`,
+  );
+  const explicit = new RegExp(`^${escapeRegExp(explicitSelector)} \\{\\n([\\s\\S]*?)\\n\\}\\n`, 'm');
+  const systemMatch = css.match(system);
+  if (!systemMatch) return css;
+  const dark = declarationsOf(systemMatch[1]);
+  let out = css.replace(system, '').replace(explicit, '');
+
+  const baseStart = out.indexOf(`${base} {\n`);
+  const baseEnd = out.indexOf('\n}\n', baseStart);
+  const baseBlock = out.slice(baseStart, baseEnd);
+  const converted = baseBlock.replace(/^(\s*)(--color-[\w-]+):\s*(.+?);$/gm, (line, indent, name, light) =>
+    dark.has(name) ? `${indent}${name}: light-dark(${light}, ${dark.get(name)});` : line,
+  );
+  out = out.slice(0, baseStart) + converted + out.slice(baseEnd);
+
+  // Dark values that are not colors cannot go in light-dark(); keep them as overrides.
+  const rest = [...dark].filter(([name]) => !name.startsWith('--color-'));
+  const lightSelector = scope ? `${base}[data-theme='light']` : "[data-theme='light']";
+  let pinned = `\n${lightSelector} {\n  color-scheme: light;\n}\n\n${explicitSelector} {\n  color-scheme: dark;\n`;
+  pinned += rest.map(([name, value]) => `  ${name}: ${value};\n`).join('');
+  pinned += '}\n';
+  return out.trimEnd() + '\n' + pinned;
 }
 
 const CONTRAST_QUERY = '@media (prefers-contrast: more)';
@@ -63,8 +114,8 @@ const kebab = name => name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
 /**
  * High-contrast color roles. They apply when the OS asks for more contrast
  * (unless the page sets data-contrast='standard'), or when the page sets
- * data-contrast='high' (on any element, for tokens declared on :root). Dark rules come after light ones with the same
- * specificity, so they win whenever the dark theme is active.
+ * data-contrast='high' (on any element, for tokens declared on :root). Each role is a
+ * `light-dark()` pair, so the element's color scheme picks the tone.
  *
  * @param {string} scope
  * @param {[string, string, number, number][]} roles [role, palette, light, dark]
@@ -73,26 +124,20 @@ const kebab = name => name.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
  */
 export function contrastCss(scope, roles, { anyElement = scope === ':root' } = {}) {
   if (roles.length === 0) return '';
-  const declarations = (isDark, indent) =>
+  const declarations = indent =>
     roles
       .map(([role, palette, light, dark]) => {
-        const tone = isDark ? dark : light;
-        return `${indent}--color-${kebab(role)}: var(--color-${kebab(palette)}-${tone});`;
+        const name = `--color-${kebab(role)}`;
+        const tone = value => `var(--color-${kebab(palette)}-${value})`;
+        return `${indent}${name}: light-dark(${tone(light)}, ${tone(dark)});`;
       })
       .join('\n');
-  const rule = (selector, isDark) => `${selector} {\n${declarations(isDark, '  ')}\n}\n`;
-  const nested = (query, selector, isDark) =>
-    `${query} {\n  ${selector} {\n${declarations(isDark, '    ')}\n  }\n}\n`;
+  const rule = selector => `${selector} {\n${declarations('  ')}\n}\n`;
+  const nested = (query, selector) =>
+    `${query} {\n  ${selector} {\n${declarations('    ')}\n  }\n}\n`;
 
   const followsOs = `${scope}:not([data-contrast='standard'])`;
   // Like data-theme, data-contrast='high' works on any element when the tokens live on :root.
   const forced = anyElement ? "[data-contrast='high']" : `${scope}[data-contrast='high']`;
-  return `\n${[
-    nested(CONTRAST_QUERY, `${followsOs}:not([data-theme='dark'])`, false),
-    rule(`${forced}:not([data-theme='dark'])`, false),
-    nested(CONTRAST_QUERY, `${scope}[data-theme='dark']:not([data-contrast='standard'])`, true),
-    nested(`${CONTRAST_QUERY} and (prefers-color-scheme: dark)`, `${followsOs}:not([data-theme='light'])`, true),
-    rule(`${forced}[data-theme='dark']`, true),
-    nested(SYSTEM_DARK_QUERY, `${forced}:not([data-theme='light'])`, true),
-  ].join('\n')}`;
+  return `\n${[nested(CONTRAST_QUERY, followsOs), rule(forced)].join('\n')}`;
 }
