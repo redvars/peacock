@@ -45,4 +45,3 @@ export const FONT_STRIKETHROUGH = 8;
 /** Whether a font style value has the given flag. */
 export const hasFontFlag = (fontStyle: number, flag: number) =>
   fontStyle > 0 && Math.floor(fontStyle / flag) % 2 === 1;
-
