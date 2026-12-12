@@ -37,46 +37,46 @@
   font-family: var(
     --item-label-font-family,
     var(--typography-body-large-font-family)
-  ) !important;
+  );
   font-size: var(
     --item-label-font-size,
     var(--typography-body-large-font-size)
-  ) !important;
+  );
   font-weight: var(
     --item-label-font-weight,
     var(--typography-body-large-font-weight)
-  ) !important;
+  );
   line-height: var(
     --item-label-line-height,
     var(--typography-body-large-line-height)
-  ) !important;
+  );
   letter-spacing: var(
     --item-label-letter-spacing,
     var(--typography-body-large-letter-spacing)
-  ) !important;
+  );
 
   [name='overline'] {
     color: var(--item-outline-text-color);
     font-family: var(
       --item-outline-label-font-family,
       var(--typography-body-medium-font-family)
-    ) !important;
+    );
     font-size: var(
       --item-outline-label-font-size,
       var(--typography-body-medium-font-size)
-    ) !important;
+    );
     font-weight: var(
       --item-outline-label-font-weight,
       var(--typography-body-medium-font-weight)
-    ) !important;
+    );
     line-height: var(
       --item-outline-label-line-height,
       var(--typography-body-medium-line-height)
-    ) !important;
+    );
     letter-spacing: var(
       --item-outline-label-letter-spacing,
       var(--typography-body-medium-letter-spacing)
-    ) !important;
+    );
   }
 
   [name='supporting-text'] {
@@ -84,23 +84,23 @@
     font-family: var(
       --item-supporting-text-font-family,
       var(--typography-body-medium-font-family)
-    ) !important;
+    );
     font-size: var(
       --item-supporting-text-font-size,
       var(--typography-body-medium-font-size)
-    ) !important;
+    );
     font-weight: var(
       --item-supporting-text-font-weight,
       var(--typography-body-medium-font-weight)
-    ) !important;
+    );
     line-height: var(
       --item-supporting-text-line-height,
       var(--typography-body-medium-line-height)
-    ) !important;
+    );
     letter-spacing: var(
       --item-supporting-text-letter-spacing,
       var(--typography-body-medium-letter-spacing)
-    ) !important;
+    );
   }
 
   [name='trailing-supporting-text'] {
@@ -108,13 +108,13 @@
       --item-trailing-supporting-text-color,
       var(--color-on-surface-variant)
     );
-    font-family: var(--item-trailing-supporting-text-font-family) !important;
-    font-size: var(--item-trailing-supporting-text-font-size) !important;
-    font-weight: var(--item-trailing-supporting-text-font-weight) !important;
-    line-height: var(--item-trailing-supporting-text-line-height) !important;
+    font-family: var(--item-trailing-supporting-text-font-family);
+    font-size: var(--item-trailing-supporting-text-font-size);
+    font-weight: var(--item-trailing-supporting-text-font-weight);
+    line-height: var(--item-trailing-supporting-text-line-height);
     letter-spacing: var(
       --item-trailing-supporting-text-letter-spacing
-    ) !important;
+    );
   }
 
   .default-slot {
