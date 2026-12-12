@@ -1,0 +1,46 @@
+---
+export const title = 'Editable';
+export const order = 550;
+import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
+
+const sample = `function total(items) {
+  return items.reduce((sum, item) => sum + item.price, 0);
+}
+`;
+---
+
+<p>
+  Add <code>editable</code> to let people change the code. A transparent textarea sits over the
+  colored lines, so the colors follow as they type, and the caret, selection and undo are the
+  browser's own. <code>value</code> updates on every keystroke,
+  <code>input</code> fires then, and <code>change</code> fires when focus leaves after a change.
+  Formatting is off while editing. Tab keeps its normal job of moving focus, so a keyboard user is
+  never trapped in the box.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <wc-code-highlighter
+    style='width: 100%;'
+    id='code-highlighter-editable'
+    language='javascript'
+    label='total.js'
+    line-numbers
+    editable
+    value={sample}></wc-code-highlighter>
+  <p id='code-highlighter-editable-output'>Lines: 3</p>
+</DemoComponentCard>
+
+<script>
+  const editor = document.getElementById('code-highlighter-editable');
+  const output = document.getElementById('code-highlighter-editable-output');
+  editor?.addEventListener('input', () => {
+    const value = (editor as HTMLElement & { value: string }).value;
+    if (output) output.textContent = `Lines: ${value.split('\n').length}`;
+  });
+</script>
+
+<p>
+  This is for snippets, playgrounds and "try it" boxes. When people need completion,
+  diagnostics, several cursors or large files, use <code>wc-code-editor</code>, which is built on
+  Monaco.
+</p>
