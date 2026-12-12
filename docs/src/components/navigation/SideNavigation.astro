@@ -42,7 +42,7 @@ import VersionBadge from './VersionBadge.astro';
   <VersionBadge slotName="header" class="navigation-rail-version" />
 
   <wc-navigation-rail-item href="/#" aria-label='Go to Home' current={isHomePage ? true : null}>
-    <img src="/assets/img/logo-plain.webp" slot="icon" class="logo" alt="peacock" style="width: 32px;">
+    <img src="/assets/img/logo-plain-96.webp" slot="icon" class="logo" alt="" width="32" height="32">
     Home
   </wc-navigation-rail-item>
   <wc-navigation-rail-item href='/components' aria-label='Go to Components' current={isComponentsPage ? true : null}>
@@ -74,7 +74,7 @@ import VersionBadge from './VersionBadge.astro';
     Theme
   </wc-navigation-rail-item>
 
-  <wc-navigation-rail-item href='/blog' title='Go to Blog' current={isBlogPage ? true : null}>
+  <wc-navigation-rail-item href='/blog' aria-label='Go to Blog' current={isBlogPage ? true : null}>
     <wc-icon slot="icon" name="pages"></wc-icon>
     Blog
   </wc-navigation-rail-item>

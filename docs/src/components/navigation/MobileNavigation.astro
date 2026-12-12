@@ -39,7 +39,7 @@ const isBlocksPage = pathname === '/blocks' || pathname.startsWith('/blocks/');
   </wc-icon-button>
 
   <a id="app-bar-title" href="/">
-    <img src="/assets/img/logo-plain.webp" class="logo" alt="peacock">
+    <img src="/assets/img/logo-plain-96.webp" class="logo" alt="" width="22" height="22">
     {SITE_TITLE}
   </a>
   <VersionBadge slotName="end" />
@@ -58,7 +58,7 @@ const isBlocksPage = pathname === '/blocks' || pathname.startsWith('/blocks/');
   <wc-list style="width: min(100%, 28rem);">
 
     <wc-list-item href="/#" aria-label='Go to Home' current={isHomePage ? true : null}>
-      <img src="/assets/img/logo-plain.webp" slot="start" class="logo" alt="peacock" style="width: 32px;">
+      <img src="/assets/img/logo-plain-96.webp" slot="start" class="logo" alt="" width="32" height="32">
       Home
     </wc-list-item>
     <wc-list-item href='/components' aria-label='Go to Components' current={isComponentsPage ? true : null}>
@@ -90,7 +90,7 @@ const isBlocksPage = pathname === '/blocks' || pathname.startsWith('/blocks/');
       Theme builder
     </wc-list-item>
 
-    <wc-list-item href='/blog' title='Go to Blog' current={isBlogPage ? true : null}>
+    <wc-list-item href='/blog' aria-label='Go to Blog' current={isBlogPage ? true : null}>
       <wc-icon slot="start" name="pages"></wc-icon>
       Blog
     </wc-list-item>
@@ -101,7 +101,7 @@ const isBlocksPage = pathname === '/blocks' || pathname.startsWith('/blocks/');
     </wc-list-item>
 
 
-    <wc-list-item class="dir-switcher" aria-label='Toggle ltr/rtl direction' title='Go to Blog'>
+    <wc-list-item class="dir-switcher" aria-label='Toggle ltr/rtl direction'>
       <wc-icon slot="start" class="icon"></wc-icon>
       Direction
     </wc-list-item>

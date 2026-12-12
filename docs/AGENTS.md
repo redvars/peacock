@@ -33,7 +33,7 @@ Reusable Astro components for the documentation UI. Key files:
 - `SideNavigation.astro` — Left sidebar component navigation.
 
 ### Layouts (`src/layouts/`)
-- `Base.astro` — Root HTML shell (head, fonts, analytics).
+- `Base.astro` — Root HTML shell (head, fonts, analytics). The head sets the saved theme and direction before first paint, loads the font CSS without blocking render (only weights 400 to 700), preconnects to the CDN and adds speculation rules that prefetch the next page on hover.
 - `Default.astro` — Main layout with sidebar.
 - `LitComponent.astro` — Layout for individual component documentation pages.
 

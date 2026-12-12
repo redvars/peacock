@@ -92,6 +92,18 @@ const isProd = import.meta.env.PROD;
   <script is:inline type='application/ld+json' set:html={jsonLd}></script>
 
   <!--
+    Apply the saved theme and direction before first paint. public/assets/js/main.js wires the
+    switchers after the page loads, which left the page light and left-to-right for a moment.
+  -->
+  <script is:inline>
+    try {
+      var root = document.documentElement;
+      root.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+      root.setAttribute('dir', localStorage.getItem('dir') || 'ltr');
+    } catch (e) {}
+  </script>
+
+  <!--
     Yjs is a peer dependency of wc-document-editor's collaboration (the app and the editor must
     share one copy). The docs have no bundler, so map it here, before any module script loads.
   -->
@@ -99,6 +111,28 @@ const isProd = import.meta.env.PROD;
     { "imports": { "yjs": "https://cdn.jsdelivr.net/npm/yjs@13.6.33/+esm" } }
   </script>
   <link rel="sitemap" href="/sitemap-index.xml" />
+
+  <!--
+    Fetch the next page ahead of the click, when the pointer rests on a link (moderate eagerness) or
+    a link is pressed. Browsers without speculation rules ignore this. It is a prefetch, not a
+    prerender, so a page's scripts (analytics, ads, demos) run only when the page is opened.
+  -->
+  <script is:inline type="speculationrules">
+    {
+      "prefetch": [
+        {
+          "where": {
+            "and": [
+              { "href_matches": "/*" },
+              { "not": { "href_matches": ["/pagefind/*", "/assets/*", "/*.xml", "/*.txt"] } },
+              { "not": { "selector_matches": "[rel~=nofollow], [target=_blank], [download]" } }
+            ]
+          },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
 
   <GoogleTagManager id={GOOGLE_TAG_MANAGER_ID} />
 
@@ -109,13 +143,33 @@ const isProd = import.meta.env.PROD;
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  {isProd && <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />}
 
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@100..900&family=Pacifico&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <!--
+    Only the weights the docs use (the token scale is regular 400 to bold 700). The font CSS does not
+    block rendering: it loads as a print sheet and switches to all media, and text shows in the
+    fallback font until the font arrives (display=swap).
+  -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400..600&family=Pacifico&family=Noto+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400..600&family=Pacifico&family=Noto+Sans:ital,wght@0,400..700;1,400..700&display=swap"
+    />
+  </noscript>
 
   <!-- Peacock styles -->
   {isProd ?
     (
-    <link href={getThemeCssUrl()} rel="stylesheet" />
+    <>
+      <link href={getThemeCssUrl()} rel="stylesheet" />
+      <link rel="modulepreload" href={getScriptUrl()} />
+    </>
     )
     :
     (
