@@ -25,10 +25,19 @@ Replace Shiki with `@pierre/highlights` in `wc-code-highlighter`, and remove the
 
 - **Keep Shiki.** Most mature grammars, but slower and heavier, and a chunk per language.
 - **Support both behind an option.** Two engines, two themes and two sets of tests for an app with no outside users. Not worth it; Shiki stays one `git revert` away.
-- **Adopt `@pierre/diffs` for diff views.** Considered separately. It is a React-first library of about 12 MB unpacked; `wc-diff-viewer` will get highlighting from the same engine instead.
+- **Adopt `@pierre/diffs` for diff views.** First rejected as heavy (about 12 MB unpacked), then accepted: see the addendum below.
 
 ## Consequences
 
 - Colors can differ slightly from Shiki's for some languages, because the engine's scopes are coarser than TextMate's.
 - `CodeHighlighterLanguage` is now `string`, not Shiki's `BundledLanguage` union.
 - A 0.x dependency: pin updates deliberately and re-run the code highlighter tests.
+
+## Addendum: `@pierre/diffs` renders `wc-diff-viewer` (same day)
+
+The first cut kept Peacock's own diff renderer and only added colors. The owner then asked for the features of `@pierre/diffs` (split and unified layouts, line annotations for review comments, virtualization for very large diffs, a maintained diff and word-highlight algorithm) and accepted the weight. It is a vanilla class (`FileDiff`, `VirtualizedFileDiff`), not only React, so no wrapper framework is needed.
+
+- **How.** `wc-diff-viewer` keeps its element API (`old-value`, `new-value`, `view`, `context`, `label`, `language`, `wrap`) and draws with `FileDiff` into the library's `diffs-container`, loaded on first use. `virtualize` swaps in `VirtualizedFileDiff` with a `Virtualizer` over the viewer's scroll box. `annotations` and a `renderAnnotation` function attach your own elements to lines; `line-click` reports clicks.
+- **Same engine and colors.** The library runs with `preferredHighlighter: 'highlights'` (this ADR's engine, so Shiki is not used for diffs) and a registered CSS-variables theme whose variables fall back to `--code-highlighter-token-*`, so code blocks and diffs share one palette. The diff's own colors map to Peacock roles (`--diff-viewer-*`) on the host.
+- **Removed.** The viewer's table markup, its fold buttons, its summary line and its notes about line endings and approximate diffs. `diff.ts` stays for the AI controller's inline word diff.
+- **Cost.** The package is about 12.7 MB unpacked and pulls in `shiki` (not loaded by the viewer). It loads only when a diff appears.

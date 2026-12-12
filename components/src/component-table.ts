@@ -1176,7 +1176,6 @@ export const componentTable: ComponentTable = {
   'wc-diff-viewer': {
     module: 'diff-viewer',
     export: 'DiffViewer',
-    renders: ['wc-button', 'wc-icon'],
   },
   'wc-anchor-nav': {
     module: 'anchor-nav',

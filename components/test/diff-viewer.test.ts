@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
-import { fixtureSync, expect, waitUntil } from '@open-wc/testing';
+import { fixtureSync, expect, oneEvent, waitUntil } from '@open-wc/testing';
 import { DiffViewer } from '../src/diff-viewer/index.js';
 import {
   diffTexts,
@@ -129,194 +129,164 @@ describe('diff (algorithm)', () => {
 });
 
 describe('wc-diff-viewer', () => {
-  const oldText = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join(
-    '\n',
-  );
-  const newText = oldText.replace('line 15', 'line fifteen');
+  const oldText = Array.from(
+    { length: 30 },
+    (_, i) => `const v${i + 1} = ${i + 1};`,
+  ).join('\n');
+  const newText = oldText.replace('const v15 = 15;', 'const v15 = 150;');
 
-  it('shows a summary of additions and deletions', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        old-value=${'a\nb\nc'}
-        new-value=${'a\nc\nd\ne'}
-      ></wc-diff-viewer>`,
-    );
-    const summary = el.shadowRoot?.querySelector('.summary');
-    expect(summary?.textContent?.trim()).to.equal('2 additions, 1 deletion');
-    expect(el.additions).to.equal(2);
-    expect(el.deletions).to.equal(1);
-  });
+  /** The shadow root the library draws into. */
+  const drawn = (el: DiffViewer) =>
+    el.shadowRoot!.querySelector('diffs-container')?.shadowRoot as ShadowRoot;
 
-  it('says there are no changes for identical texts and folds them', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        old-value=${oldText}
-        new-value=${oldText}
-      ></wc-diff-viewer>`,
-    );
-    const root = el.shadowRoot as ShadowRoot;
-    expect(root.querySelector('.summary')?.textContent?.trim()).to.equal(
-      'No changes',
-    );
-    expect(root.querySelectorAll('tr.line').length).to.equal(0);
-    expect(root.querySelector('.gap')?.textContent).to.contain(
-      'Show 30 unchanged lines',
-    );
-  });
-
-  it('folds unchanged lines beyond the context and expands them', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        old-value=${oldText}
-        new-value=${newText}
-      ></wc-diff-viewer>`,
-    );
-    const root = el.shadowRoot as ShadowRoot;
-    // 3 context lines on each side plus the removed and added line.
-    expect(root.querySelectorAll('tr.line').length).to.equal(8);
-    const gaps = root.querySelectorAll('.gap');
-    expect(gaps.length).to.equal(2);
-    expect(gaps[0].textContent).to.contain('Show 11 unchanged lines');
-    expect(gaps[1].textContent).to.contain('Show 12 unchanged lines');
-
-    (gaps[0].querySelector('.gap-button') as HTMLElement).click();
-    await el.updateComplete;
-    expect(root.querySelectorAll('tr.line').length).to.equal(19);
-    expect(root.querySelectorAll('.gap').length).to.equal(1);
-
-    el.context = 0;
-    await el.updateComplete;
-    // The expanded run stays open; the other side folds closer.
-    expect(root.querySelectorAll('.gap').length).to.equal(1);
-  });
-
-  it('gives changed lines markers and screen-reader text', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        old-value=${oldText}
-        new-value=${newText}
-      ></wc-diff-viewer>`,
-    );
-    const root = el.shadowRoot as ShadowRoot;
-    const removed = root.querySelector('tr[data-type="removed"]');
-    const added = root.querySelector('tr[data-type="added"]');
-    expect(removed?.querySelector('.marker')?.textContent).to.equal('−');
-    expect(added?.querySelector('.marker')?.textContent).to.equal('+');
-    expect(removed?.querySelector('.sr-only')?.textContent?.trim()).to.equal(
-      'Removed line 15',
-    );
-    expect(added?.querySelector('.sr-only')?.textContent?.trim()).to.equal(
-      'Added line 15',
-    );
-    expect(
-      Array.from(removed?.querySelectorAll('.number') ?? []).map(
-        cell => cell.textContent,
-      ),
-    ).to.deep.equal(['15', '']);
-    expect(added?.querySelector('.word')?.textContent).to.equal('fifteen');
-    const table = root.querySelector('table');
-    expect(table?.getAttribute('aria-label')).to.equal('Changes');
-    expect(table?.getAttribute('aria-describedby')).to.equal('summary');
-  });
-
-  it('pairs removed and added lines side by side in split view', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        view="split"
-        old-value=${'a\nb\nc'}
-        new-value=${'a\nB\nx\nc'}
-      ></wc-diff-viewer>`,
-    );
-    const rows = Array.from(
-      el.shadowRoot?.querySelectorAll('tr.line') ?? [],
-    ).map(row =>
-      Array.from(row.querySelectorAll('.code')).map(cell => cell.textContent),
-    );
-    expect(rows).to.deep.equal([['a', 'a'], ['b', 'B'], ['x'], ['c', 'c']]);
-    const headers = Array.from(
-      el.shadowRoot?.querySelectorAll('th[scope="col"]') ?? [],
-    ).map(th => th.textContent);
-    expect(headers).to.deep.equal(['Old', 'New']);
-  });
-
-  it('notes differing line endings and fallbacks', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        old-value=${'a\r\nb\r\n'}
-        new-value=${'a\nb\n'}
-      ></wc-diff-viewer>`,
-    );
-    expect(el.shadowRoot?.querySelector('.notes')?.textContent).to.contain(
-      'CRLF in the old text, LF in the new text',
-    );
-  });
-
-  it('shows the no-newline mark', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer
-        old-value=${'a\nb'}
-        new-value=${'a\nb\n'}
-      ></wc-diff-viewer>`,
-    );
-    expect(el.shadowRoot?.querySelector('tr[data-type="removed"] .no-newline'))
-      .to.exist;
-  });
-
-  it('recomputes when the texts change', async () => {
-    const el = await mount(
-      html`<wc-diff-viewer old-value="a" new-value="a"></wc-diff-viewer>`,
-    );
-    el.newValue = 'b';
-    await el.updateComplete;
-    expect(el.additions).to.equal(1);
-    expect(el.deletions).to.equal(1);
-  });
-
-  it('colors the code of both sides when a language is set', async function colors() {
-    this.timeout(20000);
-    const el = await mount(
-      html`<wc-diff-viewer
-        language="javascript"
-        old-value="const a = 1;"
-        new-value="const a = 2;"
-      ></wc-diff-viewer>`,
-    );
-    const root = el.shadowRoot as ShadowRoot;
+  async function rendered(el: DiffViewer, selector = '[data-line]') {
     await waitUntil(
-      () => root.querySelector('.code span[style]'),
-      'no tokens',
+      () => drawn(el)?.querySelector(selector),
+      'diff did not render',
       {
         timeout: 15000,
       },
     );
-    const rows = [...root.querySelectorAll('tr.line')];
-    expect(rows.length).to.equal(2);
-    // Text is unchanged by highlighting, and the changed word is still marked.
-    expect(rows[0].querySelector('.code')?.textContent).to.equal(
-      'const a = 1;',
-    );
-    expect(rows[1].querySelector('.code')?.textContent).to.equal(
-      'const a = 2;',
-    );
-    expect(rows[1].querySelector('.word')?.textContent).to.equal('2');
-    expect(rows[1].querySelector('.code span[style]')).to.exist;
-  });
+  }
 
-  it('keeps plain text for an unknown language', async () => {
+  it('shows the file name and the counts of additions and deletions', async function header() {
+    this.timeout(20000);
     const el = await mount(
       html`<wc-diff-viewer
-        language="not-a-language"
-        old-value="a"
-        new-value="b"
+        label="vars.ts"
+        .oldValue=${oldText}
+        .newValue=${newText}
       ></wc-diff-viewer>`,
     );
-    await new Promise(resolve => {
-      setTimeout(resolve, 300);
-    });
-    const root = el.shadowRoot as ShadowRoot;
-    expect(root.querySelector('.code span[style]')).to.not.exist;
+    await rendered(el, '[data-diffs-header]');
+    expect(drawn(el).querySelector('[data-title]')?.textContent).to.equal(
+      'vars.ts',
+    );
     expect(
-      root.querySelector('tr[data-type="added"] .code')?.textContent,
-    ).to.equal('b');
+      drawn(el).querySelector('[data-additions-count]')?.textContent,
+    ).to.equal('+1');
+    expect(
+      drawn(el).querySelector('[data-deletions-count]')?.textContent,
+    ).to.equal('-1');
+    expect(el.additions).to.equal(1);
+    expect(el.deletions).to.equal(1);
+  });
+
+  it('folds unchanged lines beyond the context', async function folds() {
+    this.timeout(20000);
+    const el = await mount(
+      html`<wc-diff-viewer
+        context="1"
+        .oldValue=${oldText}
+        .newValue=${newText}
+      ></wc-diff-viewer>`,
+    );
+    await rendered(el);
+    // One changed pair and one line of context on each side, not all 30 lines.
+    expect(drawn(el).querySelectorAll('[data-line]').length).to.be.lessThan(8);
+  });
+
+  it('colors the code with the Peacock syntax variables', async function colors() {
+    this.timeout(20000);
+    const el = await mount(
+      html`<wc-diff-viewer
+        label="vars.ts"
+        .oldValue=${oldText}
+        .newValue=${newText}
+      ></wc-diff-viewer>`,
+    );
+    await rendered(el);
+    const styles = [
+      ...drawn(el).querySelectorAll<HTMLElement>('[data-line] span[style]'),
+    ].map(span => span.getAttribute('style'));
+    expect(
+      styles.some(style => style?.includes('--code-highlighter-token-keyword')),
+    ).to.be.true;
+  });
+
+  it('uses the language property when the label has no extension', async function language() {
+    this.timeout(20000);
+    const el = await mount(
+      html`<wc-diff-viewer
+        language="typescript"
+        old-value="const a = 1;"
+        new-value="const a = 2;"
+      ></wc-diff-viewer>`,
+    );
+    await rendered(el);
+    expect(drawn(el).querySelector('[data-line] span[style]')).to.exist;
+  });
+
+  it('switches between unified and split', async function split() {
+    this.timeout(20000);
+    const el = await mount(
+      html`<wc-diff-viewer
+        view="split"
+        .oldValue=${oldText}
+        .newValue=${newText}
+      ></wc-diff-viewer>`,
+    );
+    await rendered(el);
+    expect(drawn(el).querySelector('code[data-additions]')).to.exist;
+    expect(drawn(el).querySelector('code[data-unified]')).to.not.exist;
+    el.view = 'unified';
+    await el.updateComplete;
+    await waitUntil(
+      () => drawn(el).querySelector('code[data-unified]'),
+      'did not switch',
+      { timeout: 15000 },
+    );
+  });
+
+  it('draws annotations and fires line-click', async function annotations() {
+    this.timeout(20000);
+    const el = await mount(
+      html`<wc-diff-viewer
+        .oldValue=${oldText}
+        .newValue=${newText}
+        .annotations=${[
+          { side: 'additions', lineNumber: 15, metadata: 'Why 150?' },
+        ]}
+        .renderAnnotation=${(annotation: { metadata?: unknown }) => {
+          const note = document.createElement('div');
+          note.className = 'note';
+          note.textContent = String(annotation.metadata);
+          return note;
+        }}
+      ></wc-diff-viewer>`,
+    );
+    await rendered(el);
+    await waitUntil(
+      () => el.shadowRoot!.querySelector('diffs-container .note'),
+      'no annotation',
+      { timeout: 15000 },
+    );
+    expect(
+      el.shadowRoot!.querySelector('diffs-container .note')?.textContent,
+    ).to.equal('Why 150?');
+    setTimeout(() =>
+      (drawn(el).querySelector('[data-line]') as HTMLElement).click(),
+    );
+    const event = await oneEvent(el, 'line-click');
+    expect(event.detail.lineNumber).to.be.a('number');
+  });
+
+  it('draws only the rows in view when virtualized', async function virtualized() {
+    this.timeout(30000);
+    const big = Array.from({ length: 3000 }, (_, i) => `row ${i}`).join('\n');
+    const changed = big.replace('row 1500', 'row changed');
+    const el = await mount(
+      html`<wc-diff-viewer
+        virtualize
+        context="3000"
+        style="--diff-viewer-max-height: 300px"
+        .oldValue=${big}
+        .newValue=${changed}
+      ></wc-diff-viewer>`,
+    );
+    await rendered(el);
+    expect(drawn(el).querySelectorAll('[data-line]').length).to.be.lessThan(
+      500,
+    );
   });
 });

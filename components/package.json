@@ -65,6 +65,7 @@
     "test:watch": "tsc && concurrently -k -r \"tsc --watch --preserveWatchOutput\" \"wtr --watch\""
   },
   "dependencies": {
+    "@pierre/diffs": "^1.7.3",
     "@pierre/highlights": "^0.7.0",
     "@tiptap/core": "^3.33.0",
     "@tiptap/extension-collaboration": "^3.33.0",

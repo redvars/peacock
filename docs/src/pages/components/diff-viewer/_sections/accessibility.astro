@@ -4,18 +4,27 @@ export const order = 400;
 ---
 
 <p>
-  The diff is a native <code>table</code> named by <code>label</code> (default "Changes") and
-  described by the summary, such as "3 additions, 2 deletions". A table rather than a grid: the
-  lines are read, not edited or selected, so screen readers' table navigation (by row, and by
-  old and new column in split view) is enough, and no extra arrow-key model is needed. The fold
-  buttons are ordinary Tab stops, and the scroll area is focusable for keyboard scrolling.
+  The diff is a focusable region named by <code>label</code> (default "Changes"), so keyboard
+  users can scroll it with the arrow keys. It is drawn by a library, which builds rows of text
+  rather than a table: a screen reader reads the lines in order, and in split view the old column
+  comes before the new one.
 </p>
 <ul>
   <li>
-    Changed lines do not rely on color: each has a <code>−</code> or <code>+</code> marker, and
-    screen readers hear "Removed line 12" or "Added line 13" before the text. Line number cells
-    are hidden from them, since that text already carries the number.
+    Changed lines do not rely on color alone: each has a <code>+</code> or <code>−</code> marker
+    in the gutter, next to its line number.
   </li>
-  <li>In forced-colors mode the fills drop away; the markers stay and changed words are underlined.</li>
-  <li>Split view has "Old" and "New" column headers for screen readers.</li>
+  <li>
+    The fold separators ("14 unmodified lines") have the button role but are not in the Tab order,
+    so they work with a pointer only. To show every line to keyboard users, set
+    <code>context</code> to a number larger than the text.
+  </li>
+  <li>
+    Annotations are your own elements, so give them the roles and labels they need, such as a
+    labelled region for a comment.
+  </li>
+  <li>
+    The library's own strings, such as the separator text, are in English. Set them with its
+    <code>i18n</code> export if you need another language.
+  </li>
 </ul>
