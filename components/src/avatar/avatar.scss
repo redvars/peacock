@@ -34,14 +34,14 @@
   color: var(--avatar-text-color);
   width: var(--avatar-size);
   height: var(--avatar-size);
-  @include mixin.get-typography('body-large-emphasized');
+  @include mixin.get-typography-not-important('body-large-emphasized');
   background-color: var(--avatar-container-color);
 
-  font-size: calc(var(--avatar-size) * 0.5) !important;
+  font-size: calc(var(--avatar-size) * 0.5);
 
   // Two initials at half of a small avatar nearly fill it; keep some room on each side.
   :host([size='sm']) & {
-    font-size: calc(var(--avatar-size) * 0.4) !important;
+    font-size: calc(var(--avatar-size) * 0.4);
   }
 
   .image {

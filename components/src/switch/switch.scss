@@ -143,7 +143,7 @@
     opacity: 0.38;
 
     .handle {
-      background: var(--color-outline) !important;
+      background: var(--color-outline);
     }
   }
 
@@ -157,7 +157,7 @@
     opacity: 0.38;
 
     .handle {
-      background: var(--color-on-surface) !important;
+      background: var(--color-on-surface);
     }
   }
 }
@@ -187,7 +187,7 @@
     border-color: GrayText;
 
     .handle {
-      background: GrayText !important;
+      background: GrayText;
     }
   }
 }
