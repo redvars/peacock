@@ -12,6 +12,13 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
   double-click to move one item.
 </p>
 
+<p>
+  Moved items glide from one list to the other on the default spatial spring. This is an element-scoped view
+  transition, so it never touches the rest of the page. The value and the <code>change</code> event update at once;
+  the lists render a moment later, when the browser has taken its snapshot. Browsers without element view
+  transitions, and people who ask for reduced motion, get the move without the animation.
+</p>
+
 <DemoComponentCard lang={'html'}>
   <wc-transfer-list
     id='transfer-list-demo'
