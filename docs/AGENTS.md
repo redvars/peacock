@@ -34,7 +34,7 @@ Reusable Astro components for the documentation UI. Key files:
 
 ### Layouts (`src/layouts/`)
 - `Base.astro` — Root HTML shell (head, fonts, analytics). The head sets the saved theme and direction before first paint, loads the font CSS without blocking render (only weights 400 to 700), preconnects to the CDN and adds speculation rules that prefetch the next page on hover.
-- `Default.astro` — Main layout with sidebar. It starts with a skip link and wraps the page in `<main id="main-content">` (a plain `div` on block pages, whose mock-ups carry their own `main`). Do not add another `<main>` in a page.
+- `Default.astro` — Main layout with sidebar. It starts with a skip link and wraps the page in `<main id="main-content">` (a plain `div` on block pages, whose mock-ups carry their own `main`). Do not add another `<main>` in a page. Page-to-page navigation uses CSS cross-document view transitions (`styles/layout/view-transitions.scss`, ADR-030007): the rail, app bar and page content have `view-transition-name`s, so keep them on `Default.astro`'s markup.
 - `LitComponent.astro` — Layout for individual component documentation pages.
 
 ### Pages (`src/pages/`)

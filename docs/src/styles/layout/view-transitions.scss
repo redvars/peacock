@@ -1,0 +1,91 @@
+// Page-to-page navigation uses cross-document view transitions (a CSS opt-in, no router and no
+// JavaScript). The rail, the mobile app bar and the section sidebar keep their place; only the page
+// content moves. See adr/030007-docs-view-transitions.md.
+//
+// Browsers without support, and navigations to another origin, load pages as before.
+
+@view-transition {
+  navigation: auto;
+}
+
+// What stays put, and what changes. A name needs to be unique per page.
+.side-navigation-container {
+  view-transition-name: site-rail;
+}
+
+.default-layout-content > header {
+  view-transition-name: site-app-bar;
+}
+
+// The scroll box, not the <main> inside it: it is as tall as the window, however long the page is,
+// so the snapshot stays small.
+.default-layout-content {
+  view-transition-name: page-content;
+}
+
+// The page behind the content cross-fades by default; the whole page is not animated, only the
+// named parts. The rail and the app bar are the same on every page, so they are swapped, not faded.
+::view-transition-group(root) {
+  animation-duration: 0s;
+}
+
+::view-transition-group(site-rail),
+::view-transition-group(site-app-bar) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(site-rail),
+::view-transition-old(site-app-bar) {
+  display: none;
+}
+
+::view-transition-new(site-rail),
+::view-transition-new(site-app-bar) {
+  animation: none;
+}
+
+// The content leaves quickly and the new page rises into place with the M3 Expressive spatial
+// spring (the tokens come from the Peacock theme CSS; the fallbacks are close).
+::view-transition-group(page-content) {
+  animation-duration: 0s;
+}
+
+::view-transition-old(page-content) {
+  animation: page-out var(--motion-spring-fast-effects-duration, 150ms)
+    var(--motion-spring-fast-effects-easing, ease-out) both;
+}
+
+::view-transition-new(page-content) {
+  animation: page-in var(--motion-spring-default-spatial-duration, 400ms)
+    var(--motion-spring-default-spatial-easing, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+// Calm fallback: a short fade, no movement and no overshoot.
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(page-content) {
+    animation: page-out 100ms linear both;
+  }
+
+  ::view-transition-new(page-content) {
+    animation: page-fade-in 150ms linear both;
+  }
+
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
