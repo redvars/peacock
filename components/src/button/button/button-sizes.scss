@@ -6,10 +6,10 @@
   --_button-container-padding: 0.75rem;
   --_button-icon-label-spacing: 0.5rem;
 
-  --_button-font-size: 0.875rem !important;
-  --_button-font-weight: var(--font-weight-medium) !important;
-  --_button-line-height: 1.25rem !important;
-  --_button-letter-spacing: 0.1px !important;
+  --_button-font-size: 0.875rem;
+  --_button-font-weight: var(--font-weight-medium);
+  --_button-line-height: 1.25rem;
+  --_button-letter-spacing: 0.1px;
 }
 
 :host([size='sm']) {
@@ -18,10 +18,10 @@
   --_button-container-padding: 1rem;
   --_button-icon-label-spacing: 0.5rem;
 
-  --_button-font-size: 0.875rem !important;
-  --_button-font-weight: var(--font-weight-medium) !important;
-  --_button-line-height: 1.25rem !important;
-  --_button-letter-spacing: 0.1px !important;
+  --_button-font-size: 0.875rem;
+  --_button-font-weight: var(--font-weight-medium);
+  --_button-line-height: 1.25rem;
+  --_button-letter-spacing: 0.1px;
 }
 
 :host([size='md']) {
@@ -30,10 +30,10 @@
   --_button-container-padding: 1.5rem;
   --_button-icon-label-spacing: 0.5rem;
 
-  --_button-font-size: 1rem !important;
-  --_button-font-weight: var(--font-weight-medium) !important;
-  --_button-line-height: 1.5rem !important;
-  --_button-letter-spacing: 0.15px !important;
+  --_button-font-size: 1rem;
+  --_button-font-weight: var(--font-weight-medium);
+  --_button-line-height: 1.5rem;
+  --_button-letter-spacing: 0.15px;
 }
 
 :host([size='lg']) {
@@ -42,10 +42,10 @@
   --_button-container-padding: 3rem;
   --_button-icon-label-spacing: 0.75rem;
 
-  --_button-font-size: 1.5rem !important;
-  --_button-font-weight: var(--font-weight-regular) !important;
-  --_button-line-height: 2rem !important;
-  --_button-letter-spacing: 0 !important;
+  --_button-font-size: 1.5rem;
+  --_button-font-weight: var(--font-weight-regular);
+  --_button-line-height: 2rem;
+  --_button-letter-spacing: 0;
 }
 
 :host([size='xl']) {
@@ -54,8 +54,8 @@
   --_button-container-padding: 4rem;
   --_button-icon-label-spacing: 1rem;
 
-  --_button-font-size: 2rem !important;
-  --_button-font-weight: var(--font-weight-regular) !important;
-  --_button-line-height: 2.5rem !important;
-  --_button-letter-spacing: 0 !important;
+  --_button-font-size: 2rem;
+  --_button-font-weight: var(--font-weight-regular);
+  --_button-line-height: 2.5rem;
+  --_button-letter-spacing: 0;
 }
