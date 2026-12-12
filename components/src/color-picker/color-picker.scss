@@ -189,12 +189,12 @@
 
 .hex-prefix {
   color: var(--color-on-surface-variant, #666);
-  font-size: 13px;
+  font-size: 0.8125rem;
   flex-shrink: 0;
 }
 
 .input-label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--color-on-surface-variant, #666);
   flex-shrink: 0;
@@ -206,7 +206,7 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-family: var(--font-family-monospace, monospace);
   color: var(--color-on-surface, #333);
 }
@@ -230,7 +230,7 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--color-on-surface, #333);
 
   // Hide browser spin buttons
