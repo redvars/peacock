@@ -1,6 +1,7 @@
 /// <reference types="mocha" />
 import { html } from 'lit';
 import { fixture, expect, oneEvent, waitUntil } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import { CodeGroup, CodeHighlighter } from '../src/code-highlighter/index.js';
 import {
   buildLineVariants,
@@ -516,5 +517,92 @@ describe('CodeGroup', () => {
     expect(first.grouped).to.equal(false);
     expect(first.hidden).to.equal(false);
     first.remove();
+  });
+
+  describe('editable', () => {
+    const area = (el: CodeHighlighter) =>
+      root(el).querySelector<HTMLTextAreaElement>('textarea.editor-input');
+
+    it('has no textarea unless editable', async () => {
+      const el = await fixture<CodeHighlighter>(
+        html`<wc-code-highlighter .value=${'a'}></wc-code-highlighter>`,
+      );
+      expect(area(el)).to.not.exist;
+    });
+
+    /* eslint-disable no-await-in-loop */
+    it('covers the text of the lines, with and without line numbers', async function covers() {
+      this.timeout(20000);
+      for (const numbers of [false, true]) {
+        const el = await fixture<CodeHighlighter>(html`
+          <wc-code-highlighter
+            editable
+            language="javascript"
+            .lineNumbers=${numbers}
+            .value=${'const a = 1;\nconst b = 2;\nconst c = 3;'}
+          ></wc-code-highlighter>
+        `);
+        await waitUntil(() => area(el), 'no textarea');
+        await waitUntil(
+          () => root(el).querySelector('.line-content span[style]'),
+          'no tokens',
+          { timeout: 15000 },
+        );
+        const box = area(el)!.getBoundingClientRect();
+        const text = root(el)
+          .querySelector('.line-content')!
+          .getBoundingClientRect();
+        const lastLine = root(el)
+          .querySelectorAll('.line-content')[2]
+          .getBoundingClientRect();
+        expect(Math.abs(box.left - text.left)).to.be.lessThan(1.5);
+        expect(Math.abs(box.top - text.top)).to.be.lessThan(1.5);
+        expect(Math.abs(box.bottom - lastLine.bottom)).to.be.lessThan(1.5);
+      }
+    });
+
+    /* eslint-enable no-await-in-loop */
+    it('updates value and colors as people type, and fires change on blur', async function types() {
+      this.timeout(20000);
+      const el = await fixture<CodeHighlighter>(html`
+        <wc-code-highlighter
+          editable
+          language="javascript"
+          .value=${'let x'}
+        ></wc-code-highlighter>
+      `);
+      await waitUntil(() => area(el), 'no textarea');
+      let changes = 0;
+      el.addEventListener('change', () => {
+        changes += 1;
+      });
+      area(el)!.focus();
+      await sendKeys({ press: 'End' });
+      await sendKeys({ type: ' = 1;' });
+      await sendKeys({ press: 'Enter' });
+      await sendKeys({ type: 'return x' });
+      await el.updateComplete;
+      expect(el.value).to.equal('let x = 1;\nreturn x');
+      expect(lines(el).length).to.equal(2);
+      expect(lines(el)[1].textContent).to.equal('return x');
+      area(el)!.blur();
+      expect(changes).to.equal(1);
+    });
+
+    it('keeps a trailing empty line and an emptied value', async () => {
+      const el = await fixture<CodeHighlighter>(html`
+        <wc-code-highlighter editable .value=${'a\n'}></wc-code-highlighter>
+      `);
+      await waitUntil(() => area(el), 'no textarea');
+      expect(lines(el).length).to.equal(2);
+      const textarea = area(el)!;
+      textarea.value = '';
+      textarea.dispatchEvent(
+        new Event('input', { bubbles: true, composed: true }),
+      );
+      await el.updateComplete;
+      expect(el.value).to.equal('');
+      expect(lines(el).length).to.equal(1);
+    });
   });
 });

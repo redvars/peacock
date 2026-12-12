@@ -134,6 +134,57 @@
   content: '\2212';
 }
 
+// ── Editable ───────────────────────────────────────────────────────────────
+
+// The textarea covers the text column of every row. Its text is transparent, so the colored
+// lines show through, and only its caret and selection are drawn. Its box matches a line's
+// text exactly: same font, line height, tab size and wrapping.
+.code:has(.editor-input) {
+  position: relative;
+}
+
+.editor-input {
+  position: absolute;
+  inset: 0;
+  grid-row: 1 / -1;
+  grid-column: 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  padding-inline: var(--_pad-inline);
+  overflow: hidden;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--_foreground);
+  font: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: pre;
+  text-align: start;
+
+  &::selection {
+    background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  }
+}
+
+.line-numbers .editor-input {
+  grid-column: 2;
+  padding-inline: 0;
+}
+
+.wrap .editor-input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-block:has(.editor-input:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 // ── Tokens ─────────────────────────────────────────────────────────────────
 
 .italic {

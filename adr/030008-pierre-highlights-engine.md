@@ -18,6 +18,7 @@ Replace Shiki with `@pierre/highlights` in `wc-code-highlighter`, and remove the
 - **Same public colors.** A palette theme (`highlighter-theme.ts`) maps each syntax scope to one of the existing `--code-highlighter-token-*` variables, each falling back to a Peacock color role. Nothing that sets those variables changes, and light, dark and custom themes follow the color roles.
 - **Lazy load.** The engine is imported on first use, as Shiki was, so a page without code does not load it.
 - **Languages.** `language` is a plain string: any name or alias the engine knows (checked with `isSupportedLanguage`), or `text`. An unknown language shows plain lines, as before.
+- **Editable.** `wc-code-highlighter` has an `editable` mode: a transparent textarea over the colored lines, re-tokenized on every input. `wc-diff-viewer` takes a `language` and colors both sides with the same engine.
 - **Not changed.** `wc-code-editor` stays on Monaco, which has its own tokenizer and the editor features (completion, diagnostics) a highlighter does not.
 
 ## Alternatives

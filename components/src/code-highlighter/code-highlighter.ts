@@ -2,6 +2,7 @@ import { html, LitElement, nothing, PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import { live } from 'lit/directives/live.js';
 import type { ThemedToken } from '@pierre/highlights';
 import { I18nController } from '@/__internal/i18n/i18n-controller.js';
 import type { PeacockStrings } from '@/__internal/i18n/strings.js';
@@ -85,14 +86,15 @@ async function formatCode(code: string, language: string): Promise<string> {
  * @tag wc-code-highlighter
  * @rawTag code-highlighter
  *
- * @summary A read-only block of code with syntax highlighting, line numbers, line highlights, diffs and a copy button.
+ * @summary A block of code with syntax highlighting, line numbers, line highlights, diffs and a copy button; read-only, or editable for light editing.
  *
  * @overview
  * <p>Give the code as <code>value</code>, or as a <code>&lt;pre&gt;&lt;code&gt;</code> in the light
  * DOM, and its <code>language</code>; unknown languages render as plain text. Highlighting uses <code>@pierre/highlights</code>, which
  * knows about 190 languages and loads on first use. JavaScript, HTML and
  * CSS are formatted with Prettier first unless <code>format="false"</code>. The code is shown as
- * written for people to read and copy; to let them edit it use <code>wc-code-editor</code>. Several
+ * written for people to read and copy. Add <code>editable</code> for light editing: the colors follow
+ * as they type. For completion, diagnostics and large files use <code>wc-code-editor</code>. Several
  * blocks shown as tabs go in a <code>wc-code-group</code>.</p>
  * <ul>
  * <li><code>label</code> or the <code>title</code> slot shows a header, with an optional
@@ -132,6 +134,7 @@ async function formatCode(code: string, language: string): Promise<string> {
  * @csspart content - The scrollable code area (`pre`).
  * @csspart line - Each code line.
  * @csspart footer - The footer holding the show more button.
+ * @csspart input - The textarea of an `editable` block.
  *
  * @cssprop --code-highlighter-background - Block background. Defaults to `--color-surface-container-low`.
  * @cssprop --code-highlighter-border-color - Block border color. Defaults to `--color-outline-variant`.
@@ -146,6 +149,8 @@ async function formatCode(code: string, language: string): Promise<string> {
  * @cssprop --code-highlighter-token-comment - Comment color. Defaults to `--color-on-surface-variant`.
  * @cssprop --code-highlighter-token-punctuation - Punctuation color. Defaults to `--color-on-surface-variant`.
  *
+ * @fires {InputEvent} input - Dispatched on every edit of an `editable` block; `value` is already updated.
+ * @fires {CustomEvent<{value: string}>} change - Dispatched when an `editable` block loses focus after its code changed.
  * @fires {CustomEvent<{value: string}>} copied - Dispatched by the copy button (`wc-copy-button`) after it copies the code.
  * @fires {CustomEvent<{value: string, error: unknown}>} copy-error - Dispatched by the copy button when the code could not be copied.
  * @fires {CustomEvent<{expanded: boolean}>} expanded-change - Dispatched when a collapsible block is expanded or collapsed.
@@ -224,6 +229,15 @@ export class CodeHighlighter extends LitElement {
   @property({ type: String, reflect: true })
   variant: CodeHighlighterVariant = 'default';
 
+  /**
+   * Lets people edit the code. A transparent textarea sits over the colored lines, and the
+   * colors follow as they type. `value` updates on every keystroke; `input` fires then and
+   * `change` fires when focus leaves after a change. Formatting is off while editing. For
+   * completion, diagnostics and large files use `wc-code-editor`.
+   */
+  @property({ type: Boolean, reflect: true })
+  editable: boolean = false;
+
   /** Hides the copy button. */
   @property({ attribute: 'hide-copy', type: Boolean })
   hideCopy: boolean = false;
@@ -262,6 +276,12 @@ export class CodeHighlighter extends LitElement {
   @query('.code') private __codeElement?: HTMLElement;
 
   // ── Private fields ────────────────────────────────────────────────────────
+
+  /** Whether `value` was set by typing, so an emptied editor does not fall back to the light DOM. */
+  private __typed = false;
+
+  /** `value` when the textarea last got focus, to tell whether `change` is due. */
+  private __valueOnFocus = '';
 
   /** Source read from `value` or the light DOM, before formatting. */
   private __source = '';
@@ -310,11 +330,13 @@ export class CodeHighlighter extends LitElement {
       changed.has('value') ||
       changed.has('language') ||
       changed.has('format') ||
-      changed.has('inline')
+      changed.has('inline') ||
+      changed.has('editable')
     ) {
       this.__source = this.__readSource();
-      this._code = splitLines(this.__source).join('\n');
-      this._tokens = null;
+      this._code = this.__displayLines(this.__source).join('\n');
+      // While typing, the old colors stay on the lines that did not change.
+      if (!(this.editable && this.__typed)) this._tokens = null;
       this.__highlight();
     }
 
@@ -344,7 +366,7 @@ export class CodeHighlighter extends LitElement {
 
   /** Reads the source from `value`, or from the light DOM. */
   private __readSource(): string {
-    if (this.value) return this.value;
+    if (this.value || (this.editable && this.__typed)) return this.value;
     const codeTag = this.querySelector('code');
     if (codeTag) return dedent(decodeEntities(codeTag.innerHTML));
     const text = Array.from(this.childNodes)
@@ -361,14 +383,14 @@ export class CodeHighlighter extends LitElement {
     const { language } = this;
     let code = this.__source;
 
-    if (this.format && !this.inline) {
+    if (this.format && !this.inline && !this.editable) {
       try {
         code = await formatCode(code, language);
       } catch {
         // Invalid code cannot be formatted; show it as written.
       }
       if (run !== this.__run) return;
-      this._code = splitLines(code).join('\n');
+      this._code = this.__displayLines(code).join('\n');
     }
 
     try {
@@ -377,6 +399,32 @@ export class CodeHighlighter extends LitElement {
     } catch {
       // Unknown language: keep the plain lines.
     }
+  }
+
+  /** The lines shown. An editable block keeps a trailing empty line, so the caret has a row. */
+  private __displayLines(code: string): string[] {
+    if (!this.editable) return splitLines(code);
+    return code.replace(/\r\n?/g, '\n').split('\n');
+  }
+
+  private __handleInput(event: Event) {
+    this.__typed = true;
+    this.value = (event.target as HTMLTextAreaElement).value;
+  }
+
+  private __handleFocus() {
+    this.__valueOnFocus = this.value;
+  }
+
+  private __handleBlur() {
+    if (this.value === this.__valueOnFocus) return;
+    this.dispatchEvent(
+      new CustomEvent('change', {
+        detail: { value: this.value },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   /** Watches the code area so the show more button appears only when needed. */
@@ -441,12 +489,32 @@ export class CodeHighlighter extends LitElement {
     >`;
   }
 
+  private __renderTextarea() {
+    // It is absolutely placed over the text column of every row, so it grows with the lines.
+    return html`<textarea
+      class="editor-input"
+      part="input"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+      autocorrect="off"
+      wrap=${this.wrap ? 'soft' : 'off'}
+      aria-label=${this.label || this.__i18n.t('codeEditor')}
+      .value=${live(this._code)}
+      @input=${this.__handleInput}
+      @focus=${this.__handleFocus}
+      @blur=${this.__handleBlur}
+    ></textarea>`;
+  }
+
   private __renderLine(line: string, index: number) {
     const tokens = this._tokens?.[index];
     const variant = this.__lineVariants.get(index + 1);
     let content: unknown = line;
     if (line === '') content = '\n';
-    else if (tokens) content = tokens.map(token => this.__renderToken(token));
+    // Tokens that no longer match the line (it was just edited) show as plain text.
+    else if (tokens && tokens.map(token => token.content).join('') === line)
+      content = tokens.map(token => this.__renderToken(token));
     // No whitespace between tags: this renders inside <pre>.
     return html`<span
       class="line"
@@ -541,7 +609,7 @@ export class CodeHighlighter extends LitElement {
   render() {
     if (this.inline) return this.__renderInline();
 
-    const lines = splitLines(this._code);
+    const lines = this.__displayLines(this._code);
     const hasHeader =
       !this.grouped && (!!this.label || this.__hasSlotted('title'));
     const hasActions =
@@ -571,9 +639,14 @@ export class CodeHighlighter extends LitElement {
           tabindex="0"
         ><code class="code" style=${styleMap({
           counterReset: `line ${this.startLine - 1}`,
-        })}>${lines.map((line, index) =>
-          this.__renderLine(line, index),
-        )}</code></pre>
+          // Explicit rows give the textarea a grid area to cover.
+          gridTemplateRows: this.editable
+            ? `repeat(${lines.length}, auto)`
+            : undefined,
+        })}>${lines.map((line, index) => this.__renderLine(line, index))}${this
+          .editable
+          ? this.__renderTextarea()
+          : nothing}</code></pre>
         ${showFooter ? this.__renderFooter() : nothing}
       </div>
     `;
