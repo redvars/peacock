@@ -10,3 +10,4 @@ Decisions that shape Peacock. One file per decision, numbered in the order it wa
 | [030004](030004-agent-bridge.md) | Agent bridge: components join ui-sdk's agent bridge through small primitives, keep their own behavior, and follow ADR-030002 (AI off, sensitive, an agent's values are suggestions) | Accepted |
 | [030005](030005-lazy-per-tag-loading.md) | Lazy per-tag loading: `loader-lazy.js` defines each tag when it first appears, from the same component table as `loader.js`, with the tags it renders | Accepted |
 | [030006](030006-anchor-positioning-and-auto-popovers.md) | Overlays: CSS anchor positioning only (no Floating UI, CSS-only arrows), `popover="auto"` for light dismiss and Escape | Accepted |
+| [030007](030007-docs-view-transitions.md) | Docs navigation: cross-document view transitions in CSS (no router), rail and app bar persistent, spring fade-rise for content, short fade with reduced motion | Accepted |
