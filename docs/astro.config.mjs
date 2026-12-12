@@ -12,7 +12,9 @@ export default defineConfig({
   compressHTML: false,
   server: { port: 4000, host: true, allowedHosts: ['peacockdev.redvars.com'] },
   integrations: [
-    pagefind(),
+    // Index the prose only: live demos and code samples add words that match every query but
+    // never say what the page is about, and they make the index and its fragments larger.
+    pagefind({ indexConfig: { excludeSelectors: ['.demo-card', 'pre', '.article-meta'] } }),
     // Leave out the 404 page (robots.txt and its noindex meta say the same) and the pages that
     // only redirect with Astro.redirect (pages/color.astro, pages/components/text.astro).
     sitemap({ filter: page => !NOT_IN_SITEMAP.includes(new URL(page).pathname.replace(/\/?$/, '/')) }),

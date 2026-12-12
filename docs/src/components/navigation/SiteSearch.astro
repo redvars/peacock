@@ -1,3 +1,6 @@
+---
+const buildTag = Date.now().toString(36);
+---
 <wc-command-palette
   id="site-search"
   search="managed"
@@ -6,11 +9,16 @@
   placeholder="Search components, foundations and the blog"
 ></wc-command-palette>
 
-<script type="module" is:inline>
+<script type="module" is:inline define:vars={{ buildTag }}>
   // Site search: the Pagefind index, built by astro-pagefind, searched through wc-command-palette.
-  const MAX_RESULTS = 10;
+  // Results fetched per query (one fragment request each); the palette scrolls, so keep it small.
+  const MAX_RESULTS = 6;
+  // Wait this long after the last keystroke before searching (Pagefind's default is 300).
+  const DEBOUNCE_MS = 80;
   // A variable, so the bundler leaves the runtime import of the generated index alone.
   const PAGEFIND_URL = '/pagefind/pagefind.js';
+  // Changes every deploy, so a cached metadata file is never stale.
+  const BUILD_TAG = buildTag;
 
   const SECTIONS = [
     ['/components/', 'Components'],
@@ -37,6 +45,9 @@
   let pagefindPromise;
   function loadPagefind() {
     pagefindPromise ??= import(PAGEFIND_URL).then(async pagefind => {
+      // Shorter excerpts are cheaper to build and render; a fixed cache tag (instead of the default
+      // timestamp) lets the browser cache the metadata file between visits.
+      await pagefind.options({ excerptLength: 15, excerptEllipsis: '…', metaCacheTag: BUILD_TAG });
       await pagefind.init();
       return pagefind;
     });
@@ -51,6 +62,15 @@
     loadPagefind().catch(() => {});
   });
 
+  // Warm the engine before the palette opens: on intent (hover, focus, touch) and when the page is idle.
+  const warm = () => loadPagefind().catch(() => {});
+  document.querySelectorAll('.search-button').forEach(button => {
+    for (const type of ['pointerenter', 'focus', 'touchstart']) {
+      button.addEventListener(type, warm, { once: true, passive: true });
+    }
+  });
+  (window.requestIdleCallback ?? (cb => setTimeout(cb, 2000)))(warm, { timeout: 5000 });
+
   palette.addEventListener('search', async event => {
     const query = event.detail.value.trim();
     const ticket = ++latest;
@@ -62,7 +82,9 @@
     palette.loading = true;
     try {
       const pagefind = await loadPagefind();
-      const search = await pagefind.debouncedSearch(query);
+      // Fetch the index chunk for the typed prefix while the debounce runs.
+      pagefind.preload(query);
+      const search = await pagefind.debouncedSearch(query, {}, DEBOUNCE_MS);
       // null: a newer query replaced this one.
       if (search === null || ticket !== latest) return;
       const pages = await Promise.all(
