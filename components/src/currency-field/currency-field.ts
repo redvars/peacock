@@ -58,7 +58,7 @@ let currencyFieldCount = 0;
  * (decimal strings) are compared exactly; with <code>required</code> and text that does not read
  * as an amount they block form submission.</p>
  * <p>Set <code>currencies</code> to let the person choose the currency: the symbol becomes a
- * currency selector, a <code>wc-select</code> that shows the symbol and lists the currency names, and <code>currency</code> follows it. Every event carries
+ * currency selector, a <code>wc-select</code> that shows the code and lists the currency names, and <code>currency</code> follows it. Every event carries
  * <code>detail.currency</code>.</p>
  * <p><strong>Currency field or number field?</strong> Use <code>wc-number-field</code> with
  * <code>format='{"style":"currency","currency":"EUR"}'</code> when a number that happens to be
@@ -368,8 +368,8 @@ export class CurrencyField extends FieldBase {
       choices.unshift(this.currency.toUpperCase());
     }
     const { locale } = this.i18n;
-    // A compact wc-select shows the symbol; its list shows the names and searches them and the
-    // codes. It sits in the field's start or end slot, whichever side the locale puts the symbol.
+    // A compact wc-select shows the code (`USD`, as the list does, so the notation matches); its
+    // list shows the names and searches them, the codes and the symbols. It sits in the field's start or end slot, whichever side the locale puts the symbol.
     return html`<span
       class="picker"
       data-placement=${info.placement}
@@ -388,15 +388,15 @@ export class CurrencyField extends FieldBase {
         @input=${this.__stopEvent}
         @click=${this.__stopEvent}
       >
-        ${choices.map(code => {
-          const symbol = currencyInfo(locale, code).symbol || code;
-          return html`<wc-option
-            value=${code}
-            display-label=${symbol}
-            keywords=${`${code} ${symbol}`}
-            >${currencyName(locale, code)} (${code})</wc-option
-          >`;
-        })}
+        ${choices.map(
+          code =>
+            html`<wc-option
+              value=${code}
+              display-label=${code}
+              keywords=${`${code} ${currencyInfo(locale, code).symbol}`}
+              >${currencyName(locale, code)} (${code})</wc-option
+            >`,
+        )}
       </wc-select>
     </span>`;
   }

@@ -284,7 +284,7 @@ describe('CurrencyField', () => {
       'JPY',
     ]);
     expect(options[1].textContent?.trim()).to.equal('Euro (EUR)');
-    expect(options[1].displayLabel).to.equal('€');
+    expect(options[1].displayLabel).to.equal('EUR');
 
     const changes: unknown[] = [];
     wrapper.addEventListener('change', e =>
