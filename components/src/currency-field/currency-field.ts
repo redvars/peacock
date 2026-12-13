@@ -20,6 +20,7 @@ import {
   type ParsedAmount,
   parseAmount,
 } from './amount.js';
+import type { Select } from '../select/select.js';
 import styles from './currency-field.scss';
 
 /** What `input` and `change` carry. */
@@ -57,7 +58,7 @@ let currencyFieldCount = 0;
  * (decimal strings) are compared exactly; with <code>required</code> and text that does not read
  * as an amount they block form submission.</p>
  * <p>Set <code>currencies</code> to let the person choose the currency: the symbol becomes a
- * currency selector and <code>currency</code> follows it. Every event carries
+ * currency selector, a <code>wc-select</code> that shows the symbol and lists the currency names, and <code>currency</code> follows it. Every event carries
  * <code>detail.currency</code>.</p>
  * <p><strong>Currency field or number field?</strong> Use <code>wc-number-field</code> with
  * <code>format='{"style":"currency","currency":"EUR"}'</code> when a number that happens to be
@@ -327,14 +328,14 @@ export class CurrencyField extends FieldBase {
 
   private __handleCurrencyChange(event: Event) {
     event.stopPropagation();
-    this.currency = (event.target as HTMLSelectElement).value;
+    this.currency = (event.target as Select).value;
     this.__applyText(this.text);
     this.__emit('input');
     this.__emit('change');
   }
 
   private __stopEvent(event: Event) {
-    // The select's native `input` escapes the shadow root; clicks would focus the amount input.
+    // The select's `input` escapes the shadow root; clicks would focus the amount input.
     event.stopPropagation();
   }
 
@@ -367,37 +368,36 @@ export class CurrencyField extends FieldBase {
       choices.unshift(this.currency.toUpperCase());
     }
     const { locale } = this.i18n;
-    // A transparent native select lies over the symbol: it opens the platform's list (with
-    // typeahead on the names) and screen readers announce it as a combobox.
-    return html`<span class="symbol picker" slot=${slot}>
-      <span aria-hidden="true">${info.symbol || this.currency}</span>
-      <wc-icon
-        class="arrow"
-        name="arrow_drop_down"
-        aria-hidden="true"
-      ></wc-icon>
-      <select
+    // A compact wc-select shows the symbol; its list shows the names and searches them and the
+    // codes. It sits in the field's start or end slot, whichever side the locale puts the symbol.
+    return html`<span
+      class="picker"
+      data-placement=${info.placement}
+      slot=${slot}
+    >
+      <wc-select
         class="currency-select"
+        size=${this.size}
+        menu-search
         aria-label=${this.i18n.t('currencyPicker')}
         autocomplete="transaction-currency"
         .value=${this.currency.toUpperCase()}
-        ?disabled=${this.disabled || this.readonly}
+        ?disabled=${this.disabled}
+        ?readonly=${this.readonly}
         @change=${this.__handleCurrencyChange}
         @input=${this.__stopEvent}
         @click=${this.__stopEvent}
-        @focus=${this.handleFieldFocus}
-        @blur=${this.handleFieldFocus}
       >
-        ${choices.map(
-          code =>
-            html`<option
-              value=${code}
-              ?selected=${code === this.currency.toUpperCase()}
-            >
-              ${currencyName(locale, code)} (${code})
-            </option>`,
-        )}
-      </select>
+        ${choices.map(code => {
+          const symbol = currencyInfo(locale, code).symbol || code;
+          return html`<wc-option
+            value=${code}
+            display-label=${symbol}
+            keywords=${`${code} ${symbol}`}
+            >${currencyName(locale, code)} (${code})</wc-option
+          >`;
+        })}
+      </wc-select>
     </span>`;
   }
 

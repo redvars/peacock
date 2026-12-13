@@ -4,6 +4,10 @@ import { fixture, expect } from '@open-wc/testing';
 import { Field } from '../src/field/index.js';
 import { IconButton } from '../src/button/index.js';
 import { CurrencyField } from '../src/currency-field/index.js';
+import { Input } from '../src/input/index.js';
+import { Item } from '../src/item/index.js';
+import { Menu, MenuItem } from '../src/menu/index.js';
+import { Select, SelectOptionElement } from '../src/select/index.js';
 import {
   compareAmounts,
   currencyInfo,
@@ -15,6 +19,12 @@ import {
 for (const [tag, element] of [
   ['wc-field', Field],
   ['wc-icon-button', IconButton],
+  ['wc-input', Input],
+  ['wc-item', Item],
+  ['wc-menu', Menu],
+  ['wc-menu-item', MenuItem],
+  ['wc-option', SelectOptionElement],
+  ['wc-select', Select],
   ['wc-currency-field', CurrencyField],
 ] as const) {
   if (!customElements.get(tag)) customElements.define(tag, element);
@@ -261,15 +271,20 @@ describe('CurrencyField', () => {
       </div>`,
     );
     const el = wrapper.querySelector<CurrencyField>('wc-currency-field')!;
-    const select =
-      el.shadowRoot!.querySelector<HTMLSelectElement>('.currency-select')!;
-    expect(select.getAttribute('aria-label')).to.equal('Currency');
-    expect([...select.options].map(option => option.value)).to.deep.equal([
+    const select = el.shadowRoot!.querySelector<Select>('.currency-select')!;
+    await select.updateComplete;
+    const combobox = select.shadowRoot!.querySelector('[role="combobox"]')!;
+    expect(combobox.getAttribute('aria-label')).to.equal('Currency');
+    const options = [
+      ...select.querySelectorAll<SelectOptionElement>('wc-option'),
+    ];
+    expect(options.map(option => option.value)).to.deep.equal([
       'USD',
       'EUR',
       'JPY',
     ]);
-    expect(select.options[1].textContent?.trim()).to.equal('Euro (EUR)');
+    expect(options[1].textContent?.trim()).to.equal('Euro (EUR)');
+    expect(options[1].displayLabel).to.equal('€');
 
     const changes: unknown[] = [];
     wrapper.addEventListener('change', e =>

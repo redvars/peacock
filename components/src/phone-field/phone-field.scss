@@ -17,6 +17,8 @@
   outline: none;
   margin: 0;
   padding: 0;
+  // The native input would use the browser's 13.33px; take the field's type, as wc-input does.
+  font: inherit;
 }
 
 .field {
@@ -48,13 +50,18 @@
     border-end-start-radius: var(--shape-corner-extra-small);
   }
 
+  // Disabled: the flag and code dim with the number, as M3 dims a disabled field's content.
   &:has(.country-select[disabled]) {
-    color: var(--color-on-surface-variant);
+    opacity: 0.38;
   }
 }
 
 .country-select {
+  // The picker sits inside the field's own frame: no box, and no disabled or read-only tint of
+  // its own, or the tints would stack over the field's and show as a darker block.
   --field-container-color: transparent;
+  --field-disabled-container-opacity: 0;
+  --field-readonly-container-color: transparent;
   --field-outline-width: 0;
   --field-focused-outline-width: 0;
   --field-padding-inline: var(--spacing-150);

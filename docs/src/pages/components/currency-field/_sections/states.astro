@@ -21,3 +21,20 @@ import DemoComponentCard from '../../../../components/DemoComponentCard.astro';
     <wc-currency-field label='Read only' readonly currency='USD' value='99.90'></wc-currency-field>
   </div>
 </DemoComponentCard>
+
+<h3>With a currency selector</h3>
+<p>
+  The selector shares the field's background in every state: a disabled or read-only field stays
+  one even surface, and a disabled selector dims with the amount.
+</p>
+
+<DemoComponentCard lang={'html'}>
+  <div style='width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 1rem;'>
+    <wc-currency-field label='Outlined' variant='outlined' currency='USD' value='99.90' currencies='["USD","EUR","GBP"]'></wc-currency-field>
+    <wc-currency-field label='Filled' variant='filled' currency='USD' value='99.90' currencies='["USD","EUR","GBP"]'></wc-currency-field>
+    <wc-currency-field label='Clearable' clearable currency='USD' value='99.90' currencies='["USD","EUR","GBP"]'></wc-currency-field>
+    <wc-currency-field label='Error' error error-text='Over budget' currency='USD' value='99.90' currencies='["USD","EUR","GBP"]'></wc-currency-field>
+    <wc-currency-field label='Disabled' disabled currency='USD' value='99.90' currencies='["USD","EUR","GBP"]'></wc-currency-field>
+    <wc-currency-field label='Read only' readonly currency='USD' value='99.90' currencies='["USD","EUR","GBP"]'></wc-currency-field>
+  </div>
+</DemoComponentCard>

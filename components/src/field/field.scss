@@ -409,7 +409,8 @@
     --_outline-color: var(--color-on-surface);
     --_outline-opacity: 0.12;
     --_container-color: var(--color-on-surface);
-    --_container-opacity: 0.04;
+    // A field that sits inside another field's frame (a picker) sets this to 0 to stay clear.
+    --_container-opacity: var(--field-disabled-container-opacity, 0.04);
     cursor: not-allowed;
 
     &.variant-filled {
@@ -427,7 +428,10 @@
   // contrast, in a faint box with a lighter outline (full again on focus).
   &.readonly:not(.disabled) {
     cursor: initial;
-    --_container-color: color-mix(in srgb, var(--color-on-surface) 4%, transparent);
+    --_container-color: var(
+      --field-readonly-container-color,
+      color-mix(in srgb, var(--color-on-surface) 4%, transparent)
+    );
 
     &:not(.focused) {
       --_outline-opacity: 0.38;
